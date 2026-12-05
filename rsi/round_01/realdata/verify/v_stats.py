@@ -12,7 +12,7 @@ VD = "/home/user/ts-forecasting/rsi/round_01/realdata/verify"
 RD = "/home/user/ts-forecasting/rsi/round_01/realdata"
 DATASETS = ["ETTh1", "ETTh2", "ETTm1", "ETTm2"]
 A = dict(np.load(VD + "/v_losses.npz"))
-for extra in ("v_mlp_losses.npz", "v_learned_losses.npz"):
+for extra in ("v_mlp_losses.npz", "v_learned_losses_r6.npz", "v_learned_losses_r4.npz"):
     try:
         A.update(dict(np.load(VD + "/" + extra)))
     except FileNotFoundError:
@@ -119,7 +119,7 @@ for nm in names:
 res["pooled_test"] = pooled
 
 # 3) paired comparisons
-comps = [("i_iK4series", "hB"), ("i_iK4series", "d_ols_int"), ("i_iK4series", "d2_mlp_frozen(32, 32)"),
+comps = [("i_iK4series", "hB_theirpi"), ("hB_theirpi", "g"), ("hB_theirpi", "f"), ("d_ols_int", "hB_theirpi"), ("i_iK4series", "hB"), ("i_iK4series", "d_ols_int"), ("i_iK4series", "d2_mlp_frozen(32, 32)"),
          ("i_iK4series", "d3_ols_series"), ("i_iK1series", "d3_ols_series"), ("g", "f"), ("hB", "g"), ("hB", "f"),
          ("h0", "f"), ("f", "e_revin"), ("e2_student", "e_revin"), ("d_ols_int", "f"), ("d_ols_noint", "f"),
          ("d_ols_int", "g"), ("d_ols_int", "hB"), ("d_ols_int", "e_revin"),
@@ -129,15 +129,17 @@ comps = [("i_iK4series", "hB"), ("i_iK4series", "d_ols_int"), ("i_iK4series", "d
 for s_ in (1, 2, 3):
     if f"ETTh1|test|mlp_s{s_}|mse" in A:
         comps += [("i_iK4series", f"mlp_s{s_}"), (f"mlp_s{s_}", "d3_ols_series")]
-if "ETTh1|test|irefit_K4series|mse" in A:
-    comps += [("irefit_K4series", "d3_ols_series"), ("irefit_K4series", "i_iK4series"),
-              ("irefit_K1series", "d3_ols_series"), ("irefit_K4series", "d2_mlp_frozen(32, 32)")]
+for tg in ("r6", "r4"):
+    if f"ETTh1|test|irefit{tg}_K4series|mse" in A:
+        comps += [(f"irefit{tg}_K4series", "d3_ols_series"), (f"irefit{tg}_K4series", "i_iK4series"),
+                  (f"irefit{tg}_K1series", "d3_ols_series"), (f"irefit{tg}_K4series", "d2_mlp_frozen(32, 32)"),
+                  (f"irefit{tg}_K4series", "hB_theirpi")]
 res["paired_test_mse"] = {f"{a} - {b}": analyse(a, b) for a, b in comps}
 res["paired_test_mae"] = {f"{a} - {b}": analyse(a, b, metric="mae") for a, b in
                           [("i_iK4series", "d2_mlp_frozen(32, 32)"), ("i_iK4series", "d3_ols_series")]
                           + ([("i_iK4series", f"mlp_s{s_}") for s_ in (1, 2, 3)] if "ETTh1|test|mlp_s1|mae" in A else [])}
 res["paired_test_logscore"] = {f"{a} - {b}": analyse(a, b, metric="logscore") for a, b in
-                               [("g", "f"), ("hB", "g"), ("i_iK4series", "hB")]}
+                               [("g", "f"), ("hB", "g"), ("i_iK4series", "hB"), ("hB_theirpi", "g"), ("i_iK4series", "hB_theirpi"), ("f", "g")]}
 res["paired_val_mse"] = {f"{a} - {b}": analyse(a, b, split="val") for a, b in
                          [("g", "f"), ("hB", "g"), ("h0", "f"), ("i_iK4series", "hB"), ("i_iK4series", "d3_ols_series"),
                           ("i_iK4series", "d2_mlp_frozen(32, 32)"), ("f_star_MRE", "f"), ("hB_star_MRE", "hB")]}

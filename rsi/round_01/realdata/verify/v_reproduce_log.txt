@@ -27,3 +27,7 @@
 /home/user/ts-forecasting/rsi/round_01/realdata/verify/v_reproduce.py:247: RuntimeWarning: Mean of empty slice
   save[f"{ds}|{split}|{name}|logscore"] = np.nanmean(lsr, axis=1)
 [  260.3s] ETTm2 val MSE {'a_last': 0.0779, 'b_mean': 0.0875, 'c_drift': 0.1131, 'd_ols_int': 0.0674, 'd_ols_noint': 0.0674, 'd3_ols_series': 0.0636, 'd2_mlp_frozen(32, 32)': 0.0648, 'd2_mlp_frozen(128, 128)': 0.0655, 'e_revin': 0.074, 'e2_student': 0.0748, 'f': 0.0724, 'g': 0.0711, 'g_theirpi': 0.0711, 'h0': 0.0717, 'hA': 0.0693, 'hB': 0.0636, 'hB_theirpi': 0.0636, 'f_star_MRE': 0.0717, 'g_star_MRE': 0.0707, 'hB_star_MRE': 0.064, 'i_iK4series': 0.0643, 'i_iK4series_star_MRE': 0.0645, 'i_iK1series': 0.0636, 'i_iK1series_star_MRE': 0.0636}
+/home/user/ts-forecasting/rsi/round_01/realdata/verify/v_reproduce.py:247: RuntimeWarning: Mean of empty slice
+  save[f"{ds}|{split}|{name}|logscore"] = np.nanmean(lsr, axis=1)
+[  296.5s] ETTm2 test MSE {'a_last': 0.0827, 'b_mean': 0.1042, 'c_drift': 0.1191, 'd_ols_int': 0.0745, 'd_ols_noint': 0.0745, 'd3_ols_series': 0.0698, 'd2_mlp_frozen(32, 32)': 0.072, 'd2_mlp_frozen(128, 128)': 0.0724, 'e_revin': 0.0854, 'e2_student': 0.0862, 'f': 0.0821, 'g': 0.081, 'g_theirpi': 0.081, 'h0': 0.0782, 'hA': 0.0774, 'hB': 0.0701, 'hB_theirpi': 0.0701, 'f_star_MRE': 0.0817, 'g_star_MRE': 0.0806, 'hB_star_MRE': 0.0718, 'i_iK4series': 0.0707, 'i_iK4series_star_MRE': 0.071, 'i_iK1series': 0.0695, 'i_iK1series_star_MRE': 0.0695}
+[  297.7s] done
