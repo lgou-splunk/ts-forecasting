@@ -6,7 +6,7 @@
 
 - 仓库：`lgou-splunk/ts-forecasting`
 - 分支：`claude/peaceful-lamport-55zgel`（原会话在此持续推送）
-- 本文件写于：2026-12-05 05:30 UTC
+- 本文件写于：2026-12-05 05:30 UTC；**round 1 完成后更新于 2026-12-05 10:10 UTC**（先读 `REPORT_ZH.md` 第 3、5 节）
 - 原会话环境：4 vCPU、16 GB、无 GPU、HuggingFace/arXiv 被网络策略屏蔽，因此 GPU/大模型/大数据工作交给你。
 
 ---
@@ -32,7 +32,7 @@ python original/closed_form_pipeline.py --output /tmp/art --train 24000 --test 2
 # 2) 种子命题脚本
 python rsi/seed/bhattacharyya_sandwich.py     # 期望：0.58978 ≤ R_Bayes(MC≈0.6085) ≤ 0.63198
 python rsi/seed/gate_error_bound.py           # 期望：实际逼近误差 ≈0.00414 = 专家项 0.00248 + 门控项 0.00169
-python rsi/seed/equivariant_bayes.py          # 期望：RevIN 0.7246 > 等变 Bayes 0.7068 > oracle 0.6099
+python rsi/seed/equivariant_bayes.py          # 期望：RevIN 0.7246 > 后验均值规则 0.7068 > MRE 倾斜规则 0.6967 > oracle 0.6099
 python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）速率 0.15374 = ½log(1+r²)
 ```
 
@@ -68,7 +68,8 @@ python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）�
 | R_0 | 1.0493333 |
 | R_lin | 0.7739203 |
 | R_oracle | 0.5883205 |
-| R_Bayes（控制变量估计器，4.2M 条历史） | **0.608656 ± 0.000021**（我的 10⁶ 条 MC 0.60848±0.00041；文档自报 0.609905±0.00245，均一致） |
+| R_Bayes | **0.60870 ± 0.00001**（round 1 验证者 1.12×10⁸ 条分层 MC：0.6086974 ± 0.0000042）。控制变量估计器（4.2M 条历史）0.608656 ± 0.000021，低约 1.9σ；我的 10⁶ 条 MC 0.60848 ± 0.00041；文档自报 0.609905 ± 0.00245。四位小数一致 |
+| R_Bayes 的闭式夹逼（round 1，已证明） | [0.60373, 0.61328] |
 | 原型 2023 参数学生（独立测试） | 0.606163（20 次重复：学生 − Bayes = 0.00405 ± 0.00020） |
 | 已拟合线性模型的解析风险 | 0.774608 |
 | **最强简单基线**：逐序列 Yule–Walker AR(4)，不训练、不用先验 | 0.7255 ± 0.0017 |
@@ -90,14 +91,14 @@ python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）�
   - 证据：`verification/math_part2/logs/b1_generative_covariance.log`
 - **附录 A.4 界成立。** 数值上 (R_n*−q)/bound ≈ 0.64–0.90，界相当紧。证据：`verification/math_part1_appA/logs_appA_mc.txt`。
 
-### 2.2 Round 0 种子命题（数值支持，证明待定稿）
+### 2.2 Round 0 种子命题（P1、P2 已在 round 1 证明）
 
-详见 `rsi/seed/SEED_PROPOSITIONS.md`，脚本与输出在 `rsi/seed/`。
+详见 `rsi/seed/SEED_PROPOSITIONS.md`，脚本与输出在 `rsi/seed/`；P1、P2 的证明在 `rsi/round_01/theory/theory_note.md`。
 
 | ID | 命题 | 关键数值 |
 |---|---|---|
-| P1 | R_Bayes 的**初等闭式夹逼界**（Bhattacharyya 系数 + Gaussian 二次矩），K=2 时退化为附录 A.4 | 0.5898 ≤ 0.6085 ≤ 0.6320 < R_lin=0.7739 |
-| P2 | 学生超额风险 = 专家项 + 门控项；门控项 ≤ χ²(q‖w)·Σw_k‖h_k−m‖² | 专家项 0.00248 > 门控项 0.00169；χ² 界仅松 1.3× |
+| P1（**已证明**） | R_Bayes 的**初等闭式夹逼界**（Bhattacharyya 系数 + Gaussian 二次矩），K=2 时退化为附录 A.4。round 1 又给出两个收敛的闭式层级（显式预测器风险从上、Gaussian 字典投影从下） | 种子 0.5898 ≤ R_Bayes ≤ 0.6320；round 1 收紧到 [0.60373, 0.61328]；R_lin=0.7739 |
+| P2（**已证明**） | 学生超额风险 = 专家项 + 门控项；门控项 ≤ χ²(q‖w)·Σw_k‖h_k−m‖²；另有 TV×直径界和 CVaR 定理（dCE·log(1/dCE) 速率，可达） | 专家项 0.00248 > 门控项 0.00169；逐点取 χ²/TV 较小者时界只松 1.34×（单用 χ² 1.47×） |
 | P3（**v1 已更正**） | **位置–尺度等变闭式 Bayes**（右 Haar 先验）。对损失 ‖y−ŷ‖²/s²，最优等变（MRE）规则是 **1/Q_k 倾斜**规则：专家按 w_k/Q_k 加权，门控指数 (L+1)/2。v0 误把后验均值（指数 (L−1)/2）当作 MRE，由红队发现。倾斜规则本身是 RevIN 形式，所以任何 RevIN 型规则都不优于它 | nMSE：RevIN 0.7246；后验均值规则 0.7068；**MRE 0.6967**；oracle 0.6099。白噪声：RevIN 1.18 / 后验均值 1.29 / MRE 1.21 |
 | P4 | 辨识代价按**谱 Bhattacharyya 速率** exp(−n·B_kj) 衰减，B_kj=(1/4π)∫log[(f_k+f_j)/(2√(f_kf_j))]；附录 A 的速率恰为 ½log(1+r²) | AR+↔RBF(3) 仅 0.0326/步，约需 90 点 context |
 
@@ -120,32 +121,23 @@ python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）�
 
 判断某维完成的标志：该目录下有 Markdown 报告，且 `check/` 中有复核报告。
 
-**B. RSI round 1：4 个实现者 + 4 个验证者 + meta-critic。** 目录 `rsi/round_01/<item>/`，验证者写在 `<item>/verify/`，meta 写在 `rsi/round_01/META_REVIEW.md`。
+**B. RSI round 1：4 个实现者 + 4 个对抗验证者 + meta-critic（✅ 已完成）。**
+- 目录 `rsi/round_01/<item>/`。每项有 `impl_result.json`（实现者的主张、对开放问题的结论、下一步）和 `verify_result.json`（验证者逐条复核与问题清单）；验证者的代码与结果在 `<item>/verify/`。meta-critic 的结果见 `rsi/round_01/META_REVIEW.md` 与 `rsi/round_01/meta/`。
+- **结果：** 74 条主张，52 确认、22 部分确认、0 推翻；41 个问题，其中 2 个 high。中文汇总见 `REPORT_ZH.md` 第 3 节；机器可读版见 `rsi/ledger.json` 的 `round_01_claims`（每条带验证结论）。
 
-| item | 内容 |
-|---|---|
-| `idfree`（R03） | 部分结果见下表（待验证者确认） |
-| `realdata`（R02） | ETT 四数据集 × 7 列；等变 Bayes、RevIN、OLS、朴素基线；empirical-Bayes 重估 π；扩展 bank；覆盖率 |
-| `theory`（R04/R08/R02） | P1/P2 正式证明与 ≥300 个随机实例的证伪测试；Chernoff-α 与加权 C–S 收紧；合成→真实迁移不等式（Hölder+Rényi） |
-| `scaling`（R09/R07/R10） | 连续先验求积 vs K 点 bank、K(L) 与 Jeffreys 体积；Kalman 滤波器组 = MMAE/IMM 结构的 Bayes 预测器与 O(KL²) 对比 |
-
-`idfree` 的部分结果（24k 训练，2×10⁵ 配对测试）：
-
-| 方法 | 超额 MSE（相对 Bayes） | 备注 |
+| item | 回答的问题 | 复核后的结论 |
 |---|---|---|
-| ID 监督（原型方法） | 0.00413 ± 0.00016 | |
-| 生成式 plug-in（零均值） | 0.0024 | 1718 参数 |
-| **无 ID 的联合 GMM-EM + GMR** | **0.00294 ± 0.00013** | ARI 0.86 |
-| 端到端 MSE（随机初始化） | 0.059 | 训练 MSE 低于 Bayes，过拟合 |
-
-初步结论：**特权 ID 不是必要的；生成式无监督路线反而更好**。
+| `idfree` | R03/R05/R06/R04 | **分两半：** 似然训练不需要 ID（EM + GMR 的超额只有 ID 监督学生的 0.66–0.74）；MSE 训练差 6–17 倍。已证明门控 Fisher 信息满足 CE ⪰ 条件 NLL ⪰ MSE（中位数保留 100% / 63% / 11%）。文档的 CE 门控比同 ID 的 QDA 完全数据 MLE 差 35%。最少参数 1718 |
+| `realdata` | R02/R12/R13/R01 | 手工 bank 全输给等变 OLS（MRE 修正后仍成立）；学习机制协方差（i，0.2125）胜过每序列 OLS（0.2229），但输给**公平的每序列 MLP**（0.188）；Bayes 机制本身不带来 MSE 增益；边际似然不能当接受准则 |
+| `theory` | R08/R04/R02 | P1、P2 已证明；夹逼区间 [0.60373, 0.61328]；迁移不等式成立但松 19–200 倍；“门控蒸馏到 m(X)”的增益实为用已知先验给标签去噪 |
+| `scaling` | R09/R07/R10/R14 | 点预测所需 bank 规模由预测敏感度决定（AR 约 6 个节点就饱和，频率约 5.74·L），密度精度才按 Jeffreys 体积；Markov 机制的 Bayes 预测器 = Kalman bank（精确）；原型趋势依赖 L，已给固定单位版本 |
 
 ### 2.4 协调规则（避免与原会话重复/冲突）
 
 - **所有权。** 原会话负责：验证 workflow + RSI round 1 + 报告 v1。你负责：**round ≥2、GPU 轨道（§5 Track G）、最终报告 v2**。
 - **目录。** 不要修改 `verification/` 与 `rsi/round_01/` 下原会话的文件。你的产出写到 `rsi/round_02/`、`rsi/round_03/` … 与 `gpu/`。
-- **分支。** 在 `rsi-gpu` 上工作。原会话完成后（出现 `rsi/round_01/META_REVIEW.md` 与各 `verification/*/check/`），把 `claude/peaceful-lamport-55zgel` merge 进来。
-- **round 1 未完成时。** 先做不依赖它的 Track G（G1、G2、G4）。
+- **分支。** 在 `rsi-gpu` 上工作。原会话的验证与 round 1 都已完成，直接把 `claude/peaceful-lamport-55zgel` merge 进来即可。
+- **round 2 选题。** 按 `REPORT_ZH.md` 第 5 节的排序，并使用 `rsi/round_01/META_REVIEW.md` 中的 “Lessons → prompt changes”。
 
 ---
 
@@ -228,6 +220,7 @@ gpu/                           你的 GPU 实验（建议）
 
 **G2　PFN 式 Transformer 学生的缩放（R03/R06/R11）**
 
+- **round 1 之后的核心实验：输出头 / 损失。** I1 证明了门控 Fisher 信息 CE ⪰ 条件 NLL ⪰ MSE（中位数保留 100% / 63% / 11%），渐近门控超额约为 CE 的 1.6 倍（NLL）和 7.5 倍（MSE）；实测 MSE 门控还有 2.6–3.6 倍的预渐近膨胀。所以同一网络要分别配 MSE、混合密度 NLL、分位数、分箱 CE（Chronos 式）四种头，n ∈ {24k, 96k, 384k, 1.5M}，3 个种子，测 Bayes gap 和“数据倍数”。
 - 无 ID，在原型先验上训练（含水平/尺度增强）。参数 10k–10M，数据 1e5–1e8 窗口。
 - 测量 Bayes gap 随参数、数据、context 的缩放。对照组：
   - 2023 参数门控模型、无 ID 的 GMM-EM（样本效率极高）、生成式 QDA 门控（逼近项比 CE 门控低约 33%）；
@@ -237,6 +230,13 @@ gpu/                           你的 GPU 实验（建议）
 
 **G3　真实数据大规模评估 + 可微先验学习（R02，Loop B 主战场）**
 
+- **round 1 的教训（必须遵守）：**
+  - 基线要公平：每序列模型对每序列基线；MLP ≥3 种子、L2 在验证集上调。round 1 的池化 MLP 让“学到的闭式模型与 MLP 打平”看起来成立，换成每序列 MLP 后不成立。
+  - L=16 放不下日周期（24/96），EB 几乎把所有周期核权重置零。改用 L ∈ {96, 336}，配 Kalman bank 或学习 Toeplitz/低秩协方差。
+  - 接受准则用配对验证集 MSE/log score；边际似然只作诊断（ETTh1 上 held-out 似然偏好扩库，MSE 却变差）。
+  - 量化数据有 1–16% 的常值历史窗口：加点质量机制，PIT/覆盖率对平局做一致处理。
+  - ACG 混合 MLE 在量化窗口上不存在（分量塌缩），需要显式正则并报告对正则的敏感度。
+  - ETTh1/ETTm1 与 ETTh2/ETTm2 是同样的变压器，至少再加 2 个独立来源。
 - **数据：** GIFT-Eval（HF `Salesforce/GiftEval`）、Chronos benchmark（HF `autogluon/chronos_datasets`）、ETT/Electricity/Traffic 等。
 - **评估：** 短中 context（L=16…512）下比较等变闭式 Bayes（原型 bank 与扩展 bank）、seasonal naive、AutoETS/ARIMA、TSFM（G1 同一批）。
 - **先验学习：**
@@ -246,25 +246,30 @@ gpu/                           你的 GPU 实验（建议）
 - **闭环验证：** 用学到的先验生成合成数据训练 G2 学生，在真实 test 上与原型先验训练的学生对比。这是“可解先验能否改进合成数据设计”的直接检验。
 - **成功标准：** 学到的先验在 ≥2 个数据源的真实 test 上，对原型先验有配对显著改善（MSE 与 CRPS）；并给出“真实误差 = 先验错配 + 学生逼近”的分解表。
 
-**G4　长 context 与连续参数（R07/R09/R10）**
+**G4　长 context 与连续参数（R07/R09/R10）——CPU 部分已在 round 1 完成**
 
-- GPU 向量化的 Kalman 滤波器组（MMAE/IMM），L 到 8192。
-- 连续先验（AR 系数、频率）的求积 bank；所需 K 随 L 的缩放 vs Jeffreys 体积（预测 AR∝L^{1/2}、频率∝L^{3/2}）。
-- 非 Markov 核（RBF、局部周期）的状态空间近似误差。
-- 趋势先验改为固定物理时间单位（原型 t/(L−1) 会随 L 改变先验）。
-- **成功标准：** 时间/内存 vs L 曲线；K(L) 经验律与理论对照；推荐的长 context 架构。
+- 已完成（`rsi/round_01/scaling/`）：
+  - K(L) 律：点预测 MSE 的 bank 规模由预测敏感度决定（AR 饱和在约 6 个等宽节点；频率约 5.74·L），Jeffreys 体积只管密度精度（AR ∝ L^{0.54}，频率 ∝ L^{1.50}）。原先“AR∝L^{1/2}、频率∝L^{3/2}”的预测对点预测被推翻。
+  - Kalman bank（MMAE）对 Markov 机制精确等于 Bayes 预测器；RBF/局部周期用 6 阶 Taylor 状态空间，超额 ≤0.011%。
+  - 固定物理单位的趋势先验已给出并证明一致。
+- 剩余：
+  - GPU 向量化（或编译）的 Kalman bank，L 到 8192；计时要注明实现（numpy 结果依赖实现）。
+  - 机制切换：IMM 截断误差 vs L 与切换率。
+  - 多参数族（频率 × 阻尼 × 长度尺度）的张量 bank 何时爆炸。
+  - 未知频率的 FFT/zoom-FFT 门控，并放进真实数据流程。
+- **成功标准：** 时间/内存 vs L 曲线（编译实现）；IMM 误差律；推荐的长 context 架构在切换先验下是否仍成立。
 
 ### Track T：理论定稿
 
-- **T1　P1：** 正式证明；随机实例证伪（若 round 1 theory 未完成）；收紧下界（加权 Cauchy–Schwarz）和上界（Chernoff-α）。
-- **T2　P2：** 证明，并回答“小 ΔCE 是否控制门控项”（给条件或反例）。提出并实证“按专家分歧加权的门控损失”。
+- **T1　P1：✅ round 1 已完成**（证明、264+384 个实例证伪、夹逼收紧 4.4 倍）。剩余：广义 Chernoff 优化器在 RBF–linear_trend 对上未收敛（正确值 ≤0.624225）；只在 l(x) 像集上成立的 majorant 不在饱和定理覆盖范围内；更大 bank（KernelSynth 式）上的证书化字典。
+- **T2　P2：✅ round 1 已完成**（证明 + CVaR 定理，速率 dCE·log(1/dCE) 可达；专家重合时 dCE 无界而门控项为 0）。“按分歧加权的 CE”实测更差；“蒸馏到 m(X)”的 40% 增益来自用已知先验去噪标签，对照“软标签 CE 对 w(X)”与“精确门控”同样好。剩余：有限样本学习保证（R04）。
 - **T3　P3（已更正为 1/Q 倾斜规则）：** 剩余工作：
   - 最小风险等变 = 右 Haar 广义 Bayes 的精确引用与条件（Hora & Buehler 1966；Berger 1985 §6；Eaton 1989），注意必须是对**不变损失**的广义 Bayes；
   - proper-prior 版本；
   - 白噪声幻觉的理论解释与修正（倾斜已把 1.29 降到 1.21，RevIN 为 1.18）；
   - 红队发现 ETTh1 上倾斜与否差别很小，真实数据增益主要来自别处。
 - **T4　P4：** 基于 Szegő 定理的定理陈述（谱密度有界且远离 0）；线谱（周期核）情形的多项式速率；用于 L 扫描（R10）。
-- **T5　** 合成→真实迁移不等式（Hölder + Rényi）在真实数据上的可计算版本。
+- **T5　** 合成→真实迁移不等式（Hölder + Rényi）：**round 1 已证明**，有效但松 19–200 倍；所需高阶矩的 MC 未收敛时只是估计，不是证书。剩余：真实数据上的可计算版本；以“先验内精确校准”为锚的错配风险界（覆盖缺口能否预测 MSE 缺口）。
 - **T6　** 以“真实数据边际似然 + 高代价机制对覆盖”为目标的合成先验设计准则（R15）。
 
 ### Track V：验证补全
@@ -295,7 +300,12 @@ gpu/                           你的 GPU 实验（建议）
 ## 7. 已知坑
 
 - 二次门控特征数 ∝ L²；L>64 时改用 Kalman 组或低秩/Toeplitz 结构。
-- **端到端 MSE 训练 MoE 会过拟合或陷入坏局部最优**（24k 样本时 test 超额 0.059）。需要正则化、更多数据、EM 初始化或预测加权门控。
+- **端到端 MSE 训练 MoE 会过拟合或陷入坏局部最优**（24k 样本时超额是 ID 监督学生的 6–8.5 倍，训练 MSE 低于 Bayes）。round 1 的解释：MSE 只保留门控 Fisher 信息的中位数 11%。ridge、早停、EM 初始化都救不回来；“预测加权门控”（只用 MSE 训练门控）也差 9–17 倍。用似然（EM/条件 NLL）训练。
+- **EM 局部最优与退化分量：** 普通 k-means++ 单次命中 ML 盆地的概率约 0.23；K 偏大时会出现贴着协方差下限的退化分量，并把后续微调带崩。多起点 + 按训练似然选择。
+- **Bayes 风险的 MC：** 在分离良好的 bank 上，朴素 MC 会悄悄落到已证明的下界以下；改用有界权重的 IS 或分层估计。两两辨识代价很小时直接存 ID 本身，不要存 R_oracle + ID（双精度会丢失）。
+- **截断均匀先验上的等宽中点 bank** 只按 K^{−4} 收敛；要精确就用 Gauss–Legendre 节点。
+- **长 context 的稠密精度矩阵** 在 L=4096 时含约 280 万个次正规数，GEMM 慢 45 倍；flush-to-zero 或改用 Kalman bank。
+- **量化数据的常值窗口**（ETT 上 1–16%）在任何连续位置–尺度模型下概率为 0；PIT/覆盖率要对平局做一致处理。
 - RevIN 式逐窗口标准化会破坏 Gaussian 先验假设。用 P3 的等变版本做参照。
 - 周期核是线谱：谱速率公式不适用，需单独处理。
 - 原型所有机制均值为零：`exact_gate_coefficients` 省略了线性项，推广到非零均值时必须补上。

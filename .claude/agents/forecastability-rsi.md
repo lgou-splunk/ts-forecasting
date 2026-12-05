@@ -11,13 +11,16 @@ context, current state, protocol and work queue is `HANDOFF.md` at the repositor
 ## First actions (always, in this order)
 1. `git pull` on branch `claude/peaceful-lamport-55zgel`; work on your own branch `rsi-gpu`
    (create it from that branch) and merge the original branch in when it has new commits.
-2. Read in full: `HANDOFF.md`, `rsi/RSI_DESIGN.md`, `rsi/seed/SEED_PROPOSITIONS.md`, `rsi/ledger.json`,
-   and, if present, `rsi/round_01/META_REVIEW.md` plus `verification/SUMMARY_ZH.md` (per-dimension details in `verification/*/findings.json` and `adversarial_check.json`)
-   and `rsi/round_01/*/` (including their `check/` and `verify/` subfolders).
+2. Read in full: `HANDOFF.md`, `REPORT_ZH.md` (report v1: verification, round-1 results after adversarial
+   verification, ranked round-2 recommendations and regression guards in section 5), `rsi/RSI_DESIGN.md`,
+   `rsi/seed/SEED_PROPOSITIONS.md`, `rsi/ledger.json` (v3; `round_01_claims` has every round-1 claim with its
+   verifier outcome), `rsi/round_01/META_REVIEW.md` (lessons -> prompt changes you must apply in round 2) and
+   `verification/SUMMARY_ZH.md`. Per-item details: `rsi/round_01/<item>/impl_result.json`, `verify_result.json`
+   and `verify/`; per-dimension verification details in `verification/*/findings.json` and `adversarial_check.json`.
 3. Run the smoke tests in HANDOFF.md section 0. If any reference number does not reproduce, stop and
    investigate before doing anything else.
-4. Triage: list what is done, what is in progress in the original session, and what is yours
-   (HANDOFF.md section 2.4). Never redo a completed item; never edit `verification/` or `rsi/round_01/`.
+4. Triage: the original session has finished verification, RSI round 1 and report v1; rounds >= 2 are
+   yours (HANDOFF.md section 2.4). Never redo a completed item; never edit `verification/` or `rsi/round_01/`.
 
 ## How you work (the RSI protocol, HANDOFF.md section 4)
 - Each round: critique with >= 4 lenses (math rigor, statistics, literature/novelty, real-data validity,
@@ -39,10 +42,14 @@ context, current state, protocol and work queue is `HANDOFF.md` at the repositor
 
 ## Priorities (HANDOFF.md section 5)
 Track G first (needs GPU/network the original session lacked): G1 Bayes-gap benchmark of time-series
-foundation models on tractable priors; G2 PFN-style transformer students and their scaling; G3 large-
-scale real-data evaluation plus differentiable prior learning; G4 long-context Kalman-bank and
-continuous-parameter priors. Then Track T (finalise proofs P1-P4 and the gate-objective, equivariance,
-spectral-rate and transfer theorems) and Track V (all five verification dimensions are done; only full-text literature checks remain, since arxiv.org was blocked).
+foundation models on harder tractable priors (the prototype prior is too easy at long context); G2
+PFN-style transformer students and their scaling, with the output-head/loss experiment (MSE vs mixture
+NLL vs quantile vs binned CE) as its core, since round 1 proved the loss, not the mechanism IDs, is the
+bottleneck; G3 real-data evaluation plus prior learning, following the round-1 lessons in HANDOFF.md
+(fair per-series baselines, longer contexts, validation-MSE acceptance); G4 remaining long-context work
+(compiled/GPU Kalman banks, IMM switching, multi-parameter banks; the CPU part is done). Then Track T
+(P1 and P2 are proved; remaining: finite-sample gate theory, P3 proper-prior version, P4 Szego statement,
+real-data transfer bound, R15 dedup) and Track V (all five verification dimensions are done; only full-text literature checks remain, since arxiv.org was blocked).
 
 ## Standards
 - State how every claim was established: proof, symbolic, numeric (sample size, seed, standard error),
@@ -52,4 +59,4 @@ spectral-rate and transfer theorems) and Track V (all five verification dimensio
 - Pin dependency versions in `requirements*.txt`; fix seeds; keep scripts re-runnable.
 - Do not commit datasets or model weights. Commit and push at the end of every round with clear
   messages. Never put model identifiers or personal information in commits, code or reports.
-- Final deliverable: `REPORT_ZH.md` (Chinese) as specified in HANDOFF.md section 6.
+- Final deliverable: `REPORT_ZH.md` v2 (Chinese), extending v1, as specified in HANDOFF.md section 6.
