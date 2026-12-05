@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-05",
   "rounds": [
     {
@@ -9,6 +9,57 @@
         "original/artifacts/results.json",
         "rsi/seed/"
       ]
+    },
+    {
+      "round": "0.5-verification",
+      "summary": "Independent verification of the document (5 verifier agents + 5 adversarial checkers, 0 errors). No mathematical error found in the document; derivations re-proved; reported numbers reproduce bit-for-bit. Main substantive findings concern novelty (prior art), external validity, and baselines. One error found in our own seed P3 (corrected).",
+      "artifacts": [
+        "verification/*/findings.json",
+        "verification/*/adversarial_check.json"
+      ],
+      "doc_verdict_counts": {
+        "math_part1_appA": {
+          "verified": 11,
+          "verified_with_caveat": 4,
+          "prior_art": 2,
+          "incorrect": 0
+        },
+        "math_part2": {
+          "verified": 7,
+          "verified_with_caveat": 4,
+          "prior_art": 7,
+          "incorrect": 0
+        },
+        "code_stats": {
+          "verified": 12,
+          "verified_with_caveat": 9,
+          "incorrect": 0
+        },
+        "literature": {
+          "verified": 7,
+          "verified_with_caveat": 8,
+          "prior_art": 12,
+          "overclaimed": 1,
+          "unverifiable": 1
+        },
+        "redteam": {
+          "verified": 10,
+          "verified_with_caveat": 7,
+          "prior_art": 1,
+          "overclaimed": 1,
+          "unverifiable": 1,
+          "incorrect_in_our_seed_P3": 1
+        },
+        "totals_after_checker": {
+          "prior_art": 22,
+          "verified": 57,
+          "verified_with_caveat": 23,
+          "overclaimed": 1,
+          "unverifiable": 2,
+          "incorrect": 1
+        }
+      },
+      "checker_outcomes": "113 checks: 84 upheld, 29 modified (mostly: verifier caveats the document already states; corrected numbers), 0 overturned; checkers added 27 missed issues"
     }
   ],
   "claims": [
@@ -27,7 +78,8 @@
         "upper": 0.63198,
         "R_lin": 0.77392
       },
-      "todo": "write proof; random-bank falsification test; tighten lower bound (Gaussian-weighted Cauchy-Schwarz) and upper bound (Chernoff-alpha)"
+      "todo": "write proof; random-bank falsification test; tighten lower bound (Gaussian-weighted Cauchy-Schwarz) and upper bound (Chernoff-alpha)",
+      "independent_confirmation": "verification/math_part2 new proposition P2 re-derives the pairwise identity independently (proved; 21 pairs sum to 0.020335, top-4 pairs 66.4%); control-variate R_Bayes = 0.608656 +- 0.000021 lies inside the sandwich [0.58978, 0.63198]."
     },
     {
       "id": "P2",
@@ -45,24 +97,35 @@
         "tv_max_bound": 0.0268,
         "dCE": 0.0196
       },
-      "todo": "formal statement; relate chi2 control to training objectives; prediction-weighted gate loss"
+      "todo": "formal statement; relate chi2 control to training objectives; prediction-weighted gate loss",
+      "independent_confirmation": "verification literature checker: true-posterior gate + OLS experts 0.002476 (59% of student's 0.004194); code_stats: expert error dominates for n >= 12k. Both agree with P2's finding that expert estimation, not gating, dominates."
     },
     {
       "id": "P3",
       "source": "rsi/seed/equivariant_bayes.py",
-      "statement": "Under X = c1 + sZ with right-Haar prior dc ds/s, the generalized Bayes forecaster is closed form (gate softmax over log pi_k - 0.5 log|C_k| - 0.5 log(1'P_k1) - ((L-1)/2) log(x'Pt_k x); expert A_k x + chat_k(1 - A_k 1)), is location-scale equivariant, and is the minimum-risk equivariant forecaster (normalized MSE), hence dominates RevIN-style plug-in normalization.",
-      "status": "numerically_supported",
+      "statement": "Under X = c1 + sZ, Z|k ~ N(0,Sigma_k), with right-Haar prior dc ds/s: (i) the posterior mean is closed form (gate softmax[log pi_k - 0.5 log|C_k| - 0.5 log(1'P_k1) - ((L-1)/2) log Q_k], Q_k = x'Pt_k x; expert h_k = A_k x + chat_k(1 - A_k 1)) and equivariant; (ii) CORRECTED: the minimum-risk-equivariant rule for the invariant loss ||y-yhat||^2/s^2 is E[y tau|x]/E[tau|x], tau=1/s^2, i.e. experts re-weighted by w_k/Q_k (gate exponent (L+1)/2). The tilted rule is itself RevIN-form, so no RevIN-type rule beats it. The v0 claim that the posterior mean is MRE was wrong.",
+      "status": "corrected",
       "evidence": [
         "rsi/seed/equivariant_bayes_output.json"
       ],
       "numbers": {
         "raw_bank": 6.1795,
         "revin_plugin": 0.7246,
-        "equivariant_bayes": 0.7068,
+        "posterior_mean_rule": 0.7068,
+        "MRE_tilted": 0.6967,
         "oracle_known_c_s": 0.6099,
-        "equivariance_err": 1.36e-11
+        "paired_tilted_minus_posterior_mean": -0.01002,
+        "paired_se": 0.00029,
+        "paired_tilted_minus_revin": -0.02789,
+        "white_noise_nMSE": {
+          "revin": 1.18,
+          "posterior_mean_rule": 1.29,
+          "MRE_tilted": 1.211
+        },
+        "equivariance_err": 1.65e-11
       },
-      "todo": "cite best-equivariant theorem precisely; proper-prior version; real-data evaluation; white-noise hallucination"
+      "todo": "proper-prior version; real-data evaluation (red team: on ETTh1 the tilt barely matters and OLS still wins)",
+      "found_by": "verification/redteam finding redteam-12 (upheld by adversarial checker; re-derived by us)"
     },
     {
       "id": "P4",
@@ -78,24 +141,28 @@
         "white_vs_AR+_rate": 0.11862,
         "AR+_vs_RBF3_rate": 0.03257
       },
-      "todo": "state as theorem with conditions (spectral densities bounded away from 0 and infinity); handle line spectra (periodic kernels: rate infinite / polynomial regime); connect to Chernoff information and to the L-scan question R10"
+      "todo": "state as theorem with conditions (spectral densities bounded away from 0 and infinity); handle line spectra (periodic kernels: rate infinite / polynomial regime); connect to Chernoff information and to the L-scan question R10",
+      "independent_confirmation": "verification/math_part1_appA proves for Appendix A that Chernoff information = Bhattacharyya distance (sign-flip symmetry forces s*=1/2) and R*_n - q = Theta(n^{-1/2} (1+r^2)^{-n/2}), i.e. exact exponential rate 0.5 log(1+r^2) with a polynomial n^{-1/2} factor, matching P4's special case."
     }
   ],
   "open_problems": [
     {
       "id": "R01",
-      "status": "open",
-      "title": "value beyond known-prior Bayes solution"
+      "status": "partially_answered",
+      "title": "value beyond known-prior Bayes solution",
+      "note": "Prior art confirmed: GMR/CWM, QDA+MoE, MMAE Kalman banks, Bayesian multi-process models (Harrison & Stevens 1976; West & Harrison ch.12), PFN / ICL-as-Bayes. Must engage overlapping 2026 work: Simulacrum (arXiv 2606.27711), 'Diagnosing Data Needs in Synthetic-Prior TSFMs' (NeurIPS 2026), SynForecast (arXiv 2611.02802). Value has to come from measurement/diagnostic uses."
     },
     {
       "id": "R02",
-      "status": "open",
-      "title": "train-prior vs deployment adaptation theory"
+      "status": "partially_answered",
+      "title": "train-prior vs deployment adaptation theory",
+      "note": "V12 transfer identity + weight-mismatch bound; V13 TV is neither necessary nor sufficient; V15 RevIN algebra; P3 (corrected) for level/scale."
     },
     {
       "id": "R03",
-      "status": "open",
-      "title": "privileged mechanism-ID supervision"
+      "status": "in_round_1",
+      "title": "privileged mechanism-ID supervision",
+      "note": "round_01/idfree tests ID-free training (end-to-end MSE, joint GMM-EM, MLP, prediction-weighted gate)."
     },
     {
       "id": "R04",
@@ -104,28 +171,33 @@
     },
     {
       "id": "R05",
-      "status": "open",
-      "title": "predictive equivalence; is ID needed"
+      "status": "partially_answered",
+      "title": "predictive equivalence; is ID needed",
+      "note": "V14 coarsest predictive partition."
     },
     {
       "id": "R06",
-      "status": "open",
-      "title": "minimality of the model"
+      "status": "partially_answered",
+      "title": "minimality of the model",
+      "note": "V04 symmetry zeros; V05 sufficient counts 1004/844 (upper bounds only)."
     },
     {
       "id": "R07",
-      "status": "open",
-      "title": "O(K L^2) gate for long context"
+      "status": "partially_answered",
+      "title": "O(K L^2) gate for long context",
+      "note": "V10 Kalman-bank equivalence for 5/7 mechanisms."
     },
     {
       "id": "R08",
-      "status": "open",
-      "title": "computable/tighter Bayes-risk bounds"
+      "status": "partially_answered",
+      "title": "computable/tighter Bayes-risk bounds",
+      "note": "P1 closed-form sandwich; V02 polynomial-moment certificates; V03 control-variate estimator; V01 exact App. A representation."
     },
     {
       "id": "R09",
       "status": "open",
-      "title": "continuous parameters, switching, bank size"
+      "title": "continuous parameters, switching, bank size",
+      "note": "V17 quantifies off-grid losses; continuous-parameter priors still open."
     },
     {
       "id": "R10",
@@ -139,8 +211,9 @@
     },
     {
       "id": "R12",
-      "status": "open",
-      "title": "strong baselines"
+      "status": "partially_answered",
+      "title": "strong baselines",
+      "note": "V07 YW-AR(4) 0.7255 is the strongest simple in-prior baseline; V08 ID-free MLP 0.6561; real-data baselines in round_01/realdata."
     },
     {
       "id": "R13",
@@ -149,8 +222,9 @@
     },
     {
       "id": "R14",
-      "status": "open",
-      "title": "independent generator check"
+      "status": "resolved",
+      "title": "independent generator check",
+      "note": "Independent generator matches the prototype covariances to 1.8e-15 (LRT p 0.56-0.86); analytic Bayes predictor verified (math_part2-11/12)."
     },
     {
       "id": "R15",
@@ -161,13 +235,117 @@
   "benchmarks": [
     {
       "id": "B-in-prior-7",
-      "description": "Prototype 7-mechanism prior, L=16, M=8: R0=1.049333, R_lin=0.773920, R_oracle=0.588321, R_Bayes~0.6085+-0.0004",
+      "description": "Prototype 7-mechanism prior, L=16, M=8: R0=1.049333, R_lin=0.773920, R_oracle=0.588321, R_Bayes=0.608656+-0.000021 (control variate). Reference baselines: YW-AR(4) per series 0.7255, ID-free MLP 0.6561, ID-supervised 2023-param student 0.6062 (test set).",
       "script": "original/closed_form_pipeline.py"
     },
     {
       "id": "B-loc-scale",
-      "description": "Prototype prior with c~N(0,100), log s~U(log .1, log 10); normalized MSE",
+      "description": "Prototype prior with c~N(0,100), log s~U(log .1, log 10); normalized MSE. RevIN plug-in 0.7246, posterior-mean rule 0.7068, MRE tilted 0.6967, oracle 0.6099.",
       "script": "rsi/seed/equivariant_bayes.py"
+    }
+  ],
+  "verification_propositions": [
+    {
+      "id": "V01",
+      "source": "math_part1_appA",
+      "statement": "Appendix A: exact tilted representation R*_n - q = r^2 q^{3/2}(1+r^2)^{-(n-1)/2} E_t[(X_n^2/q) sech(rQ_n/q)] and a 1-D integral with O(n) recursion; the document's A.4 bound is the case sech<=1 and is loose by Theta(n^{-1/2}).",
+      "status": "proved"
+    },
+    {
+      "id": "V02",
+      "source": "math_part1_appA",
+      "statement": "Feature-map certificate: R_0 - R_Bayes >= c_phi' Sigma_phi^{-1} c_phi for any square-integrable features; closed-form for Gaussian mixtures; odd polynomials up to degree 15 recover 99.75% of the A7 Bayes gain although Cov(x,y)=0.",
+      "status": "proved"
+    },
+    {
+      "id": "V03",
+      "source": "math_part2",
+      "statement": "Control-variate estimator R_hat = R_oracle + stratified mean of ident(x) is unbiased with 62x variance reduction: R_Bayes = 0.608656 +- 0.000021.",
+      "status": "proved"
+    },
+    {
+      "id": "V04",
+      "source": "math_part2",
+      "statement": "Zero-mean symmetry: all mu_k=0 implies w(-x)=w(x), m(-x)=-m(x); 168 structural zeros in the 2023-parameter model; imposing it cuts the approximation term ~8% (population risk only ~0.06%).",
+      "status": "proved"
+    },
+    {
+      "id": "V05",
+      "source": "math_part2",
+      "statement": "Exact low-rank structure: rank A_k = rank B_k <= latent rank; sufficient (not necessary) parameter counts 1590 / 1004 / 844 (tying AR- to AR+ via sign flip).",
+      "status": "proved (sufficiency only)"
+    },
+    {
+      "id": "V06",
+      "source": "code_stats",
+      "statement": "ID-supervised student learning curve: E||g-m||^2/M ~ 95/n for n >= 24k; gate excess CE -> d/(2n), d = 918; expert error dominates from n >= 12k.",
+      "status": "numerically_supported"
+    },
+    {
+      "id": "V07",
+      "source": "code_stats(checker)",
+      "statement": "Strongest simple baseline: per-series Yule-Walker AR(4), no training, no prior: 0.7255 +- 0.0017 (Bayes advantage only 0.117, not 0.27); beats analytic best linear 0.7739.",
+      "status": "numerically_supported"
+    },
+    {
+      "id": "V08",
+      "source": "code_stats(checker)",
+      "statement": "Generic ID-free MLP (19.7k params, 24k in-prior trajectories): 0.6561, closes ~89% of the zero->Bayes gap; most of the 'Bayes advantage' is available to any learner trained on the prior.",
+      "status": "numerically_supported (1 seed)"
+    },
+    {
+      "id": "V09",
+      "source": "literature",
+      "statement": "KernelSynth is a finite mixture of zero-mean Gaussians (<= 635,799,615 ordered programs for B=33) but 31/33 base kernels and 68-83% of programs are singular, so the section-5 GMR formula needs a nugget.",
+      "status": "proved by construction + numeric"
+    },
+    {
+      "id": "V10",
+      "source": "literature",
+      "statement": "For 5 of 7 prototype mechanisms the document's w_k, m_k equal a Kalman-filter bank (MMAE, Magill 1965): O(K L d^3) instead of Theta(K L^2) features (R07).",
+      "status": "proved + numeric 6e-12"
+    },
+    {
+      "id": "V11",
+      "source": "literature",
+      "statement": "Generative plug-in QDA gate cuts the approximation term 33% vs the logistic CE gate with the same experts (consistent with Efron 1975).",
+      "status": "numerically_supported"
+    },
+    {
+      "id": "V12",
+      "source": "redteam",
+      "statement": "Transfer identity R_Q(g)-R_Q(m_Q)=E_Q||g-m_Q||^2/M and Jensen bound by gate-weighted expert misfit; weight-only mismatch bound <= (e^Delta - 1)^2 (R_Q,Bayes - R_Q,oracle).",
+      "status": "proved"
+    },
+    {
+      "id": "V13",
+      "source": "redteam",
+      "statement": "TV distance between history laws is neither necessary nor sufficient for MSE transfer (scale twins: TV->1, zero excess; break at forecast origin: TV=0, excess 0.278).",
+      "status": "proved by construction"
+    },
+    {
+      "id": "V14",
+      "source": "redteam",
+      "statement": "Coarsest predictive partition of a Gaussian bank = classes of equal experts (after merging observationally equivalent mechanisms); ID cross-entropy targets exactly the needed posterior for the prototype bank.",
+      "status": "proved"
+    },
+    {
+      "id": "V15",
+      "source": "redteam",
+      "statement": "RevIN algebra: RevIN + linear map = linear map A + (1 - A1)1'/L; RevIN + bank Bayes drops the (xbar/s)(A_k 1 - 1) term unless A_k 1 = 1.",
+      "status": "proved"
+    },
+    {
+      "id": "V16",
+      "source": "redteam(checker)",
+      "statement": "Missing B3 caveat - SNR mismatch: with true noise variance 1.0 the in-bank period-8 sinusoid gets gate weight 0.010 and bank MSE 1.924 vs oracle 1.116 (zero predictor 2.007).",
+      "status": "numerically_supported"
+    },
+    {
+      "id": "V17",
+      "source": "redteam",
+      "statement": "Out-of-bank panel: the bank Bayes predictor loses to naive baselines at z>5 on 13 out-of-bank cases (random walk +5.03, level shift +0.94, periodic x5 +3.77); off-grid AR/periods/RBF lose too (B3.5, R09 quantified).",
+      "status": "numerically_supported"
     }
   ]
 }

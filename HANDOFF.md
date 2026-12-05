@@ -68,9 +68,12 @@ python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）�
 | R_0 | 1.0493333 |
 | R_lin | 0.7739203 |
 | R_oracle | 0.5883205 |
-| R_Bayes（10⁶ 条历史 MC） | 0.60848 ± 0.00041（文档自报 0.609905±0.00245，一致） |
-| 原型 2023 参数学生（独立测试） | 0.606163 |
+| R_Bayes（控制变量估计器，4.2M 条历史） | **0.608656 ± 0.000021**（我的 10⁶ 条 MC 0.60848±0.00041；文档自报 0.609905±0.00245，均一致） |
+| 原型 2023 参数学生（独立测试） | 0.606163（20 次重复：学生 − Bayes = 0.00405 ± 0.00020） |
 | 已拟合线性模型的解析风险 | 0.774608 |
+| **最强简单基线**：逐序列 Yule–Walker AR(4)，不训练、不用先验 | 0.7255 ± 0.0017 |
+| GP：7 个核中按边际似然选择（= MAP 路由） | 0.6158 |
+| 无 ID 通用 MLP（19.7k 参数，24k 轨迹，单种子） | 0.6561（拿到零→Bayes 增益的约 89%） |
 
 ---
 
@@ -79,7 +82,10 @@ python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）�
 ### 2.1 已确定
 
 - **复现。** 原型逐位复现，C3 JSON 全部浮点数相对误差 0。仅 Python 版本不同（3.13 vs 3.12）。结果在 `original/artifacts/`。
-- **数学（我的手推复核）。** A2–A7、§3–§8.3、附录 A.1–A.4 的主要推导未发现错误。独立 agent 的逐条结论见 §2.3 的 verification 目录（若已完成）。
+- **严格验证已完成**（5 个验证者 + 5 个对抗复核者；106 条发现，113 次复核：84 维持、29 修正、0 推翻）。**先读 `verification/SUMMARY_ZH.md`。**
+  - 文档中未发现数学错误；§10 数值逐位可复现。
+  - 主要问题：新颖性（§3–§7 = GMR/CWM/QDA-MoE/MMAE 教科书结果）、外部有效性（16 个族外过程中 12 个输给朴素基线；ETTh1 上真实数据拟合的 OLS 胜过所有 bank 变体）、基线偏弱（YW-AR(4) 0.7255）、§11 尚无证据。
+  - 逐条结论在 `verification/final_verdicts.json`。
 - **R14（共享代码风险）已解决。** 独立按生成定义（递推/基函数/独立核代码）实现的协方差与原型差 ≤1.8e−15；200 万窗口经验协方差与原型一致（汇总 LRT p=0.56–0.86）。
   - 证据：`verification/math_part2/logs/b1_generative_covariance.log`
 - **附录 A.4 界成立。** 数值上 (R_n*−q)/bound ≈ 0.64–0.90，界相当紧。证据：`verification/math_part1_appA/logs_appA_mc.txt`。
@@ -92,14 +98,17 @@ python rsi/seed/spectral_bhattacharyya_rate.py  # 期望：附录 A（r=0.6）�
 |---|---|---|
 | P1 | R_Bayes 的**初等闭式夹逼界**（Bhattacharyya 系数 + Gaussian 二次矩），K=2 时退化为附录 A.4 | 0.5898 ≤ 0.6085 ≤ 0.6320 < R_lin=0.7739 |
 | P2 | 学生超额风险 = 专家项 + 门控项；门控项 ≤ χ²(q‖w)·Σw_k‖h_k−m‖² | 专家项 0.00248 > 门控项 0.00169；χ² 界仅松 1.3× |
-| P3 | **位置–尺度等变闭式 Bayes**（右 Haar 先验），是所有等变预测器（含 RevIN）中的最优者 | nMSE：RevIN 0.7246 vs 等变 0.7068 vs oracle 0.6099；白噪声上更易幻觉（1.29 vs 1.18） |
+| P3（**v1 已更正**） | **位置–尺度等变闭式 Bayes**（右 Haar 先验）。对损失 ‖y−ŷ‖²/s²，最优等变（MRE）规则是 **1/Q_k 倾斜**规则：专家按 w_k/Q_k 加权，门控指数 (L+1)/2。v0 误把后验均值（指数 (L−1)/2）当作 MRE，由红队发现。倾斜规则本身是 RevIN 形式，所以任何 RevIN 型规则都不优于它 | nMSE：RevIN 0.7246；后验均值规则 0.7068；**MRE 0.6967**；oracle 0.6099。白噪声：RevIN 1.18 / 后验均值 1.29 / MRE 1.21 |
 | P4 | 辨识代价按**谱 Bhattacharyya 速率** exp(−n·B_kj) 衰减，B_kj=(1/4π)∫log[(f_k+f_j)/(2√(f_kf_j))]；附录 A 的速率恰为 ½log(1+r²) | AR+↔RBF(3) 仅 0.0326/步，约需 90 点 context |
 
 ### 2.3 原会话中仍在运行或刚完成的工作
 
 原会话会继续推送到 `claude/peaceful-lamport-55zgel`，**先 `git pull` 再判断**。
 
-**A. 严格验证 workflow：5 个验证者 + 5 个对抗复核者。** 目录 `verification/<dim>/`，复核者写在 `verification/<dim>/check/`。
+**A. 严格验证 workflow：5 个验证者 + 5 个对抗复核者（✅ 已完成）。**
+- 目录 `verification/<dim>/`，复核者的脚本在 `verification/<dim>/check/`。
+- 每维的结构化结果：`findings.json`（验证者）和 `adversarial_check.json`（复核与漏项）。子 agent 策略不允许写 Markdown 报告，所以长文论证在 evidence/reasoning 字段里。
+- 汇总：`verification/SUMMARY_ZH.md`。
 
 | dim | 内容 |
 |---|---|
@@ -200,7 +209,10 @@ gpu/                           你的 GPU 实验（建议）
 **G1　TSFM 的 “Bayes-gap 基准”**（回答 R01 的最有力实验：“TSFM 在其自身合成先验上离 Bayes 多远？”）
 
 - **可解先验：**
-  - (a) 原型 7-bank + 随机水平/尺度，参照 = P3 等变 Bayes。只做尺度归一的模型（如 Chronos 的 mean-abs scaling）用“仅尺度”的 Jeffreys 版本：w_k ∝ π_k|C_k|^{−1/2}(xᵀP_kx)^{−L/2}。
+  - (a) 原型 7-bank + 随机水平/尺度。参照取决于指标：
+    - **对 s² 归一化的 MSE**：参照是 **MRE 倾斜规则**（P3 v1）：位置–尺度时专家权重 ∝ w_k/Q_k（门控指数 (L+1)/2）。仅尺度时，τ|x,k ~ Gamma(L/2, xᵀP_kx/2)，权重 ∝ π_k|C_k|^{−1/2}(xᵀP_kx)^{−(L+2)/2}，专家 A_k x。
+    - **原始单位的损失**：参照是后验均值（指数分别为 (L−1)/2 和 L/2）。
+    - 不要把两者混用（P3 v0 的错误）。
   - (b) KernelSynth 式**有限核 bank**（Chronos 论文 Appendix A / Algorithm 2 的核库：linear、RBF、periodic 多周期、RQ、constant、white），枚举深度 ≤2 的 +/× 组合，得到有限 Gaussian mixture 与精确 Bayes。GPU 上对 L≤512 用稠密代数；更长用 Kalman 组。
 - **模型：** 可获得的 Chronos-Bolt、Chronos-2、TimesFM 2.x、Moirai 等，以及一个经典基线（AutoETS/AutoARIMA，来自 statsforecast）。
 - **指标：**
@@ -208,11 +220,18 @@ gpu/                           你的 GPU 实验（建议）
   - CRPS 差：模型分位数 vs 混合预测分布的 CRPS（Gaussian/t 混合 CRPS 用数值积分）；
   - 按 L∈{16,64,256,512}、M∈{8,64}、机制与机制对（P1 的高代价对）分解。
 - **成功标准：** 一张 “Bayes gap vs L × 模型” 表/图；指出 TSFM 显著偏离 Bayes 的区域（预期在高辨识代价、短 context 处），并给出统计显著性。
+- **新颖性定位（必须先读）。** 验证的文献复核发现了直接重叠的 2026 工作，G1 的贡献必须相对它们定位，并在报告中正面讨论：
+  - The Simulacrum（Montero-Manso & Scharth，arXiv 2606.27711）：在指定生成模型的模拟上训练网络，逼近最优决策规则；
+  - “Diagnosing Data Needs in Synthetic-Prior Time-Series Foundation Models”（NeurIPS 2026）：以显式合成先验为参照，诊断欠训练 vs 缺失的生成结构；
+  - SynForecast（arXiv 2611.02802）。
+  - 以上只核到摘要层面，请先读全文。差异点可能在：精确闭式参照（不是另一个训练出来的网络）、两两辨识代价分解（P1/P4）、等变 MRE 参照（P3）。
 
 **G2　PFN 式 Transformer 学生的缩放（R03/R06/R11）**
 
 - 无 ID，在原型先验上训练（含水平/尺度增强）。参数 10k–10M，数据 1e5–1e8 窗口。
-- 测量 Bayes gap 随参数、数据、context 的缩放，对照 2023 参数门控模型与无 ID 的 GMM-EM（样本效率极高）。
+- 测量 Bayes gap 随参数、数据、context 的缩放。对照组：
+  - 2023 参数门控模型、无 ID 的 GMM-EM（样本效率极高）、生成式 QDA 门控（逼近项比 CE 门控低约 33%）；
+  - 已有参照点：无 ID MLP 0.6561（19.7k 参数、24k 轨迹）、YW-AR(4) 0.7255。
 - 留出机制测试：训练时去掉 1 个机制，测试其上的 gap。错配族测试：AR φ=0.5/0.95、周期 7/12、随机游走、t 噪声等。
 - **成功标准：** 缩放曲线；“结构化闭式模型 vs 通用 Transformer” 的样本效率比；留出/错配上的失败模式清单。
 
@@ -239,14 +258,18 @@ gpu/                           你的 GPU 实验（建议）
 
 - **T1　P1：** 正式证明；随机实例证伪（若 round 1 theory 未完成）；收紧下界（加权 Cauchy–Schwarz）和上界（Chernoff-α）。
 - **T2　P2：** 证明，并回答“小 ΔCE 是否控制门控项”（给条件或反例）。提出并实证“按专家分歧加权的门控损失”。
-- **T3　P3：** 最小风险等变 = 右 Haar 广义 Bayes 的精确引用（Hora & Buehler 1966；Berger 1985 §6；Eaton 1989）与条件；proper-prior 版本；白噪声幻觉的理论解释与修正（例如对 white 机制加先验权重）。
+- **T3　P3（已更正为 1/Q 倾斜规则）：** 剩余工作：
+  - 最小风险等变 = 右 Haar 广义 Bayes 的精确引用与条件（Hora & Buehler 1966；Berger 1985 §6；Eaton 1989），注意必须是对**不变损失**的广义 Bayes；
+  - proper-prior 版本；
+  - 白噪声幻觉的理论解释与修正（倾斜已把 1.29 降到 1.21，RevIN 为 1.18）；
+  - 红队发现 ETTh1 上倾斜与否差别很小，真实数据增益主要来自别处。
 - **T4　P4：** 基于 Szegő 定理的定理陈述（谱密度有界且远离 0）；线谱（周期核）情形的多项式速率；用于 L 扫描（R10）。
 - **T5　** 合成→真实迁移不等式（Hölder + Rényi）在真实数据上的可计算版本。
 - **T6　** 以“真实数据边际似然 + 高代价机制对覆盖”为目标的合成先验设计准则（R15）。
 
 ### Track V：验证补全
 
-若原会话的某个 verification 维度没有产出 `check/` 复核，按 §2.3 的维度描述补做。重点是 `code_stats`（≥10 种子配对统计、学习曲线、强基线、白噪声幻觉）和 `literature`（需要联网核验 S01–S11 与先验工作）。
+五个验证维度都已完成并经过复核（见 `verification/SUMMARY_ZH.md`）。剩余缺口只有一项：**文献全文核对**。原会话中 arxiv.org 被网络策略阻断，S01–S11 的章节/公式指针和 2025–26 重叠工作都只核到摘要层面。若你的环境能访问 arxiv，请补做这部分，并更新 `verification/SUMMARY_ZH.md` 第 5 节。
 
 ---
 

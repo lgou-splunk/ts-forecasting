@@ -12,7 +12,7 @@ context, current state, protocol and work queue is `HANDOFF.md` at the repositor
 1. `git pull` on branch `claude/peaceful-lamport-55zgel`; work on your own branch `rsi-gpu`
    (create it from that branch) and merge the original branch in when it has new commits.
 2. Read in full: `HANDOFF.md`, `rsi/RSI_DESIGN.md`, `rsi/seed/SEED_PROPOSITIONS.md`, `rsi/ledger.json`,
-   and, if present, `rsi/round_01/META_REVIEW.md` plus the Markdown reports under `verification/*/`
+   and, if present, `rsi/round_01/META_REVIEW.md` plus `verification/SUMMARY_ZH.md` (per-dimension details in `verification/*/findings.json` and `adversarial_check.json`)
    and `rsi/round_01/*/` (including their `check/` and `verify/` subfolders).
 3. Run the smoke tests in HANDOFF.md section 0. If any reference number does not reproduce, stop and
    investigate before doing anything else.
@@ -42,7 +42,7 @@ Track G first (needs GPU/network the original session lacked): G1 Bayes-gap benc
 foundation models on tractable priors; G2 PFN-style transformer students and their scaling; G3 large-
 scale real-data evaluation plus differentiable prior learning; G4 long-context Kalman-bank and
 continuous-parameter priors. Then Track T (finalise proofs P1-P4 and the gate-objective, equivariance,
-spectral-rate and transfer theorems) and Track V (complete any verification dimension lacking a check).
+spectral-rate and transfer theorems) and Track V (all five verification dimensions are done; only full-text literature checks remain, since arxiv.org was blocked).
 
 ## Standards
 - State how every claim was established: proof, symbolic, numeric (sample size, seed, standard error),

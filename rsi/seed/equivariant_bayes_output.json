@@ -11,6 +11,10 @@
     "nMSE": 0.706761200817544,
     "se": 0.0018471826949745186
   },
+  "equivariant_MRE_tilted": {
+    "nMSE": 0.6967410725978103,
+    "se": 0.0017818819762224008
+  },
   "oracle_knows_c_s": {
     "nMSE": 0.6099493512530804,
     "se": 0.0015055512949411504
@@ -24,40 +28,60 @@
     "se": 0.0023395139285364015
   },
   "equivariance_max_abs_error": 1.3564260825660313e-11,
+  "equivariance_max_abs_error_tilted": 1.6470380614919122e-11,
+  "paired_equivariant_MRE_tilted_minus_equivariant_Bayes_Haar": {
+    "mean": -0.010020128219733797,
+    "se": 0.0002850865039777112
+  },
+  "paired_equivariant_MRE_tilted_minus_revin_plugin_bank_Bayes": {
+    "mean": -0.027886170475256204,
+    "se": 0.0004927213047655643
+  },
+  "paired_equivariant_Bayes_Haar_minus_revin_plugin_bank_Bayes": {
+    "mean": -0.017866042255522407,
+    "se": 0.0006744464742868555
+  },
   "by_mechanism_nMSE": {
     "white": {
       "revin_plugin_bank_Bayes": 1.1800087654700857,
       "equivariant_Bayes_Haar": 1.2898612198879125,
+      "equivariant_MRE_tilted": 1.211057259710856,
       "oracle_knows_c_s": 1.1102065500609122
     },
     "AR_positive_OU": {
       "revin_plugin_bank_Bayes": 1.0454970652555131,
       "equivariant_Bayes_Haar": 1.0405482911909412,
+      "equivariant_MRE_tilted": 1.0130747128655664,
       "oracle_knows_c_s": 0.8531155519391169
     },
     "AR_negative": {
       "revin_plugin_bank_Bayes": 0.8481342298648874,
       "equivariant_Bayes_Haar": 0.8452234608075613,
+      "equivariant_MRE_tilted": 0.8448426528326698,
       "oracle_knows_c_s": 0.8245357507862218
     },
     "periodic": {
       "revin_plugin_bank_Bayes": 0.1480584159004086,
       "equivariant_Bayes_Haar": 0.13953592283057137,
+      "equivariant_MRE_tilted": 0.1444502589570124,
       "oracle_knows_c_s": 0.1282851600907924
     },
     "local_periodic": {
       "revin_plugin_bank_Bayes": 0.4293051083086961,
       "equivariant_Bayes_Haar": 0.37234740100292496,
+      "equivariant_MRE_tilted": 0.3707814999938447,
       "oracle_knows_c_s": 0.3305004852985557
     },
     "RBF": {
       "revin_plugin_bank_Bayes": 1.09318444615321,
       "equivariant_Bayes_Haar": 1.0621904799639823,
+      "equivariant_MRE_tilted": 1.0547780105115077,
       "oracle_knows_c_s": 0.8520695733620423
     },
     "linear_trend": {
       "revin_plugin_bank_Bayes": 0.31975780301730344,
       "equivariant_Bayes_Haar": 0.18788514448455315,
+      "equivariant_MRE_tilted": 0.22899384661855157,
       "oracle_knows_c_s": 0.16148003864430235
     }
   }
