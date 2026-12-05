@@ -69,7 +69,7 @@
     "partially_confirmed": 22
    },
    "key_results": [
-    "R03 split answer: likelihood-trained ID-free EM+GMR beats the ID-supervised student (0.66-0.74x its excess); forecast-loss (MSE) training is 6-17x worse; Fisher-information ordering CE >= cond. NLL >= MSE proved (median 11% / 63% of ID information).",
+    "R03 split answer: likelihood-trained ID-free EM+GMR beats the ID-supervised student (0.66-0.74x its excess); forecast-loss (MSE) training is about 6-14x the ID-supervised student's excess (validation-tuned arms); Fisher-information ordering CE >= cond. NLL >= MSE proved (median 11% / 63% of ID information).",
     "The document recipe uses IDs inefficiently: complete-data MLE (QDA gate) has 35% less excess than the CE-trained gate.",
     "Real data (ETT, L=16, M=8): fixed hand-designed banks lose to equivariant OLS even after the MRE correction (t<=-6.4); learned-mechanism Haar forecaster 0.2125 beats per-series OLS (-0.0105, t=-6.5) but loses to a fair per-series MLP (+0.0248, t=9.5).",
     "R08: sandwich tightened 4.4x to [0.60373, 0.61328]; best R_Bayes estimate 0.60870 +- 0.00001.",
@@ -120,6 +120,24 @@
     ],
     "round2_order": "R2-6 -> R2-1 -> {R2-3, R2-4} -> {R2-2, R2-5}; if only two research items: R2-3 and R2-4",
     "lessons": "META_REVIEW.md section 5.1 (lessons -> prompt changes) and 5.2 (missing lenses); must be applied in round 2"
+   },
+   "errata_after_factcheck": {
+    "source": "report fact-check workflow (5 checkers + 5 adversarial second readers): 40 candidates, 25 confirmed, 15 rejected",
+    "items": [
+     "MSE-trained routes vs the ID-supervised student are about 6-14x (validation-tuned arms), not 6-17x; the 16-17x figure is the gate-only MSE fit vs the CE gate with the same true experts (about 6-7x the ID-supervised student; about 4x with ridge).",
+     "Untuned MLP correction applies to the 20k MLP only (12x -> 8.7x); the 2k MLP stays about 13.7x after tuning.",
+     "All four round-1 verifiers found at least one issue of severity medium or higher (META_REVIEW said three).",
+     "Pre-asymptotic MSE-gate inflation: 2.2-2.6x at 24k for nearly unregularised fits at the iteration cap (3.6x 96k single-seed probe); about 1.3x with ridge lambda=1e-4.",
+     "Paired validation MSE predicted the RSI steps (g-f, hB-g, i-hB), but not i-d3 (+0.0019, t=0.7 on validation vs -0.0105 on test) or i-pooled MLP (-0.0040, t=-1.5 vs +0.0027).",
+     "ETT test MSE: ETTh1 0.37-1.0; other datasets 0.07-0.40 (only prototype banks and their student exceed 0.22, on ETTm1), not 0.07-0.21.",
+     "Real-data-adapted forecasters on B-loc-scale: 0.98-2.08 (per-dataset means), not 0.98-2.05; anti-alignment measured on B-loc-scale only, not on B-in-prior-7.",
+     "Too-regular windows (4-11% above the in-prior q99) hold under the EB-reweighted prototype bank g; under uniform-pi f only 0.02-0.3%.",
+     "Kalman-bank equivalence error: about 1e-13 at L=16, <= 5e-12 at L=1024 (mixture mean).",
+     "Fixed-unit trend effect on R_Bayes: <= 3e-4 (verifier -2.93e-4 at L=32), not <= 2.7e-4.",
+     "No-ID claim holds for the joint-window generative likelihood (EM+GMR); the ID-free conditional-NLL fit is 1.85x the ID-supervised student.",
+     "Splitting cost (K=10) +0.0013/step is about a third of the merge cost, not nearly free.",
+     "Document-verification mutation tests: 8 of 14 mutations injected by the code_stats verifier passed every assertion (not \"all\"; injected by the verifier, not the checker)."
+    ]
    }
   }
  ],
@@ -240,7 +258,7 @@
    "id": "R04",
    "status": "partially_answered",
    "title": "finite-sample gate->MSE bound",
-   "note": "CE-gate excess ~ tr(H I^-1)/n (within 3-22%). CVaR Theorem A with an attained rate. Local factor <= about 6. No finite-sample bound; MSE gates are 2.6-3.6x above their asymptotics."
+   "note": "CE-gate excess ~ tr(H I^-1)/n (within 3-22%). CVaR Theorem A with an attained rate. Local factor <= about 6. No finite-sample bound; MSE gates sit above their asymptotic prediction: 2.2-2.6x at 24k for nearly unregularised (lambda=1e-8) fits at the iteration cap (3.6x in the 96k single-seed zero-init probe), about 1.3x with ridge lambda=1e-4 (verifier, single seed)."
   },
   {
    "id": "R05",
@@ -510,7 +528,7 @@
    "implementer_status": "numerically_supported",
    "verifier_outcome": "confirmed",
    "ledger_status": "numerically_supported",
-   "ledger_note": "With a validation-chosen ridge, E2E is >= 6x further from Bayes than the ID-supervised student at 24k; gate-only MSE is 9-17x; tuned MLPs about 9x. Training MSE ends below the Bayes training MSE. Reproduced by four independent implementations (idfree and theory, implementer and verifier each)."
+   "ledger_note": "With a validation-chosen ridge, E2E is >= 6x further from Bayes than the ID-supervised student at 24k; gate-only MSE is 9-17x the CE gate with the same true experts (about 4-7x the ID-supervised student); tuned MLPs about 9x. Training MSE ends below the Bayes training MSE. Reproduced by four independent implementations (idfree and theory, implementer and verifier each)."
   },
   {
    "id": "idfree-09-no-regulariser-rescues-e2e",
@@ -519,7 +537,7 @@
    "implementer_status": "numerically_supported",
    "verifier_outcome": "confirmed",
    "ledger_status": "numerically_supported",
-   "ledger_note": "With a validation-chosen ridge, E2E is >= 6x further from Bayes than the ID-supervised student at 24k; gate-only MSE is 9-17x; tuned MLPs about 9x. Training MSE ends below the Bayes training MSE. Reproduced by four independent implementations (idfree and theory, implementer and verifier each)."
+   "ledger_note": "With a validation-chosen ridge, E2E is >= 6x further from Bayes than the ID-supervised student at 24k; gate-only MSE is 9-17x the CE gate with the same true experts (about 4-7x the ID-supervised student); tuned MLPs about 9x. Training MSE ends below the Bayes training MSE. Reproduced by four independent implementations (idfree and theory, implementer and verifier each)."
   },
   {
    "id": "idfree-10-mse-trained-gate-fails",
@@ -528,7 +546,7 @@
    "implementer_status": "numerically_supported",
    "verifier_outcome": "confirmed",
    "ledger_status": "numerically_supported",
-   "ledger_note": "With a validation-chosen ridge, E2E is >= 6x further from Bayes than the ID-supervised student at 24k; gate-only MSE is 9-17x; tuned MLPs about 9x. Training MSE ends below the Bayes training MSE. Reproduced by four independent implementations (idfree and theory, implementer and verifier each)."
+   "ledger_note": "With a validation-chosen ridge, E2E is >= 6x further from Bayes than the ID-supervised student at 24k; gate-only MSE is 9-17x the CE gate with the same true experts (about 4-7x the ID-supervised student); tuned MLPs about 9x. Training MSE ends below the Bayes training MSE. Reproduced by four independent implementations (idfree and theory, implementer and verifier each)."
   },
   {
    "id": "idfree-11-information-bound-forecast-loss-vs-ids",

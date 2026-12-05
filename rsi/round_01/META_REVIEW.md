@@ -723,3 +723,22 @@ Proposed; the integrator applies them. New claim IDs reuse the item claim IDs so
 - **M1 coverage.** M1 uses BIC and validation log-likelihood on the implementer's validation set, only over K∈{4,7,10}.
 - **M2 limits.** M2 uses per-time log scores already averaged over columns, so it cannot attribute tail windows to specific collapsed components. The verifier's per-column analysis supports the attribution only qualitatively.
 - **Role scores.** These are judgments on a coarse 1–5 scale, based on one round. Next round should compute them from the calibration and miss-rate statistics in §5.1.
+
+---
+
+## Errata (added by the integrator after a fact-check of the round-1 report)
+
+A fact-check workflow (5 checkers, each followed by an adversarial second reader) re-read the Chinese report against the evidence files. Four of its confirmed corrections apply to statements in this meta-review; they are recorded here instead of editing the text above.
+
+| where | as written above | corrected |
+|---|---|---|
+| §0 point 1 | "Three of the four found at least one medium- or high-severity problem." | All four verifiers did: idfree (2 medium), realdata (2 high, 3 medium), theory (1 medium-high, 1 medium), scaling (1 medium). |
+| §0 point 2 | "Untuned 20k MLP: 12–14× → 8.7×." | Only the 20k MLP went from 12× to 8.7× after L2 tuning; the 2k MLP gained nothing from tuning and stays at about 13.7×. |
+| §1.2 M3 | "ETTh1, whose test MSE is 0.37–1.0 against 0.07–0.21 elsewhere" | Over the report's main forecasters, the other datasets span 0.07–0.40: the prototype-bank forecasters and their student reach 0.36–0.40 on ETTm1 (f 0.358, g 0.358, e 0.393, e2 0.403). ETTh1 still dominates comparisons among the strong forecasters. |
+| §4.4 | "Every real-data-adapted forecaster scores 0.98–2.05 on B-loc-scale" | 0.98–2.08 (the ETTm1-trained MLP scores 2.084). Anti-alignment was measured on B-loc-scale only; B-in-prior-7 was not evaluated, although it should not be used as a proxy either. |
+
+Related clarifications that affect how numbers in this file should be read:
+- "Gate-only MSE is 9–17×" (§7, idfree-08/09/10) is relative to the CE gate with the same true experts; relative to the ID-supervised student it is about 4–7×.
+- "MSE gates 2.6–3.6× above their asymptotic prediction" (§7, R04) is the implementer's figure for nearly unregularised fits (λ=1e-8) that stopped at the iteration cap. The verifier's fits from the truth give 2.2–2.3×, and about 1.3× with ridge λ=1e-4 (single seed).
+
+The machine-readable list is in `rsi/ledger.json` (round 1, `errata_after_factcheck`).

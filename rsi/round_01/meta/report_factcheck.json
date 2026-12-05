@@ -1,0 +1,891 @@
+{
+ "confirmed": [
+  {
+   "part": "idfree",
+   "id": "idfree-01",
+   "quote": "只用 MSE 训练门控（专家固定为真值，门控从精确 Bayes 门控出发）：16–17 倍，加 ridge 后 9 倍。",
+   "problem": "The baseline is wrong. The 16–17x and 9x ratios compare against a CE-trained gate that uses the same TRUE experts (a privileged diagnostic), not against the ID-supervised student. The bullets before and after it (8.5x/6x for end-to-end MSE, 8.7x for the MLP) are relative to the ID-supervised student, so a reader takes 16–17x the same way. That makes the gate-only route look about twice as bad as end-to-end MSE. Against the ID-supervised student, the gate-only MSE fits are actually 6.4x and 6.9x (lambda=1e-8) and 3.8x with ridge, which is better than end-to-end MSE.",
+   "evidence": "verify_result.json, claim_checks idfree-10-mse-trained-gate-fails, notes: \"At λ=1e-8: 0.0261/0.0275 ... vs CE gate + true experts 0.00153/0.00175, i.e. 16–17×. With λ=1e-4: 0.0151, about 9×.\" Raw files: verify/results/e2e_gate_mse_truth_lam1e-08_n24000_s{0,1}.json test approx 0.02610/0.02745; e2e_gate_mse_truth_lam0.0001_n24000_s1.json 0.01513. verify/results/verify_tables.md: a_full 0.00407/0.00396, a_full_gate_true_experts 0.00153/0.00175. Recomputed: against the CE gate 17.0x/15.7x (ridge 8.65x); against a_full 6.42x/6.93x (ridge 3.82x).",
+   "severity": "medium",
+   "suggested_fix": "只用 MSE 训练门控（专家固定为真值，门控从精确 Bayes 门控出发）：是同样用真专家的 CE 门控的 16–17 倍，加 ridge 后 9 倍（相对 ID 监督学生约 6–7 倍）。",
+   "fix": "只用 MSE 训练门控（专家固定为真值，门控从精确 Bayes 门控出发）：超额是同样用真专家的 CE 门控的 16–17 倍（加 ridge 后约 9 倍），即 ID 监督学生的约 6–7 倍（加 ridge 后约 4 倍）。",
+   "verifier_reasoning": "I re-opened the files. verify_result.json idfree-10 gives the 16–17x and 9x against the CE gate with true experts. The raw verify/results files agree: gate_mse_truth lam1e-08 test approx is 0.02610 (s0) and 0.02745 (s1), and with lam1e-4 it is 0.01513 (s1). In core_n24000_s{0,1}.json, a_full_gate_true_experts is 0.001534/0.001750 and a_full is 0.004068/0.003962. Against the CE gate the ratios are 17.0x and 15.7x (8.65x with ridge). Against the ID-supervised student they are 6.42x and 6.93x (3.82x with ridge). The implementer's claim idfree-10 also uses the CE gate as the baseline (truth-init 0.02831 vs 0.00167, about 17x; against (a) it is about 7.1x). The bullet does not name its baseline, while the bullets on either side do: 8.5x/6x is stated against the ID-supervised student, and 8.7x is also against it (0.0353/0.00407). A reader therefore takes 16–17x against the student. On a common baseline the gate-only MSE fit (6–7x) is no worse than end-to-end MSE (8.5x), but the text makes it look about twice as bad. The 17 also carries into §0's '6–17'. Wrong baseline, medium severity."
+  },
+  {
+   "part": "idfree",
+   "id": "idfree-02",
+   "quote": "用 MSE 训练（TSFM 的实际设定）则差 6–17 倍。",
+   "problem": "The previous sentence compares against the document's ID-supervised student, so this reads as '6–17x the ID-supervised student's excess'. The upper end, 17, is the gate-only MSE gate versus the CE gate (both with true experts), a different baseline. Against the ID-supervised student, the verified MSE-trained routes are: end-to-end MSE about 6x (lambda=1e-4) to 8.5x (lambda=1e-8), tuned 20k MLP 8.7x, 2k MLP about 13.7x. None reaches 17x. The only exception is the implementer's unverified K=10 end-to-end run (0.0686/0.00397, about 17x), which the report never cites.",
+   "evidence": "verify_result.json: idfree-18 notes \"E2E averages 0.0246 (6×, closing 85%...)\" and \"The tuned 20k MLP is 8.7×\"; idfree-14 notes \"2k MLP ... about 13.7× a_full is confirmed\"; issue 2 \"should be about 9–14×\"; idfree-10 notes put 16–17x against \"CE gate + true experts\" (see idfree-01).",
+   "severity": "low",
+   "suggested_fix": "用 MSE 训练（TSFM 的实际设定）则超额是 ID 监督学生的约 6–14 倍（只训练门控时是同样用真专家的 CE 门控的 16–17 倍）。",
+   "fix": "用 MSE 训练（TSFM 的实际设定）则超额是 ID 监督学生的约 6–14 倍。",
+   "verifier_reasoning": "The sentence before it compares against the ID-supervised student, so '差 6–17 倍' reads as against that student. The 17 comes from the §3.1 gate-only figure, which is against the CE gate with true experts (see idfree-01). Against the student, the verified MSE-trained routes are: E2E with λ=1e-4 at 6.05x (mean 0.0246/0.00407; 8.5x at λ=1e-8), the tuned 20k MLP at 8.68x, and the 2k MLP at 13.7x (verifier: 'about 13.7× a_full is confirmed'). The privileged gate-only fit with true experts is 6.4–6.9x. The implementer's own range was 7.5–14x, and the verifier corrected the MLP figure to about 9–14x. Only the implementer's unverified K=10 E2E (0.0686/0.00397 = 17.3x) reaches 17, and the report never cites it. So the upper end mixes in a different baseline and overstates the range. Low severity. If the editor wants §0 to quote only the routes listed in §3.1, '约 6–9 倍' is the alternative."
+  },
+  {
+   "part": "idfree",
+   "id": "idfree-05",
+   "quote": "答案分两半：似然训练不需要 ID；预测损失训练不行（信息排序已证明）",
+   "problem": "This overgeneralizes. The evidence shows 'no IDs needed' only for the joint-window (generative, correctly specified) likelihood, i.e. EM + GMR. The ID-free conditional-likelihood route (mixture-density NLL of p(y|x), the distributional TSFM head) does worse than the ID-supervised student: the full fit is 0.00734 vs 0.00397 (1.85x), and the gate-only NLL is 2.1x worse than CE (verified). The implementer explicitly restricts the claim to the generative model. The ordering CE ⪰ NLL cited in this same row also implies that conditional NLL loses ID information. This matters because round 2 is built around NLL heads. The opening line of 3.1 ('用似然训练不需要 ID') has the same problem.",
+   "evidence": "impl_result.json summary VERDICT: \"That holds only when it is trained by maximum likelihood of the correctly specified generative model; the conditional NLL also works, less well.\" Claim idfree-13: full ID-free conditional-NLL fit 0.00626/0.01008/0.00570. results/tables.md: (f) 0.00734 vs (a) 0.00397. verify_result.json idfree-13 notes: gate-only NLL \"2.1× worse than CE (0.00153)\".",
+   "severity": "low",
+   "suggested_fix": "答案分两半：整窗（生成式）似然训练不需要 ID；预测损失训练不行（信息排序已证明）（3.1 开头同理改为“用整窗生成式似然训练不需要 ID”）",
+   "fix": "答案分两半：整窗（生成式）似然训练不需要 ID；预测损失训练不行（信息排序已证明，条件 NLL 居中）【另：3.1 开头“用似然训练不需要 ID”同理改为“用整窗（生成式）似然训练不需要 ID”】",
+   "verifier_reasoning": "Only the joint-window generative likelihood (EM + GMR) was shown not to need IDs. The one ID-free conditional-likelihood fit (results/f_nll_full_n24000_s*.json, mixture-density NLL of p(y|x)) is worse than the ID-supervised student on every seed: 0.00626/0.01008/0.00570 vs 0.00424/0.00379/0.00389, i.e. 1.48x, 2.66x and 1.47x (mean 1.85x). NLL training even degraded its own EM initialization (0.00312/0.00652/0.00282). The verified gate-only NLL fit is 2.1x worse than CE (0.00325 vs 0.00153). The implementer's verdict restricts the claim: 'holds only when ... the correctly specified generative model; the conditional NLL also works, less well'. Its R03 verdict also puts conditional NLL 'in between (1.85×)'. The report's §0 correctly says '生成式拟合', and §3.1 item 1 says '生成式路线'. But the R03 table row and the §3.1 opening say just '似然训练', which by the report's own item 5 includes the conditional NLL used by distributional TSFM heads. The same row cites CE ⪰ NLL, which says conditional NLL loses ID information. Round 2 (R2-5b, G2) is built around NLL heads, so the overgeneralization matters. Low severity."
+  },
+  {
+   "part": "realdata",
+   "id": "realdata-01",
+   "quote": "配对验证集 MSE 检验则正确预测了每一步测试效应的符号和显著性",
+   "problem": "The report drops the implementer's explicit exception to this sentence. It lists i−d3 inside step 3, but validation did not predict that effect: on validation i−d3 was +0.0019 (t=0.69, i slightly worse), while on test it was −0.0105 (t=−6.5). Validation also got i−MLP wrong: −0.0040 (t=−1.5) on validation against +0.0027 (t=+1.6) on test. The claim holds only for g−f, hB−g, h0−f and i−hB. A reader is led to think that i beating per-series OLS, a headline result in section 0, was also supported on validation. It was not.",
+   "evidence": "impl_result.json, claim realdata-likelihood-vs-mse: 'Paired validation MSE tests predicted the sign and significance of every RSI-step test effect (steps 1, 2, 2' and 3). For i against per-series OLS and i against the MLP, the validation differences were not significant and the test signs differed.' learned_results.json: 'val_paired iK4series - d3_ols_series' diff=+0.001906, t=0.690; 'val_paired iK4series - d2_mlp(32, 32)' diff=−0.003982, t=−1.50. verify/v_stats_results.json paired_val_mse gives the same values. verify_result.json realdata-likelihood-vs-mse: 'The validation-predicted signs for g-f, hB-g, h0-f and i-hB are reproduced.'",
+   "severity": "medium",
+   "suggested_fix": "配对验证集 MSE 检验正确预测了 g−f、hB−g、h0−f、i−hB 测试效应的符号和显著性；但 i−d3、i−MLP 在验证集上不显著，且符号与测试相反",
+   "fix": "配对验证集 MSE 检验正确预测了 RSI 三步（g−f、hB−g、i−hB）测试效应的符号和显著性；但 i−d3、i−池化 MLP 在验证集上不显著（+0.0019，t=0.7；−0.0040，t=−1.5），且符号与测试相反",
+   "verifier_reasoning": "In HEAD the step-3 line lists i−d3 = −0.0105 (t=−6.5) as one of the step's test effects. So '每一步测试效应' in line 212 reads as covering it, but validation did not predict it. learned_results.json 'val_paired iK4series - d3_ols_series' gives +0.0019 (t=0.69), and PREREGISTRATION val_pooled_mse has d3 0.19370 below iK4series 0.19560. The implementer attached exactly this exception to the same claim (realdata-likelihood-vs-mse: 'For i against per-series OLS and i against the MLP, the validation differences were not significant and the test signs differed'), and the report dropped it. The verifier reproduced the validation predictions only for g−f, hB−g, h0−f and i−hB. The checker's 'medium' rests on an outdated premise: in HEAD, §0 says i and d3 are '大致打平', not that i wins. So this is real but low severity."
+  },
+  {
+   "part": "realdata",
+   "id": "realdata-03",
+   "quote": "都在 0.98–2.05 之间",
+   "problem": "The upper end of the range is wrong. The real-data-adapted MLP scores 2.084 on the ETTm1-trained version, which is above 2.05. The 2.05 comes from the implementer's prose summary, which overlooked the MLP; the implementer's own claim gives the MLP as 1.37–2.08. The verifier did not recheck the MLP. All of these values are per-dataset averages; individual learned per-series priors for i reach about 6.2.",
+   "evidence": "inprior_cost_results.json per_dataset.ETTm1.'d2_mlp(selected)'.nMSE = 2.0841. impl_result.json realdata-two-sided: 'MLP: 1.37-2.08', 'learned i: 1.59-2.05'. verify_result.json realdata-two-sided: 'The MLP and h numbers were not rechecked.' verify/v_summary.json two_sided_new_seed: i_iK4series_range_over_series is [1.157, 5.987] for ETTh2 and [1.058, 6.213] for ETTm2.",
+   "severity": "low",
+   "suggested_fix": "都在 0.98–2.08 之间（按数据集平均）",
+   "fix": "都在 0.98–2.08 之间（i、hB 为 7 个序列先验的平均）",
+   "verifier_reasoning": "inprior_cost_results.json gives d2_mlp(selected) nMSE 2.0841 on ETTm1, above 2.05. The 2.05 comes from the implementer's summary prose, which overlooked its own MLP range (1.37–2.08). It is not a verifier number: the verifier's new seed gave i at most 2.03 and did not recheck the MLP or h. The lower bound 0.98 is the verifier's g (0.980), so the defensible full range is 0.98–2.08. The hB and i values are averages over 7 per-series priors; single-series i reaches about 6.2 (v_summary two_sided_new_seed). The conclusion that the directions are opposite is unaffected."
+  },
+  {
+   "part": "realdata",
+   "id": "realdata-04",
+   "quote": "4–11% 落在先验内 99% 分位以上",
+   "problem": "The 4–11% figure applies only to the EB-reweighted prototype bank g, and the report does not name the bank. Under the document's own prototype prior with uniform π (f), only 0.02–0.29% of real test windows lie above the in-prior 99% quantile, which is fewer than the nominal 1%. So the 'too regular' result depends on the bank and does not hold for the document's prior as such.",
+   "evidence": "diagnostics_results.json D2_out_of_family, test frac_above_inprior_q99: g_proto_EB 0.0442 / 0.1145 / 0.0838 / 0.1099; f_proto_uniform 0.0002 / 0.0029 / 0.0007 / 0.0007 (ETTh1, ETTh2, ETTm1, ETTm2). verify/v_summary.json shape_ll_reference_oof gives f_uniform real_frac_above_q99 of 0.00025–0.00255. impl_result.json realdata-oof: '4.4-11.4% lie above the in-prior 99% quantile under EB-reweighted prototype banks'.",
+   "severity": "low",
+   "suggested_fix": "4–11% 落在 EB 重估 π 后原型 bank（g）的先验内 99% 分位以上（均匀 π 时不到 0.3%）",
+   "fix": "在 EB 重估 π 的原型 bank（g）下，4–11% 落在先验内 99% 分位以上（均匀 π 的 f 下只有 0.02–0.3%）",
+   "verifier_reasoning": "diagnostics_results.json D2 test frac_above_inprior_q99 is 4.4/11.4/8.4/11.0% for g_proto_EB (ETTh1, ETTh2, ETTm1, ETTm2). It is 0.02/0.29/0.07/0.07% for f_proto_uniform, 0–4.3% for h0 and 1.3–6.3% for hA. The verifier's new-seed reference agrees (f 0.025–0.26%, g 4.3–11.4%). The implementer scoped the figure to 'EB-reweighted prototype banks'. Under the document's own uniform-π prior there is no upper-tail excess, so the unscoped 'real windows are too regular: 4–11%' changes meaning."
+  },
+  {
+   "part": "realdata",
+   "id": "realdata-05",
+   "quote": "错配只在 PIT、覆盖率和配对预测检验中看得到",
+   "problem": "'只' (only) overstates the evidence and contradicts the report's previous sub-bullet. The evidence says the mismatch shows up as an upper-tail excess of the shape likelihood (under g) and also in predictive calibration. What fails is the low-likelihood out-of-family screen, not every likelihood-based signal; the implementer recommends a two-sided typicality test for exactly this reason.",
+   "evidence": "impl_result.json realdata-oof: 'The mismatch appears instead as an upper-tail excess of overly regular windows ... It also appears in predictive calibration.' impl_result.json next_steps: 'Adopt two-sided typicality tests plus PIT/coverage and paired validation log score'.",
+   "severity": "low",
+   "suggested_fix": "低似然筛查看不到错配；它体现在上尾过量（g 下）以及 PIT、覆盖率和配对预测检验中",
+   "fix": "低似然筛查看不到错配；错配体现在上尾过量（g 下）以及 PIT、覆盖率和配对预测检验中",
+   "verifier_reasoning": "'只' asserts that nothing else shows the mismatch, but the evidence and the report's own preceding sub-bullet show another channel. impl_result realdata-oof says 'The mismatch appears instead as an upper-tail excess of overly regular windows ... It also appears in predictive calibration'. The surprises list repeats this, and next_steps recommends 'two-sided typicality tests plus PIT/coverage'. What fails is the low-likelihood screen, not every likelihood signal. Under g the upper tail does reveal the mismatch; only under f is it invisible to the likelihood. This is an overstatement and an internal contradiction, not just a wording preference."
+  },
+  {
+   "part": "realdata",
+   "id": "realdata-extra",
+   "quote": "ETTh1 的测试 MSE 为 0.37–1.0，其他数据集为 0.07–0.21",
+   "problem": "The range for the other datasets is wrong. On ETTm1 the prototype-bank forecasters in the report's own tables have test MSE f 0.358, g 0.358, e 0.393 and e2 0.403, and even last value is 0.215. Over the 11 main-table forecasters the other datasets span 0.07–0.40, which overlaps ETTh1's low end (per-series MLP 0.374). The stated non-overlapping ranges are therefore false. The sentence is new in HEAD (the M3 paragraph), so the first checker, who read an older version, never checked it; the error is inherited from META_REVIEW.md M3. The conclusion that ETTh1 dominates pooled MSE still holds per forecaster: for each forecaster ETTh1's MSE is at least 1.7 times that of every other dataset.",
+   "evidence": "rsi/round_01/realdata/test_results.json datasets.ETTm1: f_haar_proto_uniform 0.3576, g_haar_proto_EB 0.3581, e_revin_proto_bayes 0.3927, e2_revin_proto_student 0.4025, a_last_value 0.2152. rsi/round_01/meta/m2_m3_realdata_checks.json M3_mse lists the same f and g values for ETTm1 in the script that is cited for this sentence. Recomputed from test_losses.npz: the ETTm1 range over the main-table forecasters is 0.1730–0.4025; ETTh1 is 0.3743–0.9996; the smallest ETTh1/other ratio is g at 0.620/0.358 = 1.73.",
+   "severity": "low",
+   "suggested_fix": "ETTh1 的测试 MSE 为 0.37–1.0，其他数据集为 0.07–0.40（只有原型 bank 在 ETTm1 上超过 0.22）",
+   "fix": "ETTh1 的测试 MSE 为 0.37–1.0，其他数据集为 0.07–0.40（只有原型 bank 在 ETTm1 上超过 0.22）",
+   "verifier_reasoning": "found by second reader"
+  },
+  {
+   "part": "theory_scaling",
+   "id": "theory_scaling-1",
+   "quote": "bank 规模由预测敏感度决定，而不是 Jeffreys 体积",
+   "problem": "This Section 0 summary leaves out the qualifier that carries the R09 finding. The finding is that bank size depends on what the bank must be accurate for. Predictive sensitivity sets K only for the point-forecast MSE criterion. For history-density accuracy (KL ≤ 0.01) or a tolerance proportional to the identification cost, K does scale with the Jeffreys volume. Section 3.4 says this correctly, but a reader of the summary alone would conclude that the Jeffreys volume never matters. The result also covers only scalar parameters with uniform priors.",
+   "evidence": "rsi/round_01/scaling/impl_result.json summary: 'HOW MANY MECHANISMS DOES A BANK NEED? It depends on what the bank must be accurate for. (a) Point-forecast MSE ... not by the Jeffreys volume. (b) History-density accuracy (KL(p_cont||p_K) ≤ 0.01 nats), or a tolerance of 10% of the parameter's identification cost. K follows the Jeffreys volume J_L'. R09 verdict: 'The Jeffreys volume governs only density accuracy, or tolerances proportional to the identification cost.' verify_result.json scaling-jeffreys-for-density: confirmed (KL slopes AR 0.535, sinusoid 1.488).",
+   "severity": "medium",
+   "suggested_fix": "对点预测 MSE，标量参数 bank 的规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度精度仍由 Jeffreys 体积决定）",
+   "fix": "对点预测 MSE，（标量参数的）bank 规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度精度所需的规模仍随 Jeffreys 体积增长）",
+   "verifier_reasoning": "The finding in rsi/round_01/scaling/impl_result.json (summary point 1, R09 verdict) has two halves. (a) For point-forecast MSE, K follows predictive sensitivity. (b) For history-density accuracy (KL<=0.01) or 10%-of-idcost tolerances, K follows the Jeffreys volume. The verifier confirmed (b): KL slopes 0.535/1.488 vs J slopes 0.508/1.504 (verify_result.json, scaling-jeffreys-for-density). The project's own integrated documents keep the qualifier: ledger.json rounds[2].key_results ('bank size for point-forecast MSE follows predictive sensitivity ... Jeffreys scaling holds for density accuracy'), META_REVIEW E28/E29, the RSI_DESIGN.md annotation ('该预测只对密度精度成立；对点预测 MSE ...'), and the report's own §3.4. Only the §0 summary drops it, which makes a criterion-dependent result unconditional and false for the density criterion. It also drops the scalar-parameter scope. This is a meaning-changing omission."
+  },
+  {
+   "part": "theory_scaling",
+   "id": "theory_scaling-3",
+   "quote": "影响 ≤ 2.7e−4",
+   "problem": "The bound '≤ 2.7e−4' is the implementer's L=32 point estimate (−2.74e−4 ± 2.5e−5). The verifier's fresh common-random-number run gives a larger effect at L=32: −2.93e−4 ± 2.2e−5, and −3.5e−4 ± 7.0e−5 with the direct-MSE estimator. On the verifier's numbers the stated upper bound is exceeded. The conclusion that the effect is small is unchanged.",
+   "evidence": "rsi/round_01/scaling/verify/v_trend.json mc L=32: paired_diff_identity = -0.000293 (se 2.18e-5), paired_diff_direct_mse = -0.000352 (se 7.0e-5). verify_result.json scaling-trend-effect-small: '-2.93e-4+-2.2e-5 at L=32 (direct-MSE estimator -3.5e-4+-7.0e-5) ... Theirs: -2.74e-4'.",
+   "severity": "low",
+   "suggested_fix": "影响约 3e−4 以内（L=32 时最大：验证者 2.9e−4，实现者 2.7e−4）",
+   "fix": "影响 ≤ 3e−4",
+   "verifier_reasoning": "'≤ 2.7e−4' is stated as an upper bound, but every estimate meets or exceeds it. Implementer: −2.741e-4 ± 2.45e-5 at L=32 (results/p3_trend_units.json mc[1]), so its own point estimate is just above 2.70e-4. Verifier, fresh CRN runs: −2.93e-4 ± 2.2e-5 (identity estimator) and −3.52e-4 ± 7.0e-5 (direct MSE) (verify/v_trend.log). The inverse-variance pooled estimate is 2.85e-4 ± 1.65e-5, so the stated bound is more likely false than true. The project's integrated sources already moved to the safer figure: ledger.json open_problems R10 and round_01_claims scaling-trend-* say 'effect on R_Bayes <= 3e-4', as does META_REVIEW E32. The conclusion that the effect is small is unchanged, so severity is low, but the number should be the integrated one."
+  },
+  {
+   "part": "theory_scaling",
+   "id": "theory_scaling-5",
+   "quote": "标量参数、均匀先验已解决",
+   "problem": "'已解决' is still stronger than the evidence, and the verifier flagged this exact verdict. Only two scalar families (AR coefficient, sinusoid frequency) were tested, at a single SNR. The excess law (*) is a heuristic, not a theorem, and it is off by 11–18% for AR.",
+   "evidence": "rsi/round_01/scaling/verify_result.json issue (low): 'The R09 verdict 'bank size for scalar continuous parameters is resolved quantitatively' is stronger than the evidence. The law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR ... The theory error is 11-18% for AR'. impl_result.json scaling-excess-law: 'It is a heuristic, not a theorem.'",
+   "severity": "low",
+   "suggested_fix": "两个标量族（AR 系数、频率）在均匀先验、单一 SNR 下已定量回答（(*) 为启发式）",
+   "fix": "两个标量族（AR 系数、频率；均匀先验、单一 SNR）已有定量答案（(*) 为启发式）",
+   "verifier_reasoning": "The verifier's low-severity issue targets exactly this verdict: 'resolved quantitatively' is stronger than the evidence, because (*) is a heuristic validated on two scalar families with uniform priors and one SNR, with 11–18% AR error. META_REVIEW §3 repeats it ('Only two scalar families, one SNR ...'), as does the scaling-implementer scoring row ('\"resolved\" is too strong for R09'). The report's own §4.4 lesson 6 forbids writing '已解决' without a proof or explicit range. Adding '均匀先验' fixes only the prior-shape part. The evidence still covers two families (AR coefficient, sinusoid frequency) at noise 0.1, and saturation beyond L=1024 is theory extrapolation. The ledger's R09 open-problem note also says 'resolved', but its claim-level note gives 'Scope: scalar parameters, uniform priors, one SNR'. The row's '部分回答' status is fine; the one-liner overstates."
+  },
+  {
+   "part": "theory_scaling",
+   "id": "theory_scaling-extra",
+   "quote": "已证明，数值误差 1e−13",
+   "problem": "In the R07 long-context bullet, the 1e−13 error is the L=16 figure only. The Kalman-bank vs dense equivalence error grows with L, reaching 4.8e−12 at L=1024. Read without an L qualifier in a section about long context, the stated error is about 40x too small. The exactness conclusion (machine precision) is unaffected.",
+   "evidence": "rsi/round_01/scaling/logs/p2_equivalence.log: mixture-mean error 1.17e-13 (L=16), 5.67e-13 (L=64), 7.27e-13 (L=256), 4.76e-12 (L=1024); weights 2.52e-12 at L=1024. impl_result.json R07 verdict says 'equal to 1e-13 at L=16'. The verifier found <=1.0e-12 at L=64 and 6.9e-13 at L=256.",
+   "severity": "low",
+   "suggested_fix": "已证明，数值误差 L=16 时约 1e−13，L=1024 时 ≤ 5e−12",
+   "fix": "已证明，数值误差 L=16 时约 1e−13，L=1024 时 ≤ 5e−12",
+   "verifier_reasoning": "found by second reader"
+  },
+  {
+   "part": "verification_sections",
+   "id": "verification_sections-02",
+   "quote": "复核者注入的多个 bug 全部通过断言",
+   "problem": "Wrong attribution. The bugs were injected by the code_stats verifier (mutation_tests.py), not by the adversarial checker (复核者). The checker only computed analytic detection probabilities for the verifier's mutations. \"全部\" also overstates. Of the 14 injected mutations, 8 passed every assertion (M1, M2, M2b, M2c, M7, M8, M9, M10) and 6 were caught (M3, M4, M5, M6, M7b, M11). The substance, that the 6-SE tolerances are too wide, is correct and was confirmed by the checker.",
+   "evidence": "verification/code_stats/findings.json code_stats-05. METHOD: \"mutation: a replica of main()'s checks ... 15 injected bugs or misspecifications\". EVIDENCE: \"These bugs pass every assertion: M1 oracle row = Bayes mean ...; M2 ...; M2b ...; M2c ...; M7 data noise variance 0.12 vs model 0.10\". verification/code_stats/check/check_reference.py docstring: \"R2 Detection probability of the prototype's 6-SE assertions for the verifier's mutations, computed analytically\". verification/code_stats/adversarial_check.json code_stats-05: \"I replaced the single-seed mutation results with analytic detection probabilities\". verification/code_stats/logs/mutation_tests.log lists failed assertions for M3, M4, M5, M6, M7b and M11.",
+   "severity": "low",
+   "suggested_fix": "验证者注入的多个 bug（oracle 行换成 Bayes 均值、去掉或乘 20 §7.1 惩罚项、噪声 0.12 对 0.10）都能通过全部断言，复核者以解析检出概率确认",
+   "fix": "验证者注入的 bug 中有多个（如 oracle 行换成 Bayes 均值、去掉或乘 20 §7.1 惩罚项）能通过全部断言，复核者用解析检出概率确认这并非偶然",
+   "verifier_reasoning": "The attribution is wrong, and 'all' overgeneralises. The code_stats verifier injected the bugs, not the checker. findings.json code_stats-05 gives the method as 'mutation: a replica of main()'s checks ... 15 injected bugs or misspecifications' and lists mutation_tests.py as an artifact. The checker writes 'I replaced the single-seed mutation results with analytic detection probabilities', and the check_reference.py docstring describes R2 as 'Detection probability ... for the verifier's mutations'. The checker's own injections (check_static.py S4: S without future measurement noise, and model noise 0.12) were caught: check_static.log shows variance_assertion_passes_S_without_noise False and variance_assertion_passes_model_noise_0p12 False. mutation_tests.log shows 8 of 14 mutations undetected (M1, M2, M2b, M2c, M7, M8, M9, M10) and 6 caught (M3, M4, M5, M6, M7b, M11). The checker also found that M7 (noise 0.12) passed partly by luck, since the oracle row's P(detect) is 0.35. SUMMARY_ZH line 80 has the same misattribution but at least names the specific bugs; the report drops that list, so the sentence reads as if every injected bug passed. The substance is right and was upheld: the 6-SE tolerances exceed the effects they certify, with P(detect) of 0.04 for the oracle swap, 2.6e-9 for the dropped penalty and 1.8e-4 for the x20 penalty."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-01",
+   "quote": "I1 还观察到 MSE 门控有 2.6–3.6 倍的预渐近膨胀",
+   "problem": "The 2.6–3.6x figure is the implementer's number, taken from nearly unregularised (λ=1e-8) gate-only fits that started from zero and all stopped at the iteration cap: 24k gives 0.03148/0.0120 = 2.6, and the 96k single-seed probe gives 0.0108/0.0030 = 3.6. The verifier's own replication, started from the truth at λ=1e-8, gives 2.2–2.3x. With ridge λ=1e-4 it gives 0.0151, about 1.3x the asymptotic 0.0120. Section 3.1 already uses the verifier's ridge-corrected factors (16–17x → 9x), but here the uncorrected implementer inflation is kept and the 'unregularised / non-converged' caveat is dropped. This matters for G2, and for R2-5's rule that the theory is supported only if measured ratios are within 2x of the prediction.",
+   "evidence": "rsi/round_01/idfree/results/tables.md: '(d) MSE-trained gate, TRUE experts fixed, zero init … 0.03148', 'gate started at truth … 0.02831', 96k zero init '0.01080'. idfree/impl_result.json surprises: 'MSE-trained gate is 2.6–3.6× worse than its own asymptotic prediction'. idfree/verify_result.json idfree-10: 'At λ=1e-8: 0.0261/0.0275 … With λ=1e-4: 0.0151'. idfree-12: '24k predictions are 0.00159 / 0.00251 / 0.0120'. Issue 7 (info): every MSE fit hit the iteration cap, and zero-init results are confounded with non-convergence.",
+   "severity": "medium",
+   "suggested_fix": "I1 实现者在几乎不正则（λ=1e-8，零初始化、均撞到迭代上限）时观察到 MSE 门控比渐近预测高 2.6–3.6 倍（从真值出发为 2.2–2.4 倍）；验证者加 ridge（λ=1e-4）后，24k 时只高约 1.3 倍",
+   "fix": "I1 还观察到预渐近膨胀：几乎不正则（λ=1e-8）且都撞到迭代上限的 MSE 门控，24k 时实测超额是渐近预测的约 2.2–2.6 倍（96k 单种子、零初始化为 3.6 倍）；验证者加 ridge（λ=1e-4，单种子）后 24k 只高约 1.3 倍",
+   "verifier_reasoning": "The implementer's 2.6–3.6x comes from two runs. One is the 24k zero-init mean, 0.03148/0.01203 = 2.62. The other is a single-seed zero-init probe at 96k, 0.01080/0.00301 = 3.59. Both used λ=1e-8 (run_d_gate.py sets LAM=1e-8), and every run stopped at the 3000-iteration cap (d_gate_*.json: 'TOTAL NO. OF ITERATIONS REACHED LIMIT'). The implementer's own truth-init run gives 0.02831, i.e. 2.35x. The verifier's truth-init runs give 0.0261 and 0.02745 (2.17x and 2.28x). The verifier's λ=1e-4 run converged (nit=1042) at 0.01513, i.e. 1.26x (verify_tables.md). Verifier issue 7 says the zero-init results are confounded with non-convergence. The inflation also grows from 24k to 96k, which fits non-convergence better than a pre-asymptotic effect. The report's own 3.1 gate-only numbers (16–17x the CE gate, 9x with ridge) imply about 2.2–2.3x and 1.2–1.3x against the 0.0120 prediction, so 5.3 contradicts 3.1. It also drops the unregularised / iteration-cap caveat, which matters for G2 and for R2-5's within-2x rule. Ledger v4 R04, META_REVIEW and HANDOFF repeat 2.6–3.6x, so the report follows the ledger, but the verifier evidence does not support it as stated."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-02",
+   "quote": "74 条主张全部被独立复现",
+   "problem": "Not all 74 claims were reproduced. The theory verifier marks 2 claims (theory-genchernoff, theory-majorant-optimality) as reproduced=false: their prototype values (0.625292 and the 0.6253 ceiling) were not reproduced, and the correct value is ≤0.624225. The tally is 72/74 reproduced. Some sub-claims were also never re-run, for example the full ID-free NLL fit. The report's own section 3.3 states this correction, so '全部' contradicts it.",
+   "evidence": "rsi/round_01/theory/verify_result.json claim_checks: theory-genchernoff \"reproduced\": false; theory-majorant-optimality \"reproduced\": false. Across the four verify_result.json files: reproduced True 72, False 2. idfree verify idfree-13: 'Not re-run: the full ID-free mixture-density fit (0.0073)'.",
+   "severity": "low",
+   "suggested_fix": "74 条主张都经独立复核（72 条复现；广义 Chernoff 相关的 2 条数值未能复现，见 3.3）",
+   "fix": "74 条主张都经独立复核（72 条复现；广义 Chernoff 相关的 2 条数值未能复现，见 3.3）",
+   "verifier_reasoning": "Across the four verify_result.json files, 72 claim_checks have reproduced=true and 2 have reproduced=false: theory-genchernoff and theory-majorant-optimality. For these the prototype values 0.625292 and the 0.6253 ceiling were not reproduced; the optimum is ≤0.624225. The report's own 3.3 states this correction, so '全部被独立复现' contradicts both the evidence and the report. A few sub-results were also not re-run: idfree-13's full NLL fit, and idfree-08's K=4/K=10 and 96k probe. 'Independently checked' is accurate; 'all reproduced' is not."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-03",
+   "quote": "其余为 low、nit 或 info",
+   "problem": "The 31 remaining issues include 2 with severity 'low-medium' (theory: the R_Bayes point estimate is 1.9σ off; the R02 sinusoid high-order moment is not MC-converged). The actual split is 2 low-medium, 18 low, 5 nit, 6 info.",
+   "evidence": "rsi/round_01/theory/verify_result.json issues[2] and issues[3]: \"severity\": \"low-medium\". Severity tally over all four files: high 2, medium-high 1, medium 7, low-medium 2, low 18, nit 5, info 6 (total 41).",
+   "severity": "low",
+   "suggested_fix": "其余为 low-medium（2 个）、low（18 个）、nit（5 个）或 info（6 个）",
+   "fix": "其余为 low-medium（2 个）、low、nit 或 info",
+   "verifier_reasoning": "Severity tally over the four files: high 2, medium-high 1, medium 7, low-medium 2, low 18, nit 5, info 6 (total 41). The two low-medium issues are theory issues[2] (R_Bayes 1.9σ) and [3] (the unconverged a′=7.67 moment). The report lists medium-high as its own category but folds low-medium into 'low, nit or info', so the label list is literally wrong. The harm is trivial because both issues are discussed in 3.3."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-04",
+   "quote": "用 MSE 训练（TSFM 的实际设定）则差 6–17 倍",
+   "problem": "The upper end (17x) comes from the nearly unregularised gate-only fit (λ=1e-8), which the verifier says falls to about 9x with λ=1e-4. With every arm tuned on validation, the verifier's factors are: E2E about 6x, gate-only about 9x, tuned 20k MLP 8.7x, 2k MLP 13.7x. That gives 6–14x, which is also the meta-critic's V5 figure. Section 3.1 uses the tuned numbers and section 5.4 requires validation-tuned L2, but the TL;DR keeps an untuned upper end.",
+   "evidence": "idfree/verify_result.json idfree-10: '16–17× … With λ=1e-4: 0.0151, about 9×. The 18× figure applies to the essentially unregularized fit'. idfree-09: 'mean 0.0246 ≈ 6× a_full'. idfree-14: '2k MLP … about 13.7× a_full is confirmed … 20k … about 8.7×'. META_REVIEW.md §4.1 V5: 'MSE training is 6–14× further from Bayes'. ledger v4 R03: 'forecasting-loss training is >= 6x further from Bayes'.",
+   "severity": "low",
+   "suggested_fix": "用 MSE 训练（TSFM 的实际设定）则差约 6–14 倍（各臂经验证集调参；未正则化的纯门控可达 16–17 倍）",
+   "fix": "用 MSE 训练（TSFM 的实际设定）则差约 6–14 倍（各臂都在验证集上调参）",
+   "verifier_reasoning": "'6–17' is the ledger v3 / rounds key_results figure. Ledger v4 R03 replaced it with '>= 6x', and META_REVIEW V5 says 6–14x. The 17x upper end is the verifier's λ=1e-8 gate-only fit (0.0261–0.0275) measured against the CE gate with the same true experts (0.00153–0.00175). It is not measured against the ID-supervised student named in the preceding sentence: against a_full (0.00407) it is 6.4–6.8x, and 3.7x with ridge. With every arm tuned on validation, the factors are: E2E 0.0246 ≈ 6x, 20k MLP 8.7x, 2k MLP 13.7x (tuning gave no gain), gate-only ≈ 9x the CE gate. That gives 6–14x. The report's own 4.4 item 2 says headline ratios must use validation-selected settings for every arm."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-06",
+   "quote": "bank 规模由预测敏感度决定，而不是 Jeffreys 体积",
+   "problem": "The accuracy criterion is dropped. Predictive sensitivity sets K only for point-forecast MSE within 1% of R_Bayes. For history-density accuracy (KL ≤ 0.01), or a tolerance of 10% of the identification cost, K follows the Jeffreys volume (slopes 0.54 and 1.50), and the RSI_DESIGN prediction holds there. Section 3.4 states both regimes; the TL;DR states only one, so it reads as if the Jeffreys law were refuted outright.",
+   "evidence": "scaling/impl_result.json claim scaling-jeffreys-for-density: 'The Jeffreys-volume scaling does hold for criteria tied to posterior resolution … KL(p_cont||p_K) ≤ 0.01 … 10% of the parameter's identification cost'; confirmed by the verifier. ledger rounds[2].key_results: 'R09: bank size for point-forecast MSE follows predictive sensitivity … Jeffreys scaling holds for density accuracy'.",
+   "severity": "low",
+   "suggested_fix": "对点预测 MSE，bank 规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度精度仍按 Jeffreys 体积）",
+   "fix": "点预测所需的 bank 规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度与辨识代价的精度仍按 Jeffreys 体积）",
+   "verifier_reasoning": "The verifier confirmed scaling-jeffreys-for-density: for KL ≤ 0.01 and for excess ≤ 10% of the identification cost, K follows the Jeffreys volume (slopes 0.54 and 1.50), so the RSI_DESIGN prediction holds there. Report 3.4 says bank size 'depends on what it must be accurate for', and HANDOFF and ledger rounds key_results both scope the claim to point-forecast MSE. The TL;DR states one regime as a general law, which reads as if Jeffreys scaling were refuted outright. The identification-cost criterion where Jeffreys holds is exactly the 'measurement instrument' use the report promotes."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-08",
+   "quote": "长 context 时用 Kalman bank 算精确参照",
+   "problem": "The Kalman bank is exact only for linear-Gaussian (Markov) mechanisms. The priors G1 adds are not exact: KernelSynth-style kernels such as RBF need Taylor-6 approximations (excess ≤0.011%), switching needs IMM (untested, and its truncation error is listed as open), and continuous-parameter banks carry discretisation excess. The report's own 3.4 and 3.5 say these are approximate or untested.",
+   "evidence": "scaling/impl_result.json scaling-mmae-exact (exact for state-space mechanisms); scaling-nonmarkov-taylor: Taylor-6 excess '≤0.011% up to L=1024'; impl summary: 'Switching would need IMM; this was not tested.' HANDOFF.md G4: '机制切换：IMM 截断误差 vs L 与切换率'. Report 3.5 R07: '机制切换（IMM）未测'.",
+   "severity": "low",
+   "suggested_fix": "长 context 时用 Kalman bank 算参照（Markov 机制精确；RBF 等用 Taylor-6 近似，超额 ≤0.011%；IMM 切换与连续参数 bank 的误差需单独量化）",
+   "fix": "长 context 时用 Kalman bank 算参照（对有限个 Markov 机制精确；RBF 等非 Markov 核用 Taylor-6 近似，超额 ≤0.011%；IMM 切换和连续参数 bank 都是近似，误差要单独量化）",
+   "verifier_reasoning": "Exactness is proved only for state-space (Markov) mechanisms (scaling-mmae-exact; META E31). RBF and local-periodic kernels need the Taylor-6 approximation (≤0.011% excess). Switching needs IMM, which approximates the exact Bayes predictor and was not tested: the scaling summary says 'Switching would need IMM; this was not tested', HANDOFF G4 lists IMM truncation error as open, and report 3.5 R07 says '机制切换（IMM）未测'. Continuous-parameter banks carry discretisation excess by construction, which is why G1 sizes them with I4's excess law. The sentence comes right after listing continuous families, KernelSynth compositions and IMM switching, so calling the Kalman bank an exact reference overstates it for those priors."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-09",
+   "quote": "先验内的 B-in-prior-7、B-loc-scale 与真实表现方向相反，不能当真实数据进展的代理",
+   "problem": "Anti-alignment with real data was measured only on B-loc-scale: f scores 0.7068 there, while every real-data-adapted forecaster scores 0.99–2.05. No round-1 run evaluates the real-data forecasters on B-in-prior-7, and the ledger records anti-alignment only for B-loc-scale. The meta-critic only says that neither benchmark should be used as a proxy.",
+   "evidence": "realdata/impl_result.json claim realdata-two-sided: 'On the original synthetic benchmark B-loc-scale … every real-data-adapted forecaster is much worse'. ledger.json benchmarks: B-loc-scale round1_update 'This benchmark runs opposite to real-data performance'; the B-in-prior-7 entry has no such note. META_REVIEW.md §4.4: 'never use B-in-prior-7 or B-loc-scale as a proxy'.",
+   "severity": "low",
+   "suggested_fix": "先验内的 B-loc-scale 与真实表现方向相反，B-in-prior-7 未经检验，二者都不能当真实数据进展的代理",
+   "fix": "先验内基准不能当真实数据进展的代理：B-loc-scale 上已测得与真实表现方向相反，B-in-prior-7 未测，同样不要用",
+   "verifier_reasoning": "rd_inprior_cost.py and inprior_cost_results.json evaluated the real-data-adapted forecasters only on 'B-loc-scale (seed 4242, n=200000)'; the realdata-two-sided claim concerns B-loc-scale only. Ledger v4 records anti-alignment in the B-loc-scale round1_update; the B-in-prior-7 update has no such note. META §4.4 measures anti-alignment on B-loc-scale and only recommends that neither benchmark be used as a proxy. The guardrail is right, but the report states B-in-prior-7's anti-alignment as an observed fact when it was never measured."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-10",
+   "quote": "合并预测不同的机制有代价，拆分几乎无代价",
+   "problem": "Splitting is not nearly free. K=10 adds +0.0013 per step, about +46% of the K=7 ML-basin excess (0.00428 vs 0.00294) and about a third of the merge cost (+0.0036). The verifier also found a degenerate component in a K=10 fit. Ledger v4 softened v3's 'splits nearly free' to 'splits are cheap', but the report keeps the v3 wording.",
+   "evidence": "idfree/impl_result.json summary: 'free-mean EM, K=7 … With 20 restarts: 0.00294 … K=10: 0.00428'. idfree/verify_result.json idfree-07: 'K=10 costs +0.0013'; issue 6(4): 'K=10 seed 1 contains a degenerate component and a split mechanism'. ledger v4 R05: 'splits are cheap' (v3: 'splits nearly free').",
+   "severity": "low",
+   "suggested_fix": "合并预测不同的机制有代价（+0.0036/步），拆分代价较小（K=10 约 +0.0013/步）",
+   "fix": "合并预测不同的机制有代价（+0.0036/步），拆分代价较小（K=10 约 +0.0013/步，约为合并的三分之一）",
+   "verifier_reasoning": "The verifier (idfree-07) confirms K=10 costs +0.0013 against +0.0036 for the AR+/RBF merge, so a split costs about a third of a merge. That is about +45% over the K=7 ML-basin excess (0.00294 implementer, 0.00291 verifier). It also erases EM+GMR's edge over the ID-supervised student: K=10 gives 0.00428 against 0.00397, and META M1 gives 0.0038 against 0.00379. The implementer said 'costs little', and META E4 and ledger v4 R05 say 'splits are cheap'. '几乎无代价' is the v3 wording ('splits nearly free') that v4 deliberately softened, and it clashes with the report's own +0.0013 in 3.1."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-11",
+   "quote": "标量参数、均匀先验已解决",
+   "problem": "The verifier explicitly flagged 'resolved' as stronger than the evidence. Law (*) is a heuristic validated on only two scalar families (AR coefficient and frequency), with uniform priors and a single SNR, and the AR theory error is 11–18% in the verifier's data. The meta-critic's role score also says 'resolved' is too strong for R09. The row matches the ledger v4 note but not the verifier evidence.",
+   "evidence": "scaling/verify_result.json issue 6: \"The R09 verdict 'bank size for scalar continuous parameters is resolved quantitatively' is stronger than the evidence. The law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR.\" scaling-excess-law: status numerically_supported, 'It is a heuristic, not a theorem'. META_REVIEW.md §3: 'Only two scalar families, one SNR'.",
+   "severity": "low",
+   "suggested_fix": "两个标量族（均匀先验、单一 SNR）上由启发式超额律定量给出",
+   "fix": "标量参数、均匀先验下超额律给出定量答案（启发式，只在 AR 系数与频率两个族、单一 SNR 上验证）",
+   "verifier_reasoning": "The row matches ledger v4 R09 word for word. But scaling verifier issue 6 says this exact 'resolved' verdict is stronger than the evidence. Law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR, and its AR error is 11–18%. META's role scores say \"'resolved' is too strong for R09\", and the ledger's own claim-level note for scaling-K-* adds 'Scope: ... one SNR'. The report's 4.4 rule 6 bars '已解决' without a CI, a proof or an explicit scope, and the scope given here is broader than what was tested. The table must agree with the evidence, not only the ledger."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-12",
+   "quote": "用似然训练时，没有 ID 也能逼近 Bayes",
+   "problem": "The conditions are dropped. The result holds in-prior, with the correctly specified Gaussian-mixture family and K=7, and only when EM reaches the ML basin (≥20 restarts; with a single restart the route usually fails to beat the ID-supervised student). The sentence is then used to steer TSFM training choices, where the family is misspecified; R2-5 is the still-pending out-of-prior test.",
+   "evidence": "ledger v4 R03: 'IDs are unnecessary when the correctly specified family is fitted by likelihood'. ledger round_01_claims idfree-02: 'Conditions: correct Gaussian family; EM reaches the ML basin (>= 20 restarts)'. idfree/impl_result.json verdict: 'That holds only when it is trained by maximum likelihood of the correctly specified generative model'. verify issue idfree-4: 'With a single restart the route usually fails to beat the ID-supervised student'.",
+   "severity": "low",
+   "suggested_fix": "用似然训练时（先验内、模型族与 K 设定正确、EM 多起点到达 ML 盆地），没有 ID 也能逼近 Bayes",
+   "fix": "在本先验内，用似然拟合设定正确的模型族时（EM 需多起点到达 ML 盆地），没有 ID 也能逼近 Bayes",
+   "verifier_reasoning": "Ledger v4 R03 says 'IDs are unnecessary when the correctly specified family is fitted by likelihood'. The idfree-02 ledger note adds the conditions: correct Gaussian family; EM reaching the ML basin (≥20 restarts); in-prior only. The implementer's verdict says the result 'holds only when … the correctly specified generative model' is used, and verifier issue 4 says that with a single restart the route usually fails to beat the ID-supervised student. The report keeps this scope in 3.5 R03 ('本先验内已回答…先验外未测') and in 4.1 item 4 (EM+GMR with the correct family and K is a known-prior quantity). 5.1 drops it and immediately draws TSFM conclusions, although for a TSFM the family is misspecified. The TSFM-like conditional-NLL route was 1.85x the ID-supervised student, and its full fit was not re-run by the verifier."
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-extra",
+   "quote": "四个验证者都独立重写了核心计算，其中三个找到了至少一个 medium 或 high 问题。",
+   "problem": "All four verifiers reported at least one issue of severity medium or higher, not three. The sentence also contradicts the report's own section 3: the tally of 2 high + 1 medium-high + 7 medium, and the per-item corrections (3.1 Prop. 2(iii) and the λ problem from idfree; 3.4 Matérn from scaling). The error comes from META_REVIEW §0.",
+   "evidence": "rsi/round_01/idfree/verify_result.json issues[0] and [1] are severity 'medium'. scaling issues[0] is 'medium' (Matérn). theory issues[0] is 'medium-high' and [1] is 'medium'. realdata issues[0] and [1] are 'high' and [2]–[4] are 'medium'.",
+   "severity": "low",
+   "suggested_fix": "四个验证者都独立重写了核心计算，并且每个都找到了至少一个 medium 或更高的问题。",
+   "fix": "四个验证者都独立重写了核心计算，并且每个都找到了至少一个 medium 或更高的问题。",
+   "verifier_reasoning": "found by second reader"
+  },
+  {
+   "part": "consistency",
+   "id": "consistency-extra",
+   "quote": "未调参的 MLP：12–14 倍 → 8.7 倍；",
+   "problem": "Only the 20k MLP went from 12x to 8.7x after L2 tuning. The '14x' is the 2k MLP, which gained nothing from tuning and stays at about 13.7x. The verifier says '12–14×' should read 'about 9–14×'. The report's own 3.1 correctly says the 20k MLP went from 12 to 8.7, so 4.1 is inconsistent with it. The error comes from META_REVIEW §0 ('Untuned 20k MLP: 12–14× → 8.7×').",
+   "evidence": "rsi/round_01/idfree/verify_result.json idfree-14: '2k MLP: no gain from tuning … about 13.7× a_full is confirmed. 20k MLP … about 8.7× a_full, not 12×'; issues[2]: \"the stated '12–14×' should be about 9–14×\". impl_result idfree-14: 12× (20k), 14× (2k).",
+   "severity": "low",
+   "suggested_fix": "未调参的 20k MLP：12 倍 → 8.7 倍（2k MLP 调参无改善，仍约 13.7 倍）；",
+   "fix": "未调参的 20k MLP：12 倍 → 8.7 倍（2k MLP 调参无改善，仍约 13.7 倍）；",
+   "verifier_reasoning": "found by second reader"
+  }
+ ],
+ "raw": [
+  {
+   "part": "idfree",
+   "check": {
+    "part": "idfree",
+    "claims_checked": 70,
+    "discrepancies": [
+     {
+      "id": "idfree-01",
+      "quote": "只用 MSE 训练门控（专家固定为真值，门控从精确 Bayes 门控出发）：16–17 倍，加 ridge 后 9 倍。",
+      "problem": "The baseline is wrong. The 16–17x and 9x ratios compare against a CE-trained gate that uses the same TRUE experts (a privileged diagnostic), not against the ID-supervised student. The bullets before and after it (8.5x/6x for end-to-end MSE, 8.7x for the MLP) are relative to the ID-supervised student, so a reader takes 16–17x the same way. That makes the gate-only route look about twice as bad as end-to-end MSE. Against the ID-supervised student, the gate-only MSE fits are actually 6.4x and 6.9x (lambda=1e-8) and 3.8x with ridge, which is better than end-to-end MSE.",
+      "evidence": "verify_result.json, claim_checks idfree-10-mse-trained-gate-fails, notes: \"At λ=1e-8: 0.0261/0.0275 ... vs CE gate + true experts 0.00153/0.00175, i.e. 16–17×. With λ=1e-4: 0.0151, about 9×.\" Raw files: verify/results/e2e_gate_mse_truth_lam1e-08_n24000_s{0,1}.json test approx 0.02610/0.02745; e2e_gate_mse_truth_lam0.0001_n24000_s1.json 0.01513. verify/results/verify_tables.md: a_full 0.00407/0.00396, a_full_gate_true_experts 0.00153/0.00175. Recomputed: against the CE gate 17.0x/15.7x (ridge 8.65x); against a_full 6.42x/6.93x (ridge 3.82x).",
+      "severity": "medium",
+      "suggested_fix": "只用 MSE 训练门控（专家固定为真值，门控从精确 Bayes 门控出发）：是同样用真专家的 CE 门控的 16–17 倍，加 ridge 后 9 倍（相对 ID 监督学生约 6–7 倍）。"
+     },
+     {
+      "id": "idfree-02",
+      "quote": "用 MSE 训练（TSFM 的实际设定）则差 6–17 倍。",
+      "problem": "The previous sentence compares against the document's ID-supervised student, so this reads as '6–17x the ID-supervised student's excess'. The upper end, 17, is the gate-only MSE gate versus the CE gate (both with true experts), a different baseline. Against the ID-supervised student, the verified MSE-trained routes are: end-to-end MSE about 6x (lambda=1e-4) to 8.5x (lambda=1e-8), tuned 20k MLP 8.7x, 2k MLP about 13.7x. None reaches 17x. The only exception is the implementer's unverified K=10 end-to-end run (0.0686/0.00397, about 17x), which the report never cites.",
+      "evidence": "verify_result.json: idfree-18 notes \"E2E averages 0.0246 (6×, closing 85%...)\" and \"The tuned 20k MLP is 8.7×\"; idfree-14 notes \"2k MLP ... about 13.7× a_full is confirmed\"; issue 2 \"should be about 9–14×\"; idfree-10 notes put 16–17x against \"CE gate + true experts\" (see idfree-01).",
+      "severity": "low",
+      "suggested_fix": "用 MSE 训练（TSFM 的实际设定）则超额是 ID 监督学生的约 6–14 倍（只训练门控时是同样用真专家的 CE 门控的 16–17 倍）。"
+     },
+     {
+      "id": "idfree-03",
+      "quote": "原因已证明：门控参数的 Fisher 信息满足 CE ⪰ 条件 NLL ⪰ MSE，MSE 只保留中位数 11% 的 ID 信息，条件 NLL 保留 63%。",
+      "problem": "Only the ordering is proved. The 11% and 63% that follow in the same sentence under '已证明' are Monte Carlo estimates; the NLL fraction even exceeds 1 (max 1.11–1.12) from MC noise. The ordering is also a local-asymptotic result and explains only part of the observed gap: the predicted MSE-gate excess at 24k is 0.0120, but the observed value is 0.026–0.031 (2.2–2.6x higher; the implementer reports 2.6–3.6x pre-asymptotic inflation). The predicted MSE/CE ratio is about 7.5x, against 16–17x observed. So '原因已证明' (the cause is proven) is stronger than the evidence: the ordering is proven, the magnitudes are numerical, and the mechanism explains the direction and only part of the size.",
+      "evidence": "impl_result.json claim idfree-12: \"The ordering is proved ... The values are numerical (40k histories; 16 draws of y|x per history for I_NLL)\"; open_problem_verdicts R04: \"underestimates MSE-trained gates by 2.6–3.6× (pre-asymptotic, weakly identified)\". verify/results/fisher_nmc60000_R8.json: asym_excess 24000 MSE 0.01202, gen_eig_Inll_vs_Ice max 1.111. verify_tables.md: gate_mse_truth test approx 0.02610/0.02745.",
+      "severity": "low",
+      "suggested_fix": "原因：门控参数的 Fisher 信息满足 CE ⪰ 条件 NLL ⪰ MSE（已证明）；数值估计显示 MSE 只保留中位数 11% 的 ID 信息，条件 NLL 保留 63%。"
+     },
+     {
+      "id": "idfree-04",
+      "quote": "结果：每个种子上都比文档的 ID 监督学生更接近 Bayes。",
+      "problem": "A caveat is dropped. The verifier confirmed this only on condition that EM reaches the ML basin. That took several restarts at 24k. At 96k both plain k-means++ restarts failed on each seed (free-mean 0/2), and only a warm start from the 24k solution worked. The verifier adds that with a single restart the route usually fails to beat the ID-supervised student. The implementer's own 5-restart free-mean run lost on seed 1 (0.00652 vs 0.00379). The report states the result without the condition, here and in §0 point 5. Item 3's '单次命中概率约 0.23' is never linked back to this result.",
+      "evidence": "verify_result.json idfree-02 notes: \"Condition: EM must reach the ML basin. That needed several restarts at 24k, and at 96k both of my plain k-means++ restarts failed, so only the warm start succeeded.\" Issue 4: \"With a single restart the route usually fails to beat the ID-supervised student.\" verify_tables.md, n=96000: \"free 0/2 (selected warm24k)\" for both seeds. results/tables.md: c_K7 - a_full seed 1 = +0.00272.",
+      "severity": "low",
+      "suggested_fix": "结果：只要 EM 到达 ML 盆地（需多次重启并按训练似然选择；96k 时验证者靠 24k 解热启动），每个种子上都比文档的 ID 监督学生更接近 Bayes。"
+     },
+     {
+      "id": "idfree-05",
+      "quote": "答案分两半：似然训练不需要 ID；预测损失训练不行（信息排序已证明）",
+      "problem": "This overgeneralizes. The evidence shows 'no IDs needed' only for the joint-window (generative, correctly specified) likelihood, i.e. EM + GMR. The ID-free conditional-likelihood route (mixture-density NLL of p(y|x), the distributional TSFM head) does worse than the ID-supervised student: the full fit is 0.00734 vs 0.00397 (1.85x), and the gate-only NLL is 2.1x worse than CE (verified). The implementer explicitly restricts the claim to the generative model. The ordering CE ⪰ NLL cited in this same row also implies that conditional NLL loses ID information. This matters because round 2 is built around NLL heads. The opening line of 3.1 ('用似然训练不需要 ID') has the same problem.",
+      "evidence": "impl_result.json summary VERDICT: \"That holds only when it is trained by maximum likelihood of the correctly specified generative model; the conditional NLL also works, less well.\" Claim idfree-13: full ID-free conditional-NLL fit 0.00626/0.01008/0.00570. results/tables.md: (f) 0.00734 vs (a) 0.00397. verify_result.json idfree-13 notes: gate-only NLL \"2.1× worse than CE (0.00153)\".",
+      "severity": "low",
+      "suggested_fix": "答案分两半：整窗（生成式）似然训练不需要 ID；预测损失训练不行（信息排序已证明）（3.1 开头同理改为“用整窗生成式似然训练不需要 ID”）"
+     }
+    ],
+    "verified_ok_summary": "Checked against rsi/round_01/idfree/impl_result.json, verify_result.json, verify/results/verify_tables.md and the JSONs behind it (verify_summary, fisher_nmc60000_R8, params_rank, misc_implementer_models, e2e_*, ce_lam_*, mlp_final_20k_relu_1, zero_mean_em_from_truth), results/tables.md and diag_fisher_nmc40000.json; the R05 proof was traced to theory verify_result.json (theory-P2-C1 confirmed). These are correct and correctly attributed. Generative route: the method description (7-component EM on z=[x;y] plus closed-form GMR, same architecture class) and the verifier's 250k test set. The ID-free/ID-supervised ratios 0.66 and 0.72 at 24k, 0.70 and 0.74 at 96k (verifier 0.658/0.715/0.699/0.743), so the §0 range 0.66–0.74 holds. Complete-data MLE has 35% less excess than the CE recipe (verifier 0.651 at 24k); the experts are identical (≤1.1e-14 and 6.8e-15); the verifier's ridge scan (λ=1e-5 picked on all 3 seeds, λ=0 worse) rules out a tuning artifact. Price of missing IDs: 8–10% at 24k, 11% at 96k (1.080/1.097, 1.110/1.109). EM started from the truth reaches the selected solution, so the cost is missing information. Plain k-means++ hits the basin in a single restart about 0.23 of the time (7/30). The covariance-floor degenerate component is real (K=10 seed 1, weight 3e-4, λmin 1e-6). Forecasting-loss route: end-to-end MSE at λ=1e-8 is 8.5x (0.03374/0.00397); the verifier's λ=1e-4 mean 0.0246 gives about 6.05x and closes 85% of the linear-to-Bayes gap vs 98% for the student. The tuned 20k MLP is 8.7x (0.0353/0.00407), against the implementer's untuned 12x. Mechanism: the CE ⪰ NLL ⪰ MSE ordering is proved (implementer 'proved', verifier re-derived it). The median retained fractions 11% and 63% match (0.108/0.109 and 0.625/0.634). The asymptotic 24k predictions 0.00159/0.00251/0.0120 match. The NLL gate is 2.1x worse than CE and 8x better than MSE (0.00325 vs 0.00153 and 0.0261). The Prop. 2(iii) correction is accurate: S is summed over 8 steps, σ² must be λ_min, mean S/λ_min is 1.29 so the bound is vacuous on average, and the '~5%' figure is withdrawn. R06: 1718 parameters in the generic zero-mean K=7 class, confirmed by the verifier's Jacobian ranks (2023-class rank 1870, 1718-class full rank). The split 153 gauge + 96 linear-gate + 56 intercepts (identifiable structural zeros) is right; the reduced model is 7–8% better (0.921/0.930); 652 is stated as an upper bound; 13 numbers applies when kernel families are hard-coded. R05: ARI 0.858 vs ceiling 0.863; the AR+/RBF merge costs +0.0036 (0.00648−0.00288); K=10 costs about +0.0013. Table 3.5: R03 'answered within this prior' matches the implementer's 'Resolved for this prior' plus the verifier's confirmation. R05 '证明+数值' is backed by the theory proof plus the idfree measurements. R06 '1718, relative to the chosen hypothesis class' matches both the implementer and the verifier's caveats."
+   },
+   "verify": {
+    "verdicts": [
+     {
+      "id": "idfree-01",
+      "real": true,
+      "reasoning": "I re-opened the files. verify_result.json idfree-10 gives the 16–17x and 9x against the CE gate with true experts. The raw verify/results files agree: gate_mse_truth lam1e-08 test approx is 0.02610 (s0) and 0.02745 (s1), and with lam1e-4 it is 0.01513 (s1). In core_n24000_s{0,1}.json, a_full_gate_true_experts is 0.001534/0.001750 and a_full is 0.004068/0.003962. Against the CE gate the ratios are 17.0x and 15.7x (8.65x with ridge). Against the ID-supervised student they are 6.42x and 6.93x (3.82x with ridge). The implementer's claim idfree-10 also uses the CE gate as the baseline (truth-init 0.02831 vs 0.00167, about 17x; against (a) it is about 7.1x). The bullet does not name its baseline, while the bullets on either side do: 8.5x/6x is stated against the ID-supervised student, and 8.7x is also against it (0.0353/0.00407). A reader therefore takes 16–17x against the student. On a common baseline the gate-only MSE fit (6–7x) is no worse than end-to-end MSE (8.5x), but the text makes it look about twice as bad. The 17 also carries into §0's '6–17'. Wrong baseline, medium severity.",
+      "corrected_fix": "只用 MSE 训练门控（专家固定为真值，门控从精确 Bayes 门控出发）：超额是同样用真专家的 CE 门控的 16–17 倍（加 ridge 后约 9 倍），即 ID 监督学生的约 6–7 倍（加 ridge 后约 4 倍）。"
+     },
+     {
+      "id": "idfree-02",
+      "real": true,
+      "reasoning": "The sentence before it compares against the ID-supervised student, so '差 6–17 倍' reads as against that student. The 17 comes from the §3.1 gate-only figure, which is against the CE gate with true experts (see idfree-01). Against the student, the verified MSE-trained routes are: E2E with λ=1e-4 at 6.05x (mean 0.0246/0.00407; 8.5x at λ=1e-8), the tuned 20k MLP at 8.68x, and the 2k MLP at 13.7x (verifier: 'about 13.7× a_full is confirmed'). The privileged gate-only fit with true experts is 6.4–6.9x. The implementer's own range was 7.5–14x, and the verifier corrected the MLP figure to about 9–14x. Only the implementer's unverified K=10 E2E (0.0686/0.00397 = 17.3x) reaches 17, and the report never cites it. So the upper end mixes in a different baseline and overstates the range. Low severity. If the editor wants §0 to quote only the routes listed in §3.1, '约 6–9 倍' is the alternative.",
+      "corrected_fix": "用 MSE 训练（TSFM 的实际设定）则超额是 ID 监督学生的约 6–14 倍。"
+     },
+     {
+      "id": "idfree-03",
+      "real": false,
+      "reasoning": "The ordering CE ⪰ NLL ⪰ MSE is proved: the implementer gives a proof (law of total covariance plus matrix Cauchy–Schwarz) and the verifier re-derived it. The implementer marked claim idfree-12, which includes the measured 11% and 63%, as status 'proved', and the verifier marked it 'confirmed'. Both groups computed the fractions independently and agree: 0.109/0.108 and 0.634/0.625 (diag_fisher_nmc40000.json, fisher_nmc60000_R8.json). §3.1 item 5 separates the proved ordering ('机制（已证明）') from the numbers ('验证者独立重算'), so the report as a whole does not present the 11% and 63% as theorems. The §0 sentence names the proved ordering as the reason. It does not claim the asymptotic theory reproduces the observed size, and the report gives the 2.6–3.6x pre-asymptotic inflation in §5.3 G2. NLL's max eigenvalue above 1 is MC noise and does not affect the median. This is a wording preference, not a factual error.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "idfree-04",
+      "real": false,
+      "reasoning": "With the procedures actually run, the result holds on every seed. At 24k the verifier (10 plain k-means++ restarts, selected by training LL) got em_zero−a_full = −0.00125/−0.00134/−0.00158 and em_free−a_full = −0.00090/−0.00119/−0.00138. The implementer's c0 (5 restarts) and c (20 restarts) are negative on all three seeds. At 96k the implementer's 5 plain restarts reached the basin on 3/3 seeds (c/a ≈ 0.735), so the reported 0.74 does not depend on the verifier's warm start. The verifier's zero-mean 96k runs also had k-means++ basin hits (1/2 and 2/2). The condition is disclosed in the same section. Item 3 lists 'EM 局部最优（普通 k-means++ 单次命中 ML 盆地的概率约 0.23）' as a failure mode, and §4.2 M1 states the restart-budget dependence (≥20 restarts). The implementer's 5-restart free-mean loss on seed 1 is exactly that disclosed failure mode. Adding '（多次重启、按训练似然选择）' to the 做法 line would be a harmless clarification, but the omission does not change the meaning.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "idfree-05",
+      "real": true,
+      "reasoning": "Only the joint-window generative likelihood (EM + GMR) was shown not to need IDs. The one ID-free conditional-likelihood fit (results/f_nll_full_n24000_s*.json, mixture-density NLL of p(y|x)) is worse than the ID-supervised student on every seed: 0.00626/0.01008/0.00570 vs 0.00424/0.00379/0.00389, i.e. 1.48x, 2.66x and 1.47x (mean 1.85x). NLL training even degraded its own EM initialization (0.00312/0.00652/0.00282). The verified gate-only NLL fit is 2.1x worse than CE (0.00325 vs 0.00153). The implementer's verdict restricts the claim: 'holds only when ... the correctly specified generative model; the conditional NLL also works, less well'. Its R03 verdict also puts conditional NLL 'in between (1.85×)'. The report's §0 correctly says '生成式拟合', and §3.1 item 1 says '生成式路线'. But the R03 table row and the §3.1 opening say just '似然训练', which by the report's own item 5 includes the conditional NLL used by distributional TSFM heads. The same row cites CE ⪰ NLL, which says conditional NLL loses ID information. Round 2 (R2-5b, G2) is built around NLL heads, so the overgeneralization matters. Low severity.",
+      "corrected_fix": "答案分两半：整窗（生成式）似然训练不需要 ID；预测损失训练不行（信息排序已证明，条件 NLL 居中）【另：3.1 开头“用似然训练不需要 ID”同理改为“用整窗（生成式）似然训练不需要 ID”】"
+     }
+    ],
+    "additional_discrepancies": []
+   }
+  },
+  {
+   "part": "realdata",
+   "check": {
+    "part": "realdata",
+    "claims_checked": 95,
+    "discrepancies": [
+     {
+      "id": "realdata-01",
+      "quote": "配对验证集 MSE 检验则正确预测了每一步测试效应的符号和显著性",
+      "problem": "The report drops the implementer's explicit exception to this sentence. It lists i−d3 inside step 3, but validation did not predict that effect: on validation i−d3 was +0.0019 (t=0.69, i slightly worse), while on test it was −0.0105 (t=−6.5). Validation also got i−MLP wrong: −0.0040 (t=−1.5) on validation against +0.0027 (t=+1.6) on test. The claim holds only for g−f, hB−g, h0−f and i−hB. A reader is led to think that i beating per-series OLS, a headline result in section 0, was also supported on validation. It was not.",
+      "evidence": "impl_result.json, claim realdata-likelihood-vs-mse: 'Paired validation MSE tests predicted the sign and significance of every RSI-step test effect (steps 1, 2, 2' and 3). For i against per-series OLS and i against the MLP, the validation differences were not significant and the test signs differed.' learned_results.json: 'val_paired iK4series - d3_ols_series' diff=+0.001906, t=0.690; 'val_paired iK4series - d2_mlp(32, 32)' diff=−0.003982, t=−1.50. verify/v_stats_results.json paired_val_mse gives the same values. verify_result.json realdata-likelihood-vs-mse: 'The validation-predicted signs for g-f, hB-g, h0-f and i-hB are reproduced.'",
+      "severity": "medium",
+      "suggested_fix": "配对验证集 MSE 检验正确预测了 g−f、hB−g、h0−f、i−hB 测试效应的符号和显著性；但 i−d3、i−MLP 在验证集上不显著，且符号与测试相反"
+     },
+     {
+      "id": "realdata-02",
+      "quote": "i−d3 = −0.0105（t=−6.5）",
+      "problem": "This comparison sits under the heading 'RSI 三步（每一步都先由配对验证集 MSE 检验接受）', but validation never accepted it. d3 had a lower pooled validation MSE than every i variant, and the paired validation difference was +0.0019 (t=0.69). The pooled test advantage also comes almost entirely from ETTh1. The implementer attached this caveat and the report drops it.",
+      "evidence": "PREREGISTRATION.json val_pooled_mse: d3_ols_series 0.19370 vs iK4series 0.19560. learned_results.json: val_paired iK4series − d3 = +0.0019, t=0.69. test_results.json paired_mse 'i_learned_iK4series - d3_ols_series' per_dataset: ETTh1 −0.0462 (t=−7.0), ETTh2 −0.0008 (t=−0.4), ETTm1 +0.0041 (t=+1.9), ETTm2 +0.0009 (t=+3.8). impl_result.json: 'This comes from ETTh1 (-0.046); i is slightly worse on ETTm1 and ETTm2.'",
+      "severity": "low",
+      "suggested_fix": "i−d3 = −0.0105（t=−6.5，几乎全部来自 ETTh1；验证集上为 +0.0019，t=0.7，未经验证集支持）"
+     },
+     {
+      "id": "realdata-03",
+      "quote": "都在 0.98–2.05 之间",
+      "problem": "The upper end of the range is wrong. The real-data-adapted MLP scores 2.084 on the ETTm1-trained version, which is above 2.05. The 2.05 comes from the implementer's prose summary, which overlooked the MLP; the implementer's own claim gives the MLP as 1.37–2.08. The verifier did not recheck the MLP. All of these values are per-dataset averages; individual learned per-series priors for i reach about 6.2.",
+      "evidence": "inprior_cost_results.json per_dataset.ETTm1.'d2_mlp(selected)'.nMSE = 2.0841. impl_result.json realdata-two-sided: 'MLP: 1.37-2.08', 'learned i: 1.59-2.05'. verify_result.json realdata-two-sided: 'The MLP and h numbers were not rechecked.' verify/v_summary.json two_sided_new_seed: i_iK4series_range_over_series is [1.157, 5.987] for ETTh2 and [1.058, 6.213] for ETTm2.",
+      "severity": "low",
+      "suggested_fix": "都在 0.98–2.08 之间（按数据集平均）"
+     },
+     {
+      "id": "realdata-04",
+      "quote": "4–11% 落在先验内 99% 分位以上",
+      "problem": "The 4–11% figure applies only to the EB-reweighted prototype bank g, and the report does not name the bank. Under the document's own prototype prior with uniform π (f), only 0.02–0.29% of real test windows lie above the in-prior 99% quantile, which is fewer than the nominal 1%. So the 'too regular' result depends on the bank and does not hold for the document's prior as such.",
+      "evidence": "diagnostics_results.json D2_out_of_family, test frac_above_inprior_q99: g_proto_EB 0.0442 / 0.1145 / 0.0838 / 0.1099; f_proto_uniform 0.0002 / 0.0029 / 0.0007 / 0.0007 (ETTh1, ETTh2, ETTm1, ETTm2). verify/v_summary.json shape_ll_reference_oof gives f_uniform real_frac_above_q99 of 0.00025–0.00255. impl_result.json realdata-oof: '4.4-11.4% lie above the in-prior 99% quantile under EB-reweighted prototype banks'.",
+      "severity": "low",
+      "suggested_fix": "4–11% 落在 EB 重估 π 后原型 bank（g）的先验内 99% 分位以上（均匀 π 时不到 0.3%）"
+     },
+     {
+      "id": "realdata-05",
+      "quote": "错配只在 PIT、覆盖率和配对预测检验中看得到",
+      "problem": "'只' (only) overstates the evidence and contradicts the report's previous sub-bullet. The evidence says the mismatch shows up as an upper-tail excess of the shape likelihood (under g) and also in predictive calibration. What fails is the low-likelihood out-of-family screen, not every likelihood-based signal; the implementer recommends a two-sided typicality test for exactly this reason.",
+      "evidence": "impl_result.json realdata-oof: 'The mismatch appears instead as an upper-tail excess of overly regular windows ... It also appears in predictive calibration.' impl_result.json next_steps: 'Adopt two-sided typicality tests plus PIT/coverage and paired validation log score'.",
+      "severity": "low",
+      "suggested_fix": "低似然筛查看不到错配；它体现在上尾过量（g 下）以及 PIT、覆盖率和配对预测检验中"
+     },
+     {
+      "id": "realdata-06",
+      "quote": "与每序列 OLS 不可区分（−0.0011 ± 0.0011）",
+      "problem": "The report keeps only the test number and drops a caveat that both the implementer and the verifier recorded. On validation, iK1series−d3 = +0.0025 (t=2.6), which is significant. The verifier explicitly called 'indistinguishable' slightly too strong, although the effect is only about 1% of MSE. The conclusion that the Bayes machinery adds no MSE gain is unaffected.",
+      "evidence": "verify_result.json realdata-learned-attribution: 'Caveat: on validation iK1series-d3 is +0.0025 (t=2.6), so 'indistinguishable' is slightly strong, although the effect is about 1% of MSE.' learned_results.json 'val_paired iK1series - d3_ols_series': diff=+0.00250, t=2.60. impl_result.json: '(test -0.0011±0.0011; validation +0.0025±0.0010)'.",
+      "severity": "low",
+      "suggested_fix": "与每序列 OLS 几乎相同（测试 −0.0011 ± 0.0011；验证集 +0.0025，t=2.6，约为 MSE 的 1%）"
+     },
+     {
+      "id": "realdata-07",
+      "quote": "固定先验没有直接价值",
+      "problem": "The R01 row states this without scope. The evidence covers only ETT at L=16: one dataset family from two transformers, short context only. The ledger note limits the claim to 'on ETT', and the report's own §5.1 keeps the scope ('在真实数据上', 'L=16').",
+      "evidence": "rsi/ledger.json open_problems R01 note: 'Fixed priors add no direct value on ETT; ...'. impl_result.json R02 confidence: 'one dataset family with two physical transformers, short context only'; R01 confidence 'medium'.",
+      "severity": "low",
+      "suggested_fix": "固定先验在 ETT（L=16）上没有直接价值"
+     },
+     {
+      "id": "realdata-08",
+      "quote": "闭式等变预测器胜过每序列 OLS",
+      "problem": "This headline sub-bullet states as a general fact an effect that holds only on the pooled test set. The advantage (−0.0105, t=−6.5) comes almost entirely from ETTh1. i is significantly worse on ETTm2 (t=+3.8), slightly worse on ETTm1, and does not beat d3 on validation (+0.0019, t=0.69). The pooled test result itself is robust across SE methods and to the verifier's refit (−0.0139, t=−7.7). The issue is the dropped scope caveat, not the sign.",
+      "evidence": "test_results.json paired_mse 'i_learned_iK4series - d3_ols_series' per_dataset: ETTh1 −0.0462 (t=−7.0), ETTh2 −0.0008, ETTm1 +0.0041 (t=+1.9), ETTm2 +0.0009 (t=+3.8). learned_results.json val_paired iK4series − d3 = +0.0019 (t=0.69). impl_result.json: 'The edge over per-series OLS comes from ETTh1; i is slightly worse on ETTm1 and ETTm2.'",
+      "severity": "low",
+      "suggested_fix": "闭式等变预测器在合并测试集上胜过每序列 OLS（优势几乎全部来自 ETTh1，验证集上未胜出）"
+     }
+    ],
+    "verified_ok_summary": "Verified as correct: the §3.2 setup (4 ETT datasets with 7 columns each; L=16, M=8; train-only z-scoring; fixed chronological splits; selection on validation; frozen pickles whose hashes and timestamps the verifier checked; no test leakage). All 11 MSE-table values match verify/v_stats_results.json pooled_test and test_results.json: per-series MLP 0.1877–0.1890 (3 verifier seeds), pooled MLP 0.2075–0.2100 (seeds 0–3), i 0.2125 frozen and 0.2091 refit, d3 0.2229, pooled OLS 0.2379, hB 0.2747, g 0.3043, f 0.3159, e 0.3441, e2 0.3490, last value 0.3719. The RSI-step numbers match: g−f −0.0116 (t=−11.8), hB−g −0.0296 (t=−5.9), ETTh1 +0.0446, i−hB −0.0622 (t=−6.3), i−d3 −0.0105 (t=−6.5). I recomputed the gap closures. Against the seed-0 pooled MLP the f→MLP gap is 0.1061, and g, hB and i close 10.9%, 38.8% and 97.5% (95.4–97.7% across the 4 pooled seeds, 96.7% at their mean). Against the per-series MLP, i closes 80.7%, 81.1% and 81.5% by seed (81.1% at the mean), so 11%/39%/97% and '约 81%' are right. The verifier corrections are correctly attributed and their severity labels match verify_result.json: per-series MLP +0.0248 (t=9.5) and MAE +0.0071 (t=5.9); pooled-MLP seeds give t up to 2.92; MRE-corrected OLS advantages are 0.0757, 0.0662 and 0.0339 (t −7.58, −6.78, −6.35, so 't ≤ −6.4' is within rounding); corrected coverage 0.732/0.754/0.811/0.794 against the original 0.690/0.732/0.799/0.783; the ACG MLE does not exist, the 1e-6 ridge holds it up, and the refit gives 0.2091; ETTh1 OT daily-kernel weight is 0.176. The surviving conclusions also check out: f−e −0.0282 (t=−6.2); log score 0.232 against −1.48; iK1series−d3 −0.0011±0.0011; held-out ETTh1 hB−g +0.48 nats on validation while validation MSE gets worse (0.6345 against 0.6091); the white-noise floor is proved; e2−e +0.0049 and e−MLP 0.134 give a ratio of 27.5; f is 0.707 on B-loc-scale. Point-5 sub-bullets 1 and 3 match the evidence. The statuses and one-liners of the §3.5 rows R01, R02, R12 and R13 match rsi/ledger.json, apart from the R01 scope issue above."
+   },
+   "verify": {
+    "verdicts": [
+     {
+      "id": "realdata-01",
+      "real": true,
+      "reasoning": "In HEAD the step-3 line lists i−d3 = −0.0105 (t=−6.5) as one of the step's test effects. So '每一步测试效应' in line 212 reads as covering it, but validation did not predict it. learned_results.json 'val_paired iK4series - d3_ols_series' gives +0.0019 (t=0.69), and PREREGISTRATION val_pooled_mse has d3 0.19370 below iK4series 0.19560. The implementer attached exactly this exception to the same claim (realdata-likelihood-vs-mse: 'For i against per-series OLS and i against the MLP, the validation differences were not significant and the test signs differed'), and the report dropped it. The verifier reproduced the validation predictions only for g−f, hB−g, h0−f and i−hB. The checker's 'medium' rests on an outdated premise: in HEAD, §0 says i and d3 are '大致打平', not that i wins. So this is real but low severity.",
+      "corrected_fix": "配对验证集 MSE 检验正确预测了 RSI 三步（g−f、hB−g、i−hB）测试效应的符号和显著性；但 i−d3、i−池化 MLP 在验证集上不显著（+0.0019，t=0.7；−0.0040，t=−1.5），且符号与测试相反"
+     },
+     {
+      "id": "realdata-02",
+      "real": false,
+      "reasoning": "The quoted number is correct: the verifier reproduced −0.0105 (t=−6.5; NW14 −6.0; block-bootstrap CI [−0.0138, −0.0071]). The heading '每一步都先由配对验证集 MSE 检验接受' refers to accepting the step hB→i, and validation did accept it (i−hB −0.0577, t=−7.9). The ETTh1-only caveat is already in the report, in the M3 sentence a few lines below ('“i 胜过每序列 OLS”只在 ETTh1 上成立') and in §0 ('优势只来自 ETTh1'). The missing validation caveat is the same omission as realdata-01 and is best fixed once, in that sentence.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "realdata-03",
+      "real": true,
+      "reasoning": "inprior_cost_results.json gives d2_mlp(selected) nMSE 2.0841 on ETTm1, above 2.05. The 2.05 comes from the implementer's summary prose, which overlooked its own MLP range (1.37–2.08). It is not a verifier number: the verifier's new seed gave i at most 2.03 and did not recheck the MLP or h. The lower bound 0.98 is the verifier's g (0.980), so the defensible full range is 0.98–2.08. The hB and i values are averages over 7 per-series priors; single-series i reaches about 6.2 (v_summary two_sided_new_seed). The conclusion that the directions are opposite is unaffected.",
+      "corrected_fix": "都在 0.98–2.08 之间（i、hB 为 7 个序列先验的平均）"
+     },
+     {
+      "id": "realdata-04",
+      "real": true,
+      "reasoning": "diagnostics_results.json D2 test frac_above_inprior_q99 is 4.4/11.4/8.4/11.0% for g_proto_EB (ETTh1, ETTh2, ETTm1, ETTm2). It is 0.02/0.29/0.07/0.07% for f_proto_uniform, 0–4.3% for h0 and 1.3–6.3% for hA. The verifier's new-seed reference agrees (f 0.025–0.26%, g 4.3–11.4%). The implementer scoped the figure to 'EB-reweighted prototype banks'. Under the document's own uniform-π prior there is no upper-tail excess, so the unscoped 'real windows are too regular: 4–11%' changes meaning.",
+      "corrected_fix": "在 EB 重估 π 的原型 bank（g）下，4–11% 落在先验内 99% 分位以上（均匀 π 的 f 下只有 0.02–0.3%）"
+     },
+     {
+      "id": "realdata-05",
+      "real": true,
+      "reasoning": "'只' asserts that nothing else shows the mismatch, but the evidence and the report's own preceding sub-bullet show another channel. impl_result realdata-oof says 'The mismatch appears instead as an upper-tail excess of overly regular windows ... It also appears in predictive calibration'. The surprises list repeats this, and next_steps recommends 'two-sided typicality tests plus PIT/coverage'. What fails is the low-likelihood screen, not every likelihood signal. Under g the upper tail does reveal the mismatch; only under f is it invisible to the likelihood. This is an overstatement and an internal contradiction, not just a wording preference.",
+      "corrected_fix": "低似然筛查看不到错配；错配体现在上尾过量（g 下）以及 PIT、覆盖率和配对预测检验中"
+     },
+     {
+      "id": "realdata-06",
+      "real": false,
+      "reasoning": "The parenthetical is the test result, −0.0011 ± 0.0011 (t=−0.98; block-bootstrap CI [−0.0027, 0.0007]), and on test the two are indistinguishable. The verifier's outcome for realdata-learned-attribution is 'confirmed'; it only called the wording 'slightly strong'. The validation difference is +0.0025 (t=2.6), with K=1 slightly worse, about 1% of MSE. That reinforces rather than changes the bullet's point that the Bayes machinery gives no MSE gain. Wording nuance, not a meaning-changing omission.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "realdata-07",
+      "real": false,
+      "reasoning": "The quoted text '固定先验没有直接价值' does not occur in the current REPORT_ZH.md (HEAD 1dbc75f, identical to the working copy). It exists only in the older commit 1e4b992, which the checker evidently read. The current R01 row reads '手工 bank 全输；学到的闭式模型与每序列 OLS 大致打平，比每序列 MLP 差约 8%（ETT，L=16）…', so the scope is already there. It matches the rsi/ledger.json R01 status ('partially_answered (forecasting value negative so far)') and note.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "realdata-08",
+      "real": false,
+      "reasoning": "The quoted text '闭式等变预测器胜过每序列 OLS' does not occur in the current report; it is from commit 1e4b992. HEAD §0 point 5 reads '闭式等变预测器与每序列 OLS 大致打平（按数据集取 MSE 比值的几何平均为 0.982，优势只来自 ETTh1），比公平的每序列 MLP 差约 8%'. That already carries the requested scope. I recomputed 0.982 (per-dataset 0.906/0.994/1.021/1.014) and 1/0.923 = 1.083 from test_losses.npz and v_mlp_series_losses.npz.",
+      "corrected_fix": ""
+     }
+    ],
+    "additional_discrepancies": [
+     {
+      "quote": "ETTh1 的测试 MSE 为 0.37–1.0，其他数据集为 0.07–0.21",
+      "problem": "The range for the other datasets is wrong. On ETTm1 the prototype-bank forecasters in the report's own tables have test MSE f 0.358, g 0.358, e 0.393 and e2 0.403, and even last value is 0.215. Over the 11 main-table forecasters the other datasets span 0.07–0.40, which overlaps ETTh1's low end (per-series MLP 0.374). The stated non-overlapping ranges are therefore false. The sentence is new in HEAD (the M3 paragraph), so the first checker, who read an older version, never checked it; the error is inherited from META_REVIEW.md M3. The conclusion that ETTh1 dominates pooled MSE still holds per forecaster: for each forecaster ETTh1's MSE is at least 1.7 times that of every other dataset.",
+      "evidence": "rsi/round_01/realdata/test_results.json datasets.ETTm1: f_haar_proto_uniform 0.3576, g_haar_proto_EB 0.3581, e_revin_proto_bayes 0.3927, e2_revin_proto_student 0.4025, a_last_value 0.2152. rsi/round_01/meta/m2_m3_realdata_checks.json M3_mse lists the same f and g values for ETTm1 in the script that is cited for this sentence. Recomputed from test_losses.npz: the ETTm1 range over the main-table forecasters is 0.1730–0.4025; ETTh1 is 0.3743–0.9996; the smallest ETTh1/other ratio is g at 0.620/0.358 = 1.73.",
+      "severity": "low",
+      "suggested_fix": "ETTh1 的测试 MSE 为 0.37–1.0，其他数据集为 0.07–0.40（只有原型 bank 在 ETTm1 上超过 0.22）"
+     }
+    ]
+   }
+  },
+  {
+   "part": "theory_scaling",
+   "check": {
+    "part": "theory_scaling",
+    "claims_checked": 105,
+    "discrepancies": [
+     {
+      "id": "theory_scaling-1",
+      "quote": "bank 规模由预测敏感度决定，而不是 Jeffreys 体积",
+      "problem": "This Section 0 summary leaves out the qualifier that carries the R09 finding. The finding is that bank size depends on what the bank must be accurate for. Predictive sensitivity sets K only for the point-forecast MSE criterion. For history-density accuracy (KL ≤ 0.01) or a tolerance proportional to the identification cost, K does scale with the Jeffreys volume. Section 3.4 says this correctly, but a reader of the summary alone would conclude that the Jeffreys volume never matters. The result also covers only scalar parameters with uniform priors.",
+      "evidence": "rsi/round_01/scaling/impl_result.json summary: 'HOW MANY MECHANISMS DOES A BANK NEED? It depends on what the bank must be accurate for. (a) Point-forecast MSE ... not by the Jeffreys volume. (b) History-density accuracy (KL(p_cont||p_K) ≤ 0.01 nats), or a tolerance of 10% of the parameter's identification cost. K follows the Jeffreys volume J_L'. R09 verdict: 'The Jeffreys volume governs only density accuracy, or tolerances proportional to the identification cost.' verify_result.json scaling-jeffreys-for-density: confirmed (KL slopes AR 0.535, sinusoid 1.488).",
+      "severity": "medium",
+      "suggested_fix": "对点预测 MSE，标量参数 bank 的规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度精度仍由 Jeffreys 体积决定）"
+     },
+     {
+      "id": "theory_scaling-2",
+      "quote": "对 AR 偏保守 7–17%",
+      "problem": "The report uses the verifier's corrected numbers elsewhere, but here it keeps the implementer's range for how far (*) overpredicts K_1% for AR. On the verifier's independent Monte Carlo the range is 11–18%. The implementer's 7% low end comes from its L=1024 K_1% = 6.18, which the verifier says sits at the high end of sampling noise (verifier: 5.62 iid, 5.74 stratified).",
+      "evidence": "rsi/round_01/scaling/verify_result.json, scaling-excess-law notes: 'theory errors are ... +16.6%, +10.8%, +13.1%, +15 to 18% for AR ... For AR the theory overpredicts by 11-18% in my data vs 7-17% in theirs.' Issue on the R09 verdict: 'The theory error is 11-18% for AR (verify/v_theory.json vs v_ar_*.json)'. Implementer (impl_result.json scaling-excess-law): '+16.5%, +15.2%, +13.1%, +7.3%'.",
+      "severity": "low",
+      "suggested_fix": "对 AR 偏保守 11–18%（验证者独立 MC；实现者为 7–17%）"
+     },
+     {
+      "id": "theory_scaling-3",
+      "quote": "影响 ≤ 2.7e−4",
+      "problem": "The bound '≤ 2.7e−4' is the implementer's L=32 point estimate (−2.74e−4 ± 2.5e−5). The verifier's fresh common-random-number run gives a larger effect at L=32: −2.93e−4 ± 2.2e−5, and −3.5e−4 ± 7.0e−5 with the direct-MSE estimator. On the verifier's numbers the stated upper bound is exceeded. The conclusion that the effect is small is unchanged.",
+      "evidence": "rsi/round_01/scaling/verify/v_trend.json mc L=32: paired_diff_identity = -0.000293 (se 2.18e-5), paired_diff_direct_mse = -0.000352 (se 7.0e-5). verify_result.json scaling-trend-effect-small: '-2.93e-4+-2.2e-5 at L=32 (direct-MSE estimator -3.5e-4+-7.0e-5) ... Theirs: -2.74e-4'.",
+      "severity": "low",
+      "suggested_fix": "影响约 3e−4 以内（L=32 时最大：验证者 2.9e−4，实现者 2.7e−4）"
+     },
+     {
+      "id": "theory_scaling-4",
+      "quote": "固定单位版本是一致的",
+      "problem": "The verifier's two qualifications are dropped. First, 'consistent' holds only across windows that share a forecast origin. Second, the fixed-unit prior's variance grows quadratically into the past: window-start variance is 1861 at L=1024, against 1.0 for the prototype. Without these, the recommendation in the R10 row ('采用固定单位的趋势') reads as cost-free. The implementer itself suggests a damped or local linear trend to keep long-window variance bounded.",
+      "evidence": "rsi/round_01/scaling/verify_result.json scaling-trend-physical-units: 'Two qualifications. The prototype's time origin is the forecast origin, so 'consistent' means consistent across windows that share a forecast origin. The fixed-unit prior's variance grows quadratically into the past (1861 at the start of an L=1024 window)'. verify/v_trend.json fixed var_window_start: 2.308/7.656/29.27/116.2/464.8/1861.1 at L=32..1024. impl_result.json next_steps: 'optionally a damped or local linear trend ... for bounded long-window variance'.",
+      "severity": "low",
+      "suggested_fix": "固定单位版本是一致的（对共享预测原点的窗口而言），代价是窗口起点方差随 L 二次增长（L=1024 时为 1861）"
+     },
+     {
+      "id": "theory_scaling-5",
+      "quote": "标量参数、均匀先验已解决",
+      "problem": "'已解决' is still stronger than the evidence, and the verifier flagged this exact verdict. Only two scalar families (AR coefficient, sinusoid frequency) were tested, at a single SNR. The excess law (*) is a heuristic, not a theorem, and it is off by 11–18% for AR.",
+      "evidence": "rsi/round_01/scaling/verify_result.json issue (low): 'The R09 verdict 'bank size for scalar continuous parameters is resolved quantitatively' is stronger than the evidence. The law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR ... The theory error is 11-18% for AR'. impl_result.json scaling-excess-law: 'It is a heuristic, not a theorem.'",
+      "severity": "low",
+      "suggested_fix": "两个标量族（AR 系数、频率）在均匀先验、单一 SNR 下已定量回答（(*) 为启发式）"
+     },
+     {
+      "id": "theory_scaling-6",
+      "quote": "dense 门控要 672 MB",
+      "problem": "The report includes the wall-clock half of the verifier's benchmark issue but drops the memory half. The 672 MB is for the explicit stored-precision dense gate (5 Markov mechanisms). The verifier notes that structured dense evaluation (Toeplitz/Levinson for stationary kernels, rank-2 Woodbury for the trend) would also need only O(L) memory. So the roughly 1700x memory advantage is not intrinsic to the Kalman bank.",
+      "evidence": "rsi/round_01/scaling/verify_result.json issue (low): 'The memory advantage of about 1700x is measured against the explicit stored-precision gate. Structured dense evaluation (Toeplitz/Levinson for stationary kernels, rank-2 Woodbury for the trend) would also need only O(L) memory.' scaling-mmae-cost notes: 'The 1700x memory gain is measured against the explicit stored-precision gate the task specified.' logs/p2_benchmark.log, L=4096 ss5: dense 672.40 MB params, kalman 0.394 MB.",
+      "severity": "low",
+      "suggested_fix": "显式存储精度矩阵的 dense 门控要 672 MB（验证者指出 Toeplitz/Woodbury 等结构化 dense 计算也只需 O(L) 内存）"
+     },
+     {
+      "id": "theory_scaling-7",
+      "quote": "K=2 时上界恰好退化为附录 A.4",
+      "problem": "This overstates the scope. The exact reduction to A.4 is proved only for Appendix A's instance: K=2, π=(1/2,1/2), the sign-flip AR(1), M=1. It does not hold for an arbitrary K=2 bank. The matching result that the identity reduces to A.3 is also left out.",
+      "evidence": "rsi/round_01/theory/impl_result.json theory-P1e: 'For K=2, pi=(1/2,1/2), the sign-flip AR(1) of Appendix A (M=1), the P1 upper bound equals q + r^2 q^{3/2}(1+r^2)^{-(n-1)/2} (the A.4 bound) and the identity equals A.3.' theory_note.md line 81 states the same. verify_result.json theory-P1e: confirmed for that setting.",
+      "severity": "low",
+      "suggested_fix": "在附录 A 的 K=2 符号翻转 AR(1) 例子（π=(1/2,1/2)，M=1）上，上界恰好退化为 A.4，恒等式退化为 A.3"
+     }
+    ],
+    "verified_ok_summary": "Most statements in this part check out against the evidence. In §3.3 (theory): P1's assumptions and components, plus the verifier's test on 264 instances (192 quadrature + 72 defensive IS) with 0 violations beyond tolerance. The 4.4x narrowing: seed width 0.04220 vs 0.00955, ratio 4.42. The regression upper bounds 0.62179/0.61454/0.61328 for 43/85/127 features and the lower bounds 0.60021 → 0.60373. The R_Bayes best estimate 0.60870 ± 0.00001 and the stratified MC 0.6086974 ± 0.0000042 from 1.12e8 histories. The control-variate value 0.608656 ± 0.000021 from the verification stage, at z = 1.94 and agreeing to four decimals. The generalised-Chernoff correction (≤ 0.624225, not 0.625292), the wrong 0.6253 ceiling and the R^K scope of the saturation theorem. On P2: Theorem A's dCE·log(1/dCE) rate and that it is attained (C2), C1 and its link to R05, the 1.34x and 1.47x bound ratios, the 40% distillation gain (0.002488 vs 0.004139), and the verifier's medium-high confound (soft-label CE and the exact gate). On R02: the inequality's form, the proof and assumptions, the finiteness criterion, 19x and about 200x looseness (0.2175/0.01137 and 2.027/0.01003), the implementer's 154x and the unconverged a′=7.67 moment, and prior mismatch at 5x and 92x (verifier 5.27x and 92.7x). In §3.4 (scaling): AR K_1% from 4.17 to 5.6–6.2 with theory ceiling 6.72; Jeffreys placement saving about 25%; frequency K from 38.6 to 5426, local slopes 1.24→1.13, and asymptote 5.74·L (π·0.2·√(1/0.0012)); density-criterion slopes 0.54 and 1.50; the RSI_DESIGN prediction confirmed for density and refuted for MSE; (*) within 2.6% for frequency; the K^-4 midpoint tail and the verifier's Gauss–Legendre control. Kalman-bank exactness: proved, about 1e-13 at L=16. Memory 0.39 vs 672 MB. Taylor-6 excess ≤ 0.011% up to L=1024. The verifier's timings (1024 on par, 4096 faster by 2241/527 = 4.3x). The Matérn correction at matched state dimension (d=4–6 worse by 2.4/6.1/16.5x). On R10: slope sd 0.632/(L−1), KL 0.29–1.05 nats, and h=8 slope sd 0.005 vs 0.34. R14: 5 of 7 mechanisms, error ≤ 1.1e-13. Identification cost 0.0205 at L=16 and 1.2e-6 at L=256 (verifier's numbers, correctly used). In Section 0's theory bullets, P1/P2 being proved, the interval [0.6037, 0.6133] and the Kalman-bank statement are correct. Table rows R04, R07, R08, R10 and R14 match the verdicts. R14 is closed in verification/SUMMARY_ZH.md, and R10 now correctly says only the L scan was done. The report was being edited while I checked: all quoted strings were re-confirmed present and unique at md5 64b6e9ac4fd3901edb7cb712fd0f489d."
+   },
+   "verify": {
+    "verdicts": [
+     {
+      "id": "theory_scaling-1",
+      "real": true,
+      "reasoning": "The finding in rsi/round_01/scaling/impl_result.json (summary point 1, R09 verdict) has two halves. (a) For point-forecast MSE, K follows predictive sensitivity. (b) For history-density accuracy (KL<=0.01) or 10%-of-idcost tolerances, K follows the Jeffreys volume. The verifier confirmed (b): KL slopes 0.535/1.488 vs J slopes 0.508/1.504 (verify_result.json, scaling-jeffreys-for-density). The project's own integrated documents keep the qualifier: ledger.json rounds[2].key_results ('bank size for point-forecast MSE follows predictive sensitivity ... Jeffreys scaling holds for density accuracy'), META_REVIEW E28/E29, the RSI_DESIGN.md annotation ('该预测只对密度精度成立；对点预测 MSE ...'), and the report's own §3.4. Only the §0 summary drops it, which makes a criterion-dependent result unconditional and false for the density criterion. It also drops the scalar-parameter scope. This is a meaning-changing omission.",
+      "corrected_fix": "对点预测 MSE，（标量参数的）bank 规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度精度所需的规模仍随 Jeffreys 体积增长）"
+     },
+     {
+      "id": "theory_scaling-2",
+      "real": false,
+      "reasoning": "7–17% is exactly the implementer's measured range: theory 4.86/5.85/6.41/6.63 vs MC 4.17/5.08/5.67/6.18 gives +16.5/+15.2/+13.1/+7.3% (logs/p1_aggregate.log). The verifier marked scaling-excess-law 'confirmed'. Its own errors are +16.5, +10.6, +13.1 and +15.5 to +18.0% (v_theory.json, v_ar_L*.log, v_ar1024_extra.log), which differ only by MC noise. Pooling both runs by inverse variance gives about 12.6–16.5% at every L, inside the report's 7–17%. Only one verifier value (18%, iid run at L=1024; the stratified run gives 15.5%) lies a single point above the range. The statement is not wrong, not overstated (if anything it understates how conservative (*) is), and no conclusion changes. Optional harmonisation: the ledger says '+7-18%' and META_REVIEW E27 says '+11-18%', but this is not a factual error.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "theory_scaling-3",
+      "real": true,
+      "reasoning": "'≤ 2.7e−4' is stated as an upper bound, but every estimate meets or exceeds it. Implementer: −2.741e-4 ± 2.45e-5 at L=32 (results/p3_trend_units.json mc[1]), so its own point estimate is just above 2.70e-4. Verifier, fresh CRN runs: −2.93e-4 ± 2.2e-5 (identity estimator) and −3.52e-4 ± 7.0e-5 (direct MSE) (verify/v_trend.log). The inverse-variance pooled estimate is 2.85e-4 ± 1.65e-5, so the stated bound is more likely false than true. The project's integrated sources already moved to the safer figure: ledger.json open_problems R10 and round_01_claims scaling-trend-* say 'effect on R_Bayes <= 3e-4', as does META_REVIEW E32. The conclusion that the effect is small is unchanged, so severity is low, but the number should be the integrated one.",
+      "corrected_fix": "影响 ≤ 3e−4"
+     },
+     {
+      "id": "theory_scaling-4",
+      "real": false,
+      "reasoning": "The sentence is exactly the verified claim: fixed-unit KL is 3.8e-29 vs 0.29–1.05 nats for the prototype (verify/v_trend.log; verifier outcome 'confirmed'). The 'shared forecast origin' qualification is already implicit, because the report states the inconsistency as KL on the shared tail ('共享尾部的 KL'). The verifier listed the quadratic variance growth as a property 'which they report', not as an issue. The ledger and META_REVIEW E32 use the same unqualified wording ('the fixed-unit version is consistent'). The same bullet also tells the reader that fixed units change the generated futures (h=8 slope sd 0.005 vs 0.34). Leaving out the 1861 window-start variance is a completeness choice; the consistency statement itself is correct.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "theory_scaling-5",
+      "real": true,
+      "reasoning": "The verifier's low-severity issue targets exactly this verdict: 'resolved quantitatively' is stronger than the evidence, because (*) is a heuristic validated on two scalar families with uniform priors and one SNR, with 11–18% AR error. META_REVIEW §3 repeats it ('Only two scalar families, one SNR ...'), as does the scaling-implementer scoring row ('\"resolved\" is too strong for R09'). The report's own §4.4 lesson 6 forbids writing '已解决' without a proof or explicit range. Adding '均匀先验' fixes only the prior-shape part. The evidence still covers two families (AR coefficient, sinusoid frequency) at noise 0.1, and saturation beyond L=1024 is theory extrapolation. The ledger's R09 open-problem note also says 'resolved', but its claim-level note gives 'Scope: scalar parameters, uniform priors, one SNR'. The row's '部分回答' status is fine; the one-liner overstates.",
+      "corrected_fix": "两个标量族（AR 系数、频率；均匀先验、单一 SNR）已有定量答案（(*) 为启发式）"
+     },
+     {
+      "id": "theory_scaling-6",
+      "real": false,
+      "reasoning": "672 MB is exact: verifier 672.4 MB (verify_result.json, scaling-mmae-cost; v_bench_CA.json); log 672.40 MB vs 0.394 MB. 'dense 门控' denotes the document's dense quadratic gate with stored precision matrices, which is what was measured. The report does not claim the ~1700x memory advantage is intrinsic, or that no O(L)-memory dense evaluation exists. The verifier's Toeplitz/Woodbury remark is a nuance about interpreting the gain, and META_REVIEW §3 marks this item 'no' (not material). The report already carries the verifier's material correction from the same issue (wall-clock depends on implementation; 4.3x at L=4096).",
+      "corrected_fix": ""
+     },
+     {
+      "id": "theory_scaling-7",
+      "real": false,
+      "reasoning": "Appendix A of the reviewed document (docs/Forecastability_Full_Derivation_and_AI_Review_ZH.md, lines 712–797) is a single K=2 example: the sign-flip AR(1) with J equiprobable. The boxed A.4 bound is a formula in r and n that exists only for that example. 'K=2 时上界恰好退化为附录 A.4' therefore cannot sensibly be read as covering arbitrary K=2 banks; it says the P1 upper bound reduces to A.4 in Appendix A's K=2 setting. The implementer uses the same compressed phrasing ('an exact reduction to Appendix A.4/A.3'; theory_note.md line 7 '附录 A.4 的符号化归约'), as does the report's own §2 P1 row. The reduction was confirmed symbolically by the verifier. Leaving out the parallel A.3 reduction loses no accuracy. This is a wording preference.",
+      "corrected_fix": ""
+     }
+    ],
+    "additional_discrepancies": [
+     {
+      "quote": "已证明，数值误差 1e−13",
+      "problem": "In the R07 long-context bullet, the 1e−13 error is the L=16 figure only. The Kalman-bank vs dense equivalence error grows with L, reaching 4.8e−12 at L=1024. Read without an L qualifier in a section about long context, the stated error is about 40x too small. The exactness conclusion (machine precision) is unaffected.",
+      "evidence": "rsi/round_01/scaling/logs/p2_equivalence.log: mixture-mean error 1.17e-13 (L=16), 5.67e-13 (L=64), 7.27e-13 (L=256), 4.76e-12 (L=1024); weights 2.52e-12 at L=1024. impl_result.json R07 verdict says 'equal to 1e-13 at L=16'. The verifier found <=1.0e-12 at L=64 and 6.9e-13 at L=256.",
+      "severity": "low",
+      "suggested_fix": "已证明，数值误差 L=16 时约 1e−13，L=1024 时 ≤ 5e−12"
+     }
+    ]
+   }
+  },
+  {
+   "part": "verification_sections",
+   "check": {
+    "part": "verification_sections",
+    "claims_checked": 100,
+    "discrepancies": [
+     {
+      "id": "verification_sections-01",
+      "quote": "5 个独立验证者 + 5 个对抗复核者逐条重推导了第一部分、第二部分与附录 A",
+      "problem": "The sentence credits the wrong people with the math work and makes the evidence look stronger than it is. Only 2 of the 5 dimensions re-derived Part 1, Part 2 and Appendix A item by item: math_part1_appA (A2–A7 and App. A) and math_part2 (§2–§8.3), plus their 2 adversarial checkers. The other three did different work: code_stats audited the code and statistics, literature checked sources and prior art, and redteam ran misspecification experiments. As written, the sentence suggests 10 agents each re-derived the math, about 5 times the real redundancy. The report's own §1 lists the different scopes. The conclusion that no math error was found is still correct.",
+      "evidence": "verification/math_part1_appA/findings.json summary: \"No mathematical error was found in Part 1 (A2–A7) or Appendix A. Every boxed formula was re-derived independently\". verification/math_part2/findings.json summary: \"Part 2 of the doc (§2–§8.3 ...) contains no mathematical error. Every derivation was re-derived independently\". code_stats summary: \"SCOPE. Covers the prototype in Appendix C1 ... and the empirical claims in Part 2 §8 to §10\". literature summary: \"Scope: I checked the sources S01–S11 ... and mapped the document's results ... to prior art\". The per-dimension scope table is in verification/SUMMARY_ZH.md §1.",
+      "severity": "low",
+      "suggested_fix": "两个数学维度（math_part1_appA、math_part2）的验证者与对抗复核者逐条重推导了第一部分、第二部分与附录 A（整个验证共 5 个维度、5+5 个 agent）"
+     },
+     {
+      "id": "verification_sections-02",
+      "quote": "复核者注入的多个 bug 全部通过断言",
+      "problem": "Wrong attribution. The bugs were injected by the code_stats verifier (mutation_tests.py), not by the adversarial checker (复核者). The checker only computed analytic detection probabilities for the verifier's mutations. \"全部\" also overstates. Of the 14 injected mutations, 8 passed every assertion (M1, M2, M2b, M2c, M7, M8, M9, M10) and 6 were caught (M3, M4, M5, M6, M7b, M11). The substance, that the 6-SE tolerances are too wide, is correct and was confirmed by the checker.",
+      "evidence": "verification/code_stats/findings.json code_stats-05. METHOD: \"mutation: a replica of main()'s checks ... 15 injected bugs or misspecifications\". EVIDENCE: \"These bugs pass every assertion: M1 oracle row = Bayes mean ...; M2 ...; M2b ...; M2c ...; M7 data noise variance 0.12 vs model 0.10\". verification/code_stats/check/check_reference.py docstring: \"R2 Detection probability of the prototype's 6-SE assertions for the verifier's mutations, computed analytically\". verification/code_stats/adversarial_check.json code_stats-05: \"I replaced the single-seed mutation results with analytic detection probabilities\". verification/code_stats/logs/mutation_tests.log lists failed assertions for M3, M4, M5, M6, M7b and M11.",
+      "severity": "low",
+      "suggested_fix": "验证者注入的多个 bug（oracle 行换成 Bayes 均值、去掉或乘 20 §7.1 惩罚项、噪声 0.12 对 0.10）都能通过全部断言，复核者以解析检出概率确认"
+     },
+     {
+      "id": "verification_sections-03",
+      "quote": "[High] §11 改写为待检验假设",
+      "problem": "The severity label contradicts the post-review verdicts and the report's own table two paragraphs above (\"§11 的‘设计更好的合成数据’（复核后降为 medium）\"). Both §11-specific findings end at medium. literature-sec11-design-claims went from high to medium because doc line 25 already marks TSFM data design as unestablished. redteam-08 (unverifiable) is medium. The redteam checker says the only assertive §11 overreach is its title, which redteam-08 covers.",
+      "evidence": "verification/final_verdicts.json: literature-sec11-design-claims \"s0\":\"high\",\"s\":\"medium\",\"outcome\":\"modified\"; redteam-08 \"s\":\"medium\". verification/literature/adversarial_check.json, literature-sec11-design-claims: corrected_severity \"medium\", \"Severity lowered from high: the document's own overview row (line 25) already calls TSFM data design a 'research direction...'\". verification/redteam/adversarial_check.json, redteam-01: \"The only assertive overreach is §11's title, which redteam-08 covers.\"",
+      "severity": "low",
+      "suggested_fix": "[Medium] §11 改写为待检验假设"
+     },
+     {
+      "id": "verification_sections-04",
+      "quote": "辨识代价按谱 Bhattacharyya 速率 exp(−n·B_kj) 衰减",
+      "problem": "The P4 statement is stronger than the seed proposition and its numerical evidence. Seed P4 says only that the (k,j) term of the P1 upper bound decays like exp(−n·B_kj), and the numerical output only checks that −log BC_n/n → B_kj. The identification cost itself was never tested; the ledger says P4 was 'not tested in round 1'. In general the cost's pairwise exponent is the Chernoff information, which equals the Bhattacharyya distance only under a symmetry like Appendix A's sign flip. That symmetry is exactly why math_part1_appA could prove Chernoff = Bhattacharyya there. Round 1's per-pair Chernoff-α optima lie in [0.35, 0.68] rather than at ½, which is consistent with asymmetric pairs. For such pairs the cost can decay faster than the bound, so 'numerically supported' overstates what was shown for this wording.",
+      "evidence": "rsi/seed/SEED_PROPOSITIONS.md P4: \"因此 P1 上界中 (k,j) 一项按 exp(−n·B_kj) 衰减（相差多项式因子）\". rsi/seed/spectral_bhattacharyya_rate_output.json reports only minus_logBC_over_n and increment_rate against spectral_rate. rsi/ledger.json claims[P4]: round1_meta_note \"Unchanged and not tested in round 1. The identification-cost collapse with L (scaling) is only qualitatively consistent.\"; todo \"connect to Chernoff information\". verification/math_part1_appA/findings.json summary: \"Chernoff information equals the Bhattacharyya distance, because x_j↦(−1)^j x_j maps one path law to the other, forcing s*=½\". rsi/round_01/theory/impl_result.json theory-chernoff-alpha: \"Optimal alpha in [0.35,0.68]\".",
+      "severity": "low",
+      "suggested_fix": "P1 上界中辨识代价的 (k,j) 两两项按谱 Bhattacharyya 速率 exp(−n·B_kj) 衰减"
+     }
+    ],
+    "verified_ok_summary": "Most of the assigned part checks out against the machine-readable evidence; only the four low-severity points listed above differ. Verdict counts: final_verdicts.json has 106 findings with final verdicts 57 verified, 23 verified_with_caveat, 22 prior_art, 1 overclaimed (literature-sec11, high→medium), 2 unverifiable (literature S-pointers and redteam-08) and 1 incorrect (redteam-12, the seed P3 v0, not the document). The five adversarial_check.json files contain 113 checks (84 upheld, 29 modified, 0 overturned) and 27 missed issues. SUMMARY_ZH §2 has 17 items. The five dimension scopes are right. The R01 prior-art mapping (§3 Kalman, §4/§6 QDA plus Gaussian-gated MoE, §5 GMR/CWM/MMAE/BMA, §7/§7.1 projection plus the OLS identity) and the doc's line-7 novelty disclaimer are right. All citations are right, and the literature checker named exactly the two must-engage papers given (Simulacrum 2606.27711 and Diagnosing Data Needs, NeurIPS 2026). Red-team figures, recomputed from results/exp1_misspec*.json: the panel has 16 out-of-bank cases, and 12 of them lose to the best naive baseline with z>5 under both seeds. Exp 1b at c=5 gives pooled MAP accuracy 0.347, mean max weight 0.992 and realised/predicted variance 20.05 (checker 0.350 / 0.992 / 20.20). About half the off-grid points lose (17/32 verifier, about 15/32 checker without oracle baselines). In the SNR check, per8 at noise variance 1.0 gets gate weight 0.010. Baselines: YW-AR(4) scores 0.7255 (Bayes +0.1171), the zero predictor is Bayes +0.4425, and the ID-free MLP scores 0.6561. All 25 §10 numbers reproduce, retraining is bit-for-bit, and there is no leakage or functional bug. Polynomial certificates: 135/1516 = 52.1% of the Bayes gain for (x, x³) and 99.75% up to x^15. The 1-D integral representation, the Θ(n^{-1/2}) looseness, Chernoff = Bhattacharyya for Appendix A, and r²X_{n-1} as the best full-history linear predictor are all supported. The §7.1 identity is distribution-free. The control variate gives 0.608656±0.000021 with a 62x variance ratio (checker 59–62); its 1.9σ tension with the best estimate 0.60870±0.00001 is already acknowledged in report §3. The Kalman/MMAE bank is exact for 5 of 7 mechanisms at O(K·L·d³) with d≤2. Section 2: the P1 row holds (P1a–e proved and confirmed, 384 falsification instances with no counterexample, pairwise identity re-derived independently by math_part2). The P2 row holds (χ² bound, TV×diameter bound, CVaR theorem; expert dominance confirmed independently by the literature checker, the code_stats verifier and checker, and the round-1 theory verifier). The P3 row holds (MRE = E[yτ|x]/E[τ|x], exponent (L+1)/2, scores 0.6967 / 0.7068 / 0.7246; the error was found by redteam-12, upheld by the checker and re-derived). The P4 status and evidence columns are right. Section 0 points 2–4 are supported: R01 is answered 'yes' for §3–§7, §11 has no evidence, fitted same-size linear models beat the fixed hand-made priors on ETTh1 and ETT, and the account of the P3 v0 correction is accurate."
+   },
+   "verify": {
+    "verdicts": [
+     {
+      "id": "verification_sections-01",
+      "real": false,
+      "reasoning": "The sentence can be defended as a summary of what the 5+5 team did together. It does not say that each agent re-derived everything, and the next section (§1, lines 43-48) lists each dimension's scope, so readers can see that only math_part1_appA and math_part2 were assigned the derivations. The team's combined work did cover Part 1, Part 2 and Appendix A. More than the two math dimensions also checked Part 2 math independently. literature/prior_art_checks.log recomputes the §4-§5 QDA posterior and GMR against an independent sklearn GMM (<=1.1e-14), the Kalman/MMAE bank against Gaussian conditioning (w_k matches to 2e-14), and the §7.1 identity on a discrete law (4e-16). code_stats checks the posterior against scipy (3.6e-14) and the §7.1 identity, which is exact, and re-derives the excess-risk identity (code_stats-06). The conclusion 'no math error' matches final_verdicts.json, where the only 'incorrect' verdict is the seed P3 v0, not the document. The implied level of redundancy is a wording choice, not a factual error.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "verification_sections-02",
+      "real": true,
+      "reasoning": "The attribution is wrong, and 'all' overgeneralises. The code_stats verifier injected the bugs, not the checker. findings.json code_stats-05 gives the method as 'mutation: a replica of main()'s checks ... 15 injected bugs or misspecifications' and lists mutation_tests.py as an artifact. The checker writes 'I replaced the single-seed mutation results with analytic detection probabilities', and the check_reference.py docstring describes R2 as 'Detection probability ... for the verifier's mutations'. The checker's own injections (check_static.py S4: S without future measurement noise, and model noise 0.12) were caught: check_static.log shows variance_assertion_passes_S_without_noise False and variance_assertion_passes_model_noise_0p12 False. mutation_tests.log shows 8 of 14 mutations undetected (M1, M2, M2b, M2c, M7, M8, M9, M10) and 6 caught (M3, M4, M5, M6, M7b, M11). The checker also found that M7 (noise 0.12) passed partly by luck, since the oracle row's P(detect) is 0.35. SUMMARY_ZH line 80 has the same misattribution but at least names the specific bugs; the report drops that list, so the sentence reads as if every injected bug passed. The substance is right and was upheld: the 6-SE tolerances exceed the effects they certify, with P(detect) of 0.04 for the oracle swap, 2.6e-9 for the dropped penalty and 1.8e-4 for the x20 penalty.",
+      "corrected_fix": "验证者注入的 bug 中有多个（如 oracle 行换成 Bayes 均值、去掉或乘 20 §7.1 惩罚项）能通过全部断言，复核者用解析检出概率确认这并非偶然"
+     },
+     {
+      "id": "verification_sections-03",
+      "real": false,
+      "reasoning": "The bracketed level ranks the priority of an action item, not the severity of a single finding. It is copied from SUMMARY_ZH §2, which lists '§11 改写为“待检验假设”' under High even though its line 33 says the §11 overclaim finding was lowered to medium. The report's own table records that downgrade ('复核后降为 medium'), so nothing is hidden. A final high-severity finding supports High priority for this action. In final_verdicts.json, redteam-01 (verified, s=high) has claim_ref 'R01; 给审阅者的核心问题; §11; top table rows 5-6' and fix '... Run falsifiers F1-F3 before claiming design value', which is the recommended action; the report even cites 红队 F1. The redteam checker narrowed redteam-01's overreach but kept its severity at high. literature-sec11-design-claims (medium) and redteam-08 (medium) are severities of individual findings. They do not cap the priority of the combined recommendation. The synthesis is defensible.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "verification_sections-04",
+      "real": false,
+      "reasoning": "The 命题 cell restates P4 the way the project records it. rsi/ledger.json claims.P4.statement reads '... so the pairwise term of the P1 upper bound (hence the identification cost) decays like exp(-n B_kj) up to polynomial factors', with status 'numerically_supported'. The seed's own heading is 'P4 辨识代价的谱 Bhattacharyya 速率'. The checker quotes only the seed's body sentence and misses both. The report's '数值支持' matches the ledger status and does not claim that round 1 tested P4. The Chernoff argument does not contradict the wording either: the Chernoff exponent is >= B_kj, so it can only make the cost decay faster, which is consistent with the ledger's reading that the cost is bounded by the exp(-n B_kj) term. For Appendix A, math_part1_appA proved the exact rate for the cost itself (Chernoff = Bhattacharyya, R*_n - q = Theta(...)), which is what the status column says. The ledger already tracks the remaining Chernoff refinement as a to-do ('connect to Chernoff information'). That is a limitation of P4 itself, not a misreport of it. At most this is a preference for more precise wording.",
+      "corrected_fix": ""
+     }
+    ],
+    "additional_discrepancies": []
+   }
+  },
+  {
+   "part": "consistency",
+   "check": {
+    "part": "consistency",
+    "claims_checked": 155,
+    "discrepancies": [
+     {
+      "id": "consistency-01",
+      "quote": "I1 还观察到 MSE 门控有 2.6–3.6 倍的预渐近膨胀",
+      "problem": "The 2.6–3.6x figure is the implementer's number, taken from nearly unregularised (λ=1e-8) gate-only fits that started from zero and all stopped at the iteration cap: 24k gives 0.03148/0.0120 = 2.6, and the 96k single-seed probe gives 0.0108/0.0030 = 3.6. The verifier's own replication, started from the truth at λ=1e-8, gives 2.2–2.3x. With ridge λ=1e-4 it gives 0.0151, about 1.3x the asymptotic 0.0120. Section 3.1 already uses the verifier's ridge-corrected factors (16–17x → 9x), but here the uncorrected implementer inflation is kept and the 'unregularised / non-converged' caveat is dropped. This matters for G2, and for R2-5's rule that the theory is supported only if measured ratios are within 2x of the prediction.",
+      "evidence": "rsi/round_01/idfree/results/tables.md: '(d) MSE-trained gate, TRUE experts fixed, zero init … 0.03148', 'gate started at truth … 0.02831', 96k zero init '0.01080'. idfree/impl_result.json surprises: 'MSE-trained gate is 2.6–3.6× worse than its own asymptotic prediction'. idfree/verify_result.json idfree-10: 'At λ=1e-8: 0.0261/0.0275 … With λ=1e-4: 0.0151'. idfree-12: '24k predictions are 0.00159 / 0.00251 / 0.0120'. Issue 7 (info): every MSE fit hit the iteration cap, and zero-init results are confounded with non-convergence.",
+      "severity": "medium",
+      "suggested_fix": "I1 实现者在几乎不正则（λ=1e-8，零初始化、均撞到迭代上限）时观察到 MSE 门控比渐近预测高 2.6–3.6 倍（从真值出发为 2.2–2.4 倍）；验证者加 ridge（λ=1e-4）后，24k 时只高约 1.3 倍"
+     },
+     {
+      "id": "consistency-02",
+      "quote": "74 条主张全部被独立复现",
+      "problem": "Not all 74 claims were reproduced. The theory verifier marks 2 claims (theory-genchernoff, theory-majorant-optimality) as reproduced=false: their prototype values (0.625292 and the 0.6253 ceiling) were not reproduced, and the correct value is ≤0.624225. The tally is 72/74 reproduced. Some sub-claims were also never re-run, for example the full ID-free NLL fit. The report's own section 3.3 states this correction, so '全部' contradicts it.",
+      "evidence": "rsi/round_01/theory/verify_result.json claim_checks: theory-genchernoff \"reproduced\": false; theory-majorant-optimality \"reproduced\": false. Across the four verify_result.json files: reproduced True 72, False 2. idfree verify idfree-13: 'Not re-run: the full ID-free mixture-density fit (0.0073)'.",
+      "severity": "low",
+      "suggested_fix": "74 条主张都经独立复核（72 条复现；广义 Chernoff 相关的 2 条数值未能复现，见 3.3）"
+     },
+     {
+      "id": "consistency-03",
+      "quote": "其余为 low、nit 或 info",
+      "problem": "The 31 remaining issues include 2 with severity 'low-medium' (theory: the R_Bayes point estimate is 1.9σ off; the R02 sinusoid high-order moment is not MC-converged). The actual split is 2 low-medium, 18 low, 5 nit, 6 info.",
+      "evidence": "rsi/round_01/theory/verify_result.json issues[2] and issues[3]: \"severity\": \"low-medium\". Severity tally over all four files: high 2, medium-high 1, medium 7, low-medium 2, low 18, nit 5, info 6 (total 41).",
+      "severity": "low",
+      "suggested_fix": "其余为 low-medium（2 个）、low（18 个）、nit（5 个）或 info（6 个）"
+     },
+     {
+      "id": "consistency-04",
+      "quote": "用 MSE 训练（TSFM 的实际设定）则差 6–17 倍",
+      "problem": "The upper end (17x) comes from the nearly unregularised gate-only fit (λ=1e-8), which the verifier says falls to about 9x with λ=1e-4. With every arm tuned on validation, the verifier's factors are: E2E about 6x, gate-only about 9x, tuned 20k MLP 8.7x, 2k MLP 13.7x. That gives 6–14x, which is also the meta-critic's V5 figure. Section 3.1 uses the tuned numbers and section 5.4 requires validation-tuned L2, but the TL;DR keeps an untuned upper end.",
+      "evidence": "idfree/verify_result.json idfree-10: '16–17× … With λ=1e-4: 0.0151, about 9×. The 18× figure applies to the essentially unregularized fit'. idfree-09: 'mean 0.0246 ≈ 6× a_full'. idfree-14: '2k MLP … about 13.7× a_full is confirmed … 20k … about 8.7×'. META_REVIEW.md §4.1 V5: 'MSE training is 6–14× further from Bayes'. ledger v4 R03: 'forecasting-loss training is >= 6x further from Bayes'.",
+      "severity": "low",
+      "suggested_fix": "用 MSE 训练（TSFM 的实际设定）则差约 6–14 倍（各臂经验证集调参；未正则化的纯门控可达 16–17 倍）"
+     },
+     {
+      "id": "consistency-05",
+      "quote": "原因已证明：门控参数的 Fisher 信息满足 CE ⪰ 条件 NLL ⪰ MSE",
+      "problem": "Only the information ordering is proved. The 11% and 63% figures that follow are Monte Carlo generalised-eigenvalue measurements at the truth. The implied asymptotic MSE/CE ratio (7.5x) accounts for the tuned gap (about 9x) but not the unregularised 16–17x. Calling the cause '已证明' presents measured numbers and the causal attribution as proved. Sections 3.1 and 3.5 R03 correctly say only '信息排序已证明'.",
+      "evidence": "idfree/verify_result.json idfree-12: ordering re-derived; 'Generalized eigenvalues of HV^-1H vs I_CE: median 0.108 … I_NLL vs I_CE: median 0.625' (60k histories). impl_result summary: 'Measured at the truth with 40k Monte Carlo draws'. Predicted MSE gate excess 0.0120 vs observed 0.0261–0.0275 (λ=1e-8) and 0.0151 (λ=1e-4).",
+      "severity": "low",
+      "suggested_fix": "机制：已证明门控参数的 Fisher 信息满足 CE ⪰ 条件 NLL ⪰ MSE（下列比例为蒙特卡罗测量）"
+     },
+     {
+      "id": "consistency-06",
+      "quote": "bank 规模由预测敏感度决定，而不是 Jeffreys 体积",
+      "problem": "The accuracy criterion is dropped. Predictive sensitivity sets K only for point-forecast MSE within 1% of R_Bayes. For history-density accuracy (KL ≤ 0.01), or a tolerance of 10% of the identification cost, K follows the Jeffreys volume (slopes 0.54 and 1.50), and the RSI_DESIGN prediction holds there. Section 3.4 states both regimes; the TL;DR states only one, so it reads as if the Jeffreys law were refuted outright.",
+      "evidence": "scaling/impl_result.json claim scaling-jeffreys-for-density: 'The Jeffreys-volume scaling does hold for criteria tied to posterior resolution … KL(p_cont||p_K) ≤ 0.01 … 10% of the parameter's identification cost'; confirmed by the verifier. ledger rounds[2].key_results: 'R09: bank size for point-forecast MSE follows predictive sensitivity … Jeffreys scaling holds for density accuracy'.",
+      "severity": "low",
+      "suggested_fix": "对点预测 MSE，bank 规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度精度仍按 Jeffreys 体积）"
+     },
+     {
+      "id": "consistency-07",
+      "quote": "连续频率（bank 需要约 5.74·L 个节点）",
+      "problem": "5.74·L is a theory-only asymptote for one setting: f~U(1/20,1/4), SNR 10, excess ≤1% of R_Bayes. The measured K/L at L=16..1024 is only 2.4→5.3. Stricter accuracy needs far more nodes: the KL≤0.01 density criterion grows like L^1.5 and gives about 18,006 nodes at L=1024. In G1 the bank is meant to serve as an exact reference, so stating the size without the 1% criterion understates what is needed.",
+      "evidence": "scaling/impl_result.json claim scaling-K-freq-linear: 'K→π W L sqrt(P_s/(12 ε r)) = 5.74 L', 'K/L = 2.41, 3.36, 4.44, 5.30', 'Only the asymptotic constant 5.74 is theory-only'. scaling-jeffreys-for-density: sinusoid KL crossing 18005.7 at L=1024 (slope 1.502). Report 3.4: 'K 渐近于 5.74·L'.",
+      "severity": "low",
+      "suggested_fix": "连续频率（I4 设定下，点预测超额 ≤1% R_Bayes 时 bank 渐近需要约 5.74·L 个节点；更严的精度要求需要更多）"
+     },
+     {
+      "id": "consistency-08",
+      "quote": "长 context 时用 Kalman bank 算精确参照",
+      "problem": "The Kalman bank is exact only for linear-Gaussian (Markov) mechanisms. The priors G1 adds are not exact: KernelSynth-style kernels such as RBF need Taylor-6 approximations (excess ≤0.011%), switching needs IMM (untested, and its truncation error is listed as open), and continuous-parameter banks carry discretisation excess. The report's own 3.4 and 3.5 say these are approximate or untested.",
+      "evidence": "scaling/impl_result.json scaling-mmae-exact (exact for state-space mechanisms); scaling-nonmarkov-taylor: Taylor-6 excess '≤0.011% up to L=1024'; impl summary: 'Switching would need IMM; this was not tested.' HANDOFF.md G4: '机制切换：IMM 截断误差 vs L 与切换率'. Report 3.5 R07: '机制切换（IMM）未测'.",
+      "severity": "low",
+      "suggested_fix": "长 context 时用 Kalman bank 算参照（Markov 机制精确；RBF 等用 Taylor-6 近似，超额 ≤0.011%；IMM 切换与连续参数 bank 的误差需单独量化）"
+     },
+     {
+      "id": "consistency-09",
+      "quote": "先验内的 B-in-prior-7、B-loc-scale 与真实表现方向相反，不能当真实数据进展的代理",
+      "problem": "Anti-alignment with real data was measured only on B-loc-scale: f scores 0.7068 there, while every real-data-adapted forecaster scores 0.99–2.05. No round-1 run evaluates the real-data forecasters on B-in-prior-7, and the ledger records anti-alignment only for B-loc-scale. The meta-critic only says that neither benchmark should be used as a proxy.",
+      "evidence": "realdata/impl_result.json claim realdata-two-sided: 'On the original synthetic benchmark B-loc-scale … every real-data-adapted forecaster is much worse'. ledger.json benchmarks: B-loc-scale round1_update 'This benchmark runs opposite to real-data performance'; the B-in-prior-7 entry has no such note. META_REVIEW.md §4.4: 'never use B-in-prior-7 or B-loc-scale as a proxy'.",
+      "severity": "low",
+      "suggested_fix": "先验内的 B-loc-scale 与真实表现方向相反，B-in-prior-7 未经检验，二者都不能当真实数据进展的代理"
+     },
+     {
+      "id": "consistency-10",
+      "quote": "合并预测不同的机制有代价，拆分几乎无代价",
+      "problem": "Splitting is not nearly free. K=10 adds +0.0013 per step, about +46% of the K=7 ML-basin excess (0.00428 vs 0.00294) and about a third of the merge cost (+0.0036). The verifier also found a degenerate component in a K=10 fit. Ledger v4 softened v3's 'splits nearly free' to 'splits are cheap', but the report keeps the v3 wording.",
+      "evidence": "idfree/impl_result.json summary: 'free-mean EM, K=7 … With 20 restarts: 0.00294 … K=10: 0.00428'. idfree/verify_result.json idfree-07: 'K=10 costs +0.0013'; issue 6(4): 'K=10 seed 1 contains a degenerate component and a split mechanism'. ledger v4 R05: 'splits are cheap' (v3: 'splits nearly free').",
+      "severity": "low",
+      "suggested_fix": "合并预测不同的机制有代价（+0.0036/步），拆分代价较小（K=10 约 +0.0013/步）"
+     },
+     {
+      "id": "consistency-11",
+      "quote": "标量参数、均匀先验已解决",
+      "problem": "The verifier explicitly flagged 'resolved' as stronger than the evidence. Law (*) is a heuristic validated on only two scalar families (AR coefficient and frequency), with uniform priors and a single SNR, and the AR theory error is 11–18% in the verifier's data. The meta-critic's role score also says 'resolved' is too strong for R09. The row matches the ledger v4 note but not the verifier evidence.",
+      "evidence": "scaling/verify_result.json issue 6: \"The R09 verdict 'bank size for scalar continuous parameters is resolved quantitatively' is stronger than the evidence. The law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR.\" scaling-excess-law: status numerically_supported, 'It is a heuristic, not a theorem'. META_REVIEW.md §3: 'Only two scalar families, one SNR'.",
+      "severity": "low",
+      "suggested_fix": "两个标量族（均匀先验、单一 SNR）上由启发式超额律定量给出"
+     },
+     {
+      "id": "consistency-12",
+      "quote": "用似然训练时，没有 ID 也能逼近 Bayes",
+      "problem": "The conditions are dropped. The result holds in-prior, with the correctly specified Gaussian-mixture family and K=7, and only when EM reaches the ML basin (≥20 restarts; with a single restart the route usually fails to beat the ID-supervised student). The sentence is then used to steer TSFM training choices, where the family is misspecified; R2-5 is the still-pending out-of-prior test.",
+      "evidence": "ledger v4 R03: 'IDs are unnecessary when the correctly specified family is fitted by likelihood'. ledger round_01_claims idfree-02: 'Conditions: correct Gaussian family; EM reaches the ML basin (>= 20 restarts)'. idfree/impl_result.json verdict: 'That holds only when it is trained by maximum likelihood of the correctly specified generative model'. verify issue idfree-4: 'With a single restart the route usually fails to beat the ID-supervised student'.",
+      "severity": "low",
+      "suggested_fix": "用似然训练时（先验内、模型族与 K 设定正确、EM 多起点到达 ML 盆地），没有 ID 也能逼近 Bayes"
+     }
+    ],
+    "verified_ok_summary": "Verified as correct. Round-1 counts: 74 claims (18+18+23+15), 52 confirmed / 22 partially confirmed / 0 refuted, and 41 issues (9+12+8+12) with 2 high, 1 medium-high and 7 medium, both highs in realdata. These match the verify_result.json files and agree between sections 0 and 3. Ledger version: the ledger is now v4 (HEAD 1dbc75f, working tree clean), not v3. Every status and one-line note in the 3.5 table matches ledger v4 open_problems. The differences from v3 (R01, R05, R06, R08, R09, R10, R12) are the intended meta-critic updates. The table's numbers match the evidence: 19–200x, about 27x (0.134/0.0049=27.3), 1870/1718/≤652 (2023−153=1870), [0.60373, 0.61328], 5/7 mechanisms, about 8% (1/0.923−1=8.3%). Numbers repeated across sections agree: 0.66–0.74; 11%/63%; 0.982 and 0.923; 4.4x (0.0422/0.00955=4.42); [0.6037, 0.6133]; 12/16; identification cost 0.0205→1.2e−6 (verifier values); 5.74·L; coverage f 0.732, g 0.754, hB 0.811, i 0.794; gate exponents (L+1)/2 vs (L−1)/2; 384 implementer vs 264 verifier falsification instances, correctly attributed. The R_Bayes estimates are mutually consistent: the control variate 0.608656±0.000021 is z=−1.93 from the stratified 0.6086974±0.0000042, they agree to four decimals, and the best estimate is 0.60870±0.00001. Section 5 quantities match the evidence: NLL/CE 1.6 (0.00251/0.00159=1.58), MSE/CE 7.5 (7.55), MSE/NLL 4.8 (2308/481), the 1/30 variance-term prediction (0.0203/0.6087), 1.2e−6 at L=256, the midpoint K^−4 tail (verifier slope −4.03) with the super-exponential Gauss–Legendre control, the R_oracle+ID double-precision pitfall, sealed days 600–725, and all six R2 items' content, decision rules and thresholds, order, two-item choice and R01 closure rule (META_REVIEW §4.1/§6, HANDOFF). Coverage of verifier issues: all 10 issues of severity high, medium-high or medium (idfree 0/1, realdata 0–4, theory 0/1, scaling 0) are reported in section 3, so none is omitted. Out of scope, since section 4 is no longer a placeholder: 4.1 says only three verifiers found a medium-or-higher issue, but all four did (idfree 2 medium, realdata 2 high + 3 medium, theory 1 medium-high + 1 medium, scaling 1 medium). The error is inherited from META_REVIEW §0."
+   },
+   "verify": {
+    "verdicts": [
+     {
+      "id": "consistency-01",
+      "real": true,
+      "reasoning": "The implementer's 2.6–3.6x comes from two runs. One is the 24k zero-init mean, 0.03148/0.01203 = 2.62. The other is a single-seed zero-init probe at 96k, 0.01080/0.00301 = 3.59. Both used λ=1e-8 (run_d_gate.py sets LAM=1e-8), and every run stopped at the 3000-iteration cap (d_gate_*.json: 'TOTAL NO. OF ITERATIONS REACHED LIMIT'). The implementer's own truth-init run gives 0.02831, i.e. 2.35x. The verifier's truth-init runs give 0.0261 and 0.02745 (2.17x and 2.28x). The verifier's λ=1e-4 run converged (nit=1042) at 0.01513, i.e. 1.26x (verify_tables.md). Verifier issue 7 says the zero-init results are confounded with non-convergence. The inflation also grows from 24k to 96k, which fits non-convergence better than a pre-asymptotic effect. The report's own 3.1 gate-only numbers (16–17x the CE gate, 9x with ridge) imply about 2.2–2.3x and 1.2–1.3x against the 0.0120 prediction, so 5.3 contradicts 3.1. It also drops the unregularised / iteration-cap caveat, which matters for G2 and for R2-5's within-2x rule. Ledger v4 R04, META_REVIEW and HANDOFF repeat 2.6–3.6x, so the report follows the ledger, but the verifier evidence does not support it as stated.",
+      "corrected_fix": "I1 还观察到预渐近膨胀：几乎不正则（λ=1e-8）且都撞到迭代上限的 MSE 门控，24k 时实测超额是渐近预测的约 2.2–2.6 倍（96k 单种子、零初始化为 3.6 倍）；验证者加 ridge（λ=1e-4，单种子）后 24k 只高约 1.3 倍"
+     },
+     {
+      "id": "consistency-02",
+      "real": true,
+      "reasoning": "Across the four verify_result.json files, 72 claim_checks have reproduced=true and 2 have reproduced=false: theory-genchernoff and theory-majorant-optimality. For these the prototype values 0.625292 and the 0.6253 ceiling were not reproduced; the optimum is ≤0.624225. The report's own 3.3 states this correction, so '全部被独立复现' contradicts both the evidence and the report. A few sub-results were also not re-run: idfree-13's full NLL fit, and idfree-08's K=4/K=10 and 96k probe. 'Independently checked' is accurate; 'all reproduced' is not.",
+      "corrected_fix": "74 条主张都经独立复核（72 条复现；广义 Chernoff 相关的 2 条数值未能复现，见 3.3）"
+     },
+     {
+      "id": "consistency-03",
+      "real": true,
+      "reasoning": "Severity tally over the four files: high 2, medium-high 1, medium 7, low-medium 2, low 18, nit 5, info 6 (total 41). The two low-medium issues are theory issues[2] (R_Bayes 1.9σ) and [3] (the unconverged a′=7.67 moment). The report lists medium-high as its own category but folds low-medium into 'low, nit or info', so the label list is literally wrong. The harm is trivial because both issues are discussed in 3.3.",
+      "corrected_fix": "其余为 low-medium（2 个）、low、nit 或 info"
+     },
+     {
+      "id": "consistency-04",
+      "real": true,
+      "reasoning": "'6–17' is the ledger v3 / rounds key_results figure. Ledger v4 R03 replaced it with '>= 6x', and META_REVIEW V5 says 6–14x. The 17x upper end is the verifier's λ=1e-8 gate-only fit (0.0261–0.0275) measured against the CE gate with the same true experts (0.00153–0.00175). It is not measured against the ID-supervised student named in the preceding sentence: against a_full (0.00407) it is 6.4–6.8x, and 3.7x with ridge. With every arm tuned on validation, the factors are: E2E 0.0246 ≈ 6x, 20k MLP 8.7x, 2k MLP 13.7x (tuning gave no gain), gate-only ≈ 9x the CE gate. That gives 6–14x. The report's own 4.4 item 2 says headline ratios must use validation-selected settings for every arm.",
+      "corrected_fix": "用 MSE 训练（TSFM 的实际设定）则差约 6–14 倍（各臂都在验证集上调参）"
+     },
+     {
+      "id": "consistency-05",
+      "real": false,
+      "reasoning": "The information ordering CE ⪰ NLL ⪰ MSE is proved, and the verifier confirmed it (idfree-12 confirmed; META E6 tagged [proof]). Report 3.1 ('机制（已证明）'), 3.5 and ledger v4 R03 use the same framing. A 'median 11% / 63%' is plainly a numerical summary, and 3.1 attributes it to the verifier's recomputation. With tuned ridge, the gate-only gap (about 9x) is close to the predicted 7.5x, so naming the information loss as the cause is reasonable. The remaining untuned pre-asymptotic excess is a nuance. This is a wording preference, not an error.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "consistency-06",
+      "real": true,
+      "reasoning": "The verifier confirmed scaling-jeffreys-for-density: for KL ≤ 0.01 and for excess ≤ 10% of the identification cost, K follows the Jeffreys volume (slopes 0.54 and 1.50), so the RSI_DESIGN prediction holds there. Report 3.4 says bank size 'depends on what it must be accurate for', and HANDOFF and ledger rounds key_results both scope the claim to point-forecast MSE. The TL;DR states one regime as a general law, which reads as if Jeffreys scaling were refuted outright. The identification-cost criterion where Jeffreys holds is exactly the 'measurement instrument' use the report promotes.",
+      "corrected_fix": "点预测所需的 bank 规模由预测敏感度决定，而不是 Jeffreys 体积（历史密度与辨识代价的精度仍按 Jeffreys 体积）"
+     },
+     {
+      "id": "consistency-07",
+      "real": false,
+      "reasoning": "5.74·L is the asymptote reported in 3.4 under the explicit heading '点预测 MSE 在 R_Bayes 的 1% 以内'. HANDOFF and ledger key_results use the same shorthand ('frequency ~5.74 L'). In 5.1 it only illustrates that a continuous-frequency prior is hard because the bank grows linearly in L. A stricter criterion (KL, ∝ L^1.5) would only strengthen that point. G1 itself says bank size is to be set with I4's excess law, and the measured K/L (2.4→5.3) approaches 5.74 at the long contexts the sentence is about. The text is defensible as a cross-referenced shorthand.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "consistency-08",
+      "real": true,
+      "reasoning": "Exactness is proved only for state-space (Markov) mechanisms (scaling-mmae-exact; META E31). RBF and local-periodic kernels need the Taylor-6 approximation (≤0.011% excess). Switching needs IMM, which approximates the exact Bayes predictor and was not tested: the scaling summary says 'Switching would need IMM; this was not tested', HANDOFF G4 lists IMM truncation error as open, and report 3.5 R07 says '机制切换（IMM）未测'. Continuous-parameter banks carry discretisation excess by construction, which is why G1 sizes them with I4's excess law. The sentence comes right after listing continuous families, KernelSynth compositions and IMM switching, so calling the Kalman bank an exact reference overstates it for those priors.",
+      "corrected_fix": "长 context 时用 Kalman bank 算参照（对有限个 Markov 机制精确；RBF 等非 Markov 核用 Taylor-6 近似，超额 ≤0.011%；IMM 切换和连续参数 bank 都是近似，误差要单独量化）"
+     },
+     {
+      "id": "consistency-09",
+      "real": true,
+      "reasoning": "rd_inprior_cost.py and inprior_cost_results.json evaluated the real-data-adapted forecasters only on 'B-loc-scale (seed 4242, n=200000)'; the realdata-two-sided claim concerns B-loc-scale only. Ledger v4 records anti-alignment in the B-loc-scale round1_update; the B-in-prior-7 update has no such note. META §4.4 measures anti-alignment on B-loc-scale and only recommends that neither benchmark be used as a proxy. The guardrail is right, but the report states B-in-prior-7's anti-alignment as an observed fact when it was never measured.",
+      "corrected_fix": "先验内基准不能当真实数据进展的代理：B-loc-scale 上已测得与真实表现方向相反，B-in-prior-7 未测，同样不要用"
+     },
+     {
+      "id": "consistency-10",
+      "real": true,
+      "reasoning": "The verifier (idfree-07) confirms K=10 costs +0.0013 against +0.0036 for the AR+/RBF merge, so a split costs about a third of a merge. That is about +45% over the K=7 ML-basin excess (0.00294 implementer, 0.00291 verifier). It also erases EM+GMR's edge over the ID-supervised student: K=10 gives 0.00428 against 0.00397, and META M1 gives 0.0038 against 0.00379. The implementer said 'costs little', and META E4 and ledger v4 R05 say 'splits are cheap'. '几乎无代价' is the v3 wording ('splits nearly free') that v4 deliberately softened, and it clashes with the report's own +0.0013 in 3.1.",
+      "corrected_fix": "合并预测不同的机制有代价（+0.0036/步），拆分代价较小（K=10 约 +0.0013/步，约为合并的三分之一）"
+     },
+     {
+      "id": "consistency-11",
+      "real": true,
+      "reasoning": "The row matches ledger v4 R09 word for word. But scaling verifier issue 6 says this exact 'resolved' verdict is stronger than the evidence. Law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR, and its AR error is 11–18%. META's role scores say \"'resolved' is too strong for R09\", and the ledger's own claim-level note for scaling-K-* adds 'Scope: ... one SNR'. The report's 4.4 rule 6 bars '已解决' without a CI, a proof or an explicit scope, and the scope given here is broader than what was tested. The table must agree with the evidence, not only the ledger.",
+      "corrected_fix": "标量参数、均匀先验下超额律给出定量答案（启发式，只在 AR 系数与频率两个族、单一 SNR 上验证）"
+     },
+     {
+      "id": "consistency-12",
+      "real": true,
+      "reasoning": "Ledger v4 R03 says 'IDs are unnecessary when the correctly specified family is fitted by likelihood'. The idfree-02 ledger note adds the conditions: correct Gaussian family; EM reaching the ML basin (≥20 restarts); in-prior only. The implementer's verdict says the result 'holds only when … the correctly specified generative model' is used, and verifier issue 4 says that with a single restart the route usually fails to beat the ID-supervised student. The report keeps this scope in 3.5 R03 ('本先验内已回答…先验外未测') and in 4.1 item 4 (EM+GMR with the correct family and K is a known-prior quantity). 5.1 drops it and immediately draws TSFM conclusions, although for a TSFM the family is misspecified. The TSFM-like conditional-NLL route was 1.85x the ID-supervised student, and its full fit was not re-run by the verifier.",
+      "corrected_fix": "在本先验内，用似然拟合设定正确的模型族时（EM 需多起点到达 ML 盆地），没有 ID 也能逼近 Bayes"
+     }
+    ],
+    "additional_discrepancies": [
+     {
+      "quote": "四个验证者都独立重写了核心计算，其中三个找到了至少一个 medium 或 high 问题。",
+      "problem": "All four verifiers reported at least one issue of severity medium or higher, not three. The sentence also contradicts the report's own section 3: the tally of 2 high + 1 medium-high + 7 medium, and the per-item corrections (3.1 Prop. 2(iii) and the λ problem from idfree; 3.4 Matérn from scaling). The error comes from META_REVIEW §0.",
+      "evidence": "rsi/round_01/idfree/verify_result.json issues[0] and [1] are severity 'medium'. scaling issues[0] is 'medium' (Matérn). theory issues[0] is 'medium-high' and [1] is 'medium'. realdata issues[0] and [1] are 'high' and [2]–[4] are 'medium'.",
+      "severity": "low",
+      "suggested_fix": "四个验证者都独立重写了核心计算，并且每个都找到了至少一个 medium 或更高的问题。"
+     },
+     {
+      "quote": "未调参的 MLP：12–14 倍 → 8.7 倍；",
+      "problem": "Only the 20k MLP went from 12x to 8.7x after L2 tuning. The '14x' is the 2k MLP, which gained nothing from tuning and stays at about 13.7x. The verifier says '12–14×' should read 'about 9–14×'. The report's own 3.1 correctly says the 20k MLP went from 12 to 8.7, so 4.1 is inconsistent with it. The error comes from META_REVIEW §0 ('Untuned 20k MLP: 12–14× → 8.7×').",
+      "evidence": "rsi/round_01/idfree/verify_result.json idfree-14: '2k MLP: no gain from tuning … about 13.7× a_full is confirmed. 20k MLP … about 8.7× a_full, not 12×'; issues[2]: \"the stated '12–14×' should be about 9–14×\". impl_result idfree-14: 12× (20k), 14× (2k).",
+      "severity": "low",
+      "suggested_fix": "未调参的 20k MLP：12 倍 → 8.7 倍（2k MLP 调参无改善，仍约 13.7 倍）；"
+     }
+    ]
+   }
+  }
+ ]
+}
