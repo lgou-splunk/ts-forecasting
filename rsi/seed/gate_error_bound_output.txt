@@ -1,0 +1,26 @@
+{
+  "n_test": 200000,
+  "dCE_gate_excess_crossentropy": 0.01960536725283969,
+  "mean_TV": 0.04187441617454415,
+  "actual_total_per_step": 0.004139004403946521,
+  "actual_E1_expert_term_per_step": 0.0024813578744070372,
+  "actual_E2_gate_term_per_step": 0.0016899501277624898,
+  "expert_bound_jensen_per_step": 0.002980464895770824,
+  "expert_closed_form_sum_pi_Ek_per_step": 0.0029979312237960786,
+  "expert_correction_per_step": -4.589737262688907e-06,
+  "gate_bound_4TV2G_per_step": 0.026813358658752312,
+  "gate_bound_pinsker_pointwise_per_step": 0.044485267333774926,
+  "gate_bound_holder_in_dCE_per_step": 0.5040618627960498,
+  "holder_best_p": 1.3,
+  "total_bound_from_measured_parts_per_step": 0.07049499862405312,
+  "total_bound_dCE_only_per_step": 0.5848066343981171
+}
+{
+  "gate_bound_local_2TV_spread_per_step": 0.008521873351645207,
+  "gate_bound_min_chi2spread_4TV2G_per_step": 0.0022588438022032886,
+  "gate_bound_local_pinsker_per_step": NaN,
+  "gate_bound_local_CS_in_dCE_per_step": 0.02059351217117682,
+  "total_bound_local_measured_per_step": 0.021581851007620938,
+  "total_bound_local_dCE_only_per_step": 0.03930614137432912,
+  "actual_total_per_step": 0.004139004403946521
+}

@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "updated": "2026-12-05",
+  "rounds": [
+    {
+      "round": 0,
+      "summary": "Exact reproduction of prototype; seed propositions P1 (closed-form Bayes-risk sandwich), P2 (gate/expert excess-risk decomposition), P3 (location-scale equivariant Bayes forecaster) derived and numerically supported.",
+      "artifacts": [
+        "original/artifacts/results.json",
+        "rsi/seed/"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "P1",
+      "source": "rsi/seed/bhattacharyya_sandwich.py",
+      "statement": "For a finite Gaussian-mechanism mixture, R_oracle + (1/M) sum_{k<j} pi_k pi_j I_kj^2 / G_kj <= R_Bayes <= min(R_lin, R_oracle + (1/(2M)) sum_{k<j} sqrt(pi_k pi_j) I_kj), with I_kj = BC_kj [tr(dA S_kj dA') + ||dA mu_kj + db||^2] and G_kj = E_mix||m_k - m_j||^2, all elementary. Reduces to Appendix A.4 for the K=2 sign-flip AR.",
+      "status": "numerically_supported",
+      "evidence": [
+        "rsi/seed/bhattacharyya_sandwich_output.txt"
+      ],
+      "numbers": {
+        "lower": 0.58978,
+        "R_Bayes_MC": 0.60848,
+        "R_Bayes_MC_se": 0.00041,
+        "upper": 0.63198,
+        "R_lin": 0.77392
+      },
+      "todo": "write proof; random-bank falsification test; tighten lower bound (Gaussian-weighted Cauchy-Schwarz) and upper bound (Chernoff-alpha)"
+    },
+    {
+      "id": "P2",
+      "source": "rsi/seed/gate_error_bound.py",
+      "statement": "g - m = sum_k q_k(hhat_k - h_k) + sum_k (q_k - w_k)(h_k - m); ||gate term||^2 <= min(chi2(q||w) * sum_k w_k||h_k - m||^2, 4 TV^2 max_k||h_k - m||^2); expert term <= sum_k pi_k E_k||hhat_k - h_k||^2 + correction.",
+      "status": "numerically_supported",
+      "evidence": [
+        "rsi/seed/gate_error_bound_output.txt"
+      ],
+      "numbers": {
+        "actual_total": 0.00414,
+        "expert_term": 0.00248,
+        "gate_term": 0.00169,
+        "chi2_spread_bound": 0.00226,
+        "tv_max_bound": 0.0268,
+        "dCE": 0.0196
+      },
+      "todo": "formal statement; relate chi2 control to training objectives; prediction-weighted gate loss"
+    },
+    {
+      "id": "P3",
+      "source": "rsi/seed/equivariant_bayes.py",
+      "statement": "Under X = c1 + sZ with right-Haar prior dc ds/s, the generalized Bayes forecaster is closed form (gate softmax over log pi_k - 0.5 log|C_k| - 0.5 log(1'P_k1) - ((L-1)/2) log(x'Pt_k x); expert A_k x + chat_k(1 - A_k 1)), is location-scale equivariant, and is the minimum-risk equivariant forecaster (normalized MSE), hence dominates RevIN-style plug-in normalization.",
+      "status": "numerically_supported",
+      "evidence": [
+        "rsi/seed/equivariant_bayes_output.json"
+      ],
+      "numbers": {
+        "raw_bank": 6.1795,
+        "revin_plugin": 0.7246,
+        "equivariant_bayes": 0.7068,
+        "oracle_known_c_s": 0.6099,
+        "equivariance_err": 1.36e-11
+      },
+      "todo": "cite best-equivariant theorem precisely; proper-prior version; real-data evaluation; white-noise hallucination"
+    }
+  ],
+  "open_problems": [
+    {
+      "id": "R01",
+      "status": "open",
+      "title": "value beyond known-prior Bayes solution"
+    },
+    {
+      "id": "R02",
+      "status": "open",
+      "title": "train-prior vs deployment adaptation theory"
+    },
+    {
+      "id": "R03",
+      "status": "open",
+      "title": "privileged mechanism-ID supervision"
+    },
+    {
+      "id": "R04",
+      "status": "open",
+      "title": "finite-sample gate->MSE bound"
+    },
+    {
+      "id": "R05",
+      "status": "open",
+      "title": "predictive equivalence; is ID needed"
+    },
+    {
+      "id": "R06",
+      "status": "open",
+      "title": "minimality of the model"
+    },
+    {
+      "id": "R07",
+      "status": "open",
+      "title": "O(K L^2) gate for long context"
+    },
+    {
+      "id": "R08",
+      "status": "open",
+      "title": "computable/tighter Bayes-risk bounds"
+    },
+    {
+      "id": "R09",
+      "status": "open",
+      "title": "continuous parameters, switching, bank size"
+    },
+    {
+      "id": "R10",
+      "status": "open",
+      "title": "L/h scans in fixed physical units"
+    },
+    {
+      "id": "R11",
+      "status": "open",
+      "title": "multi-seed, mismatch, held-out mechanisms"
+    },
+    {
+      "id": "R12",
+      "status": "open",
+      "title": "strong baselines"
+    },
+    {
+      "id": "R13",
+      "status": "open",
+      "title": "quantile/CRPS/NLL targets"
+    },
+    {
+      "id": "R14",
+      "status": "open",
+      "title": "independent generator check"
+    },
+    {
+      "id": "R15",
+      "status": "open",
+      "title": "coverage/dedup by conditional future law"
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "B-in-prior-7",
+      "description": "Prototype 7-mechanism prior, L=16, M=8: R0=1.049333, R_lin=0.773920, R_oracle=0.588321, R_Bayes~0.6085+-0.0004",
+      "script": "original/closed_form_pipeline.py"
+    },
+    {
+      "id": "B-loc-scale",
+      "description": "Prototype prior with c~N(0,100), log s~U(log .1, log 10); normalized MSE",
+      "script": "rsi/seed/equivariant_bayes.py"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "R0": 1.0493333334333332,
+  "R_lin": 0.7739203192753175,
+  "R_oracle": 0.5883205228602485,
+  "closed_form_lower": 0.5897775854897593,
+  "closed_form_upper": 0.6319825199655009,
+  "upper_min_with_lin": 0.6319825199655009,
+  "R_Bayes_MC": 0.6084794155166169,
+  "R_Bayes_MC_se_between_batches": 0.00041281761618650536,
+  "id_cost_MC": 0.020158892656368388,
+  "id_cost_lower": 0.0014570626295108413,
+  "id_cost_upper": 0.043661997105252426
+}
+pair  BC  I  G  lower  MC  upper  (all per-step, x1e3)
+       periodic-local_periodic  BC=5.376e-01  lower=   0.286  MC=   4.665  upper=   6.446
+            RBF-linear_trend    BC=2.529e-01  lower=   0.267  MC=   3.719  upper=   7.799
+ AR_positive_OU-RBF             BC=6.384e-01  lower=   0.394  MC=   2.661  upper=   3.754
+ local_periodic-RBF             BC=1.114e-01  lower=   0.100  MC=   2.442  upper=   5.748
+ AR_positive_OU-local_periodic  BC=1.011e-01  lower=   0.071  MC=   1.579  upper=   4.389
+ AR_positive_OU-linear_trend    BC=2.036e-01  lower=   0.126  MC=   1.565  upper=   3.822
+          white-AR_negative     BC=1.615e-01  lower=   0.103  MC=   1.054  upper=   2.087
+          white-AR_positive_OU  BC=1.615e-01  lower=   0.076  MC=   1.004  upper=   2.087
+       periodic-RBF             BC=6.524e-02  lower=   0.010  MC=   0.284  upper=   1.345
+       periodic-linear_trend    BC=8.370e-02  lower=   0.001  MC=   0.254  upper=   0.596
+ local_periodic-linear_trend    BC=5.573e-02  lower=   0.002  MC=   0.234  upper=   0.820
+ AR_positive_OU-AR_negative     BC=5.018e-02  lower=   0.004  MC=   0.228  upper=   0.668
+ AR_positive_OU-periodic        BC=5.392e-02  lower=   0.006  MC=   0.168  upper=   0.899
+          white-local_periodic  BC=2.293e-02  lower=   0.004  MC=   0.161  upper=   0.893
+    AR_negative-linear_trend    BC=3.367e-02  lower=   0.001  MC=   0.089  upper=   0.376
+    AR_negative-local_periodic  BC=2.101e-02  lower=   0.001  MC=   0.072  upper=   0.410
+          white-RBF             BC=3.333e-02  lower=   0.004  MC=   0.048  upper=   0.649
+    AR_negative-RBF             BC=1.714e-02  lower=   0.001  MC=   0.034  upper=   0.287
+    AR_negative-periodic        BC=2.236e-02  lower=   0.000  MC=   0.028  upper=   0.145
+          white-periodic        BC=1.023e-02  lower=   0.000  MC=   0.014  upper=   0.173
+          white-linear_trend    BC=1.163e-02  lower=   0.000  MC=   0.012  upper=   0.272

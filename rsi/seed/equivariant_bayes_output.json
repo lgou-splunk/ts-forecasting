@@ -1,0 +1,64 @@
+{
+  "raw_bank_Bayes": {
+    "nMSE": 6.179518182765057,
+    "se": 0.027467661542345388
+  },
+  "revin_plugin_bank_Bayes": {
+    "nMSE": 0.7246272430730664,
+    "se": 0.0018127120643701684
+  },
+  "equivariant_Bayes_Haar": {
+    "nMSE": 0.706761200817544,
+    "se": 0.0018471826949745186
+  },
+  "oracle_knows_c_s": {
+    "nMSE": 0.6099493512530804,
+    "se": 0.0015055512949411504
+  },
+  "last_value": {
+    "nMSE": 1.681186649000995,
+    "se": 0.004395607179292487
+  },
+  "history_mean": {
+    "nMSE": 1.0668326833041195,
+    "se": 0.0023395139285364015
+  },
+  "equivariance_max_abs_error": 1.3564260825660313e-11,
+  "by_mechanism_nMSE": {
+    "white": {
+      "revin_plugin_bank_Bayes": 1.1800087654700857,
+      "equivariant_Bayes_Haar": 1.2898612198879125,
+      "oracle_knows_c_s": 1.1102065500609122
+    },
+    "AR_positive_OU": {
+      "revin_plugin_bank_Bayes": 1.0454970652555131,
+      "equivariant_Bayes_Haar": 1.0405482911909412,
+      "oracle_knows_c_s": 0.8531155519391169
+    },
+    "AR_negative": {
+      "revin_plugin_bank_Bayes": 0.8481342298648874,
+      "equivariant_Bayes_Haar": 0.8452234608075613,
+      "oracle_knows_c_s": 0.8245357507862218
+    },
+    "periodic": {
+      "revin_plugin_bank_Bayes": 0.1480584159004086,
+      "equivariant_Bayes_Haar": 0.13953592283057137,
+      "oracle_knows_c_s": 0.1282851600907924
+    },
+    "local_periodic": {
+      "revin_plugin_bank_Bayes": 0.4293051083086961,
+      "equivariant_Bayes_Haar": 0.37234740100292496,
+      "oracle_knows_c_s": 0.3305004852985557
+    },
+    "RBF": {
+      "revin_plugin_bank_Bayes": 1.09318444615321,
+      "equivariant_Bayes_Haar": 1.0621904799639823,
+      "oracle_knows_c_s": 0.8520695733620423
+    },
+    "linear_trend": {
+      "revin_plugin_bank_Bayes": 0.31975780301730344,
+      "equivariant_Bayes_Haar": 0.18788514448455315,
+      "oracle_knows_c_s": 0.16148003864430235
+    }
+  }
+}
