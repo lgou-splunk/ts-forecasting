@@ -1,0 +1,271 @@
+{
+ "item": "realdata",
+ "summary": "ITEM I2: an external-validity check on real data (ETT) and the first model-level RSI iteration. Output directory: /home/user/ts-forecasting/rsi/round_01/realdata.\n\nNOTE ON THE REPORT FILE: the harness blocked this subagent from writing a narrative REPORT.md (\"subagents should return findings as text\"). I did not work around that block, so this summary plus the claims below are the long-form report. report_path points to TABLES.md, which rd_make_tables.py generates directly from the JSON outputs and which holds tables T1-T9. The figures are fig1_test_mse.png, fig2_paired_differences.png, fig3_posterior_mass.png, fig4_out_of_family.png and fig5_pit.png.\n\nPROTOCOL (fixed before fitting)\n- Data: ETTh1/ETTh2 (hourly) and ETTm1/ETTm2 (15-minute), fetched with curl from raw.githubusercontent.com. SHA-256 hashes are pinned and the CSVs are git-ignored. Each of the 7 columns is treated as a univariate series.\n- Splits: chronological, 8640/2880/2880 rows for hourly data and 4x that for 15-minute data, so 360/120/120 days. The test period is 2017-10-24 to 2018-02-20 for all four datasets.\n- Scaling: each column is z-scored with its train-split mean and population sd.\n- Windows: L=16, M=8, stride 1. A window belongs to the split that contains its targets; its history may reach back into the previous split. That gives 8617/2873/2873 windows per column for hourly data and 34537/11497/11497 for 15-minute data.\n- Metrics: MSE and MAE averaged over the horizon, then over windows and columns.\n- Standard errors: non-overlapping calendar batch means.\n  - The per-time loss is first averaged over the 7 columns, then cut into 20 six-day batches per test period; intervals use t with 19 df.\n  - Batches are aligned on the calendar across datasets, so the pooled SE also absorbs the dependence between ETTh1/ETTm1 and ETTh2/ETTm2, which are the same transformers.\n  - As a robustness check, SEs from twelve-day batches and the lag-1 autocorrelation of the batch means are reported.\n- Comparisons are paired.\n- Workflow: fit on train, choose on validation, write PREREGISTRATION.json (selections, validation scores, hashes of the frozen parameters), then evaluate the test split once.\n- Decision log:\n  - a-h were declared first.\n  - After seeing the validation results, family i was added.\n  - Later, per-series OLS (d3) was added as an attribution control, together with per-series i variants.\n  - No test window had been evaluated at any of these steps.\n\nFORECASTERS\n- a last value; b history mean; c naive drift.\n- d pooled OLS of (y - x_last) on (x - x_last). Without an intercept this is exactly location-scale equivariant, and the intercept changes MSE by less than 1e-5.\n- d3 the same OLS fitted per series.\n- d2 a small MLP (one seed, width chosen on validation).\n- e the prototype bank's Bayes forecaster after RevIN normalization; e2 the prototype's 2023-parameter student after RevIN.\n- f the right-Haar equivariant Bayes forecaster from seed P3, prototype bank, uniform pi.\n- g as f, with pi estimated by empirical Bayes (EB).\n- h a 45-mechanism library with EB weights. The library adds AR(1) with phi 0.5/0.95/0.99, random walk plus noise, integrated random walk, local linear trend, Matern-3/2 and -5/2 at several lengthscales, RBF, and cos kernels with periods 12/24/48/96 and their variants. The selection rule picked hB, which uses per-series EB weights.\n- i the same Haar forecaster with mechanism covariances learned by maximum Haar marginal likelihood. This turns out to be EM for an angular-central-Gaussian mixture, with a Tyler-type M-step. The selected variant is iK4series: K=4 mechanisms per series.\n\nTHEORY ESTABLISHED (details in the claims)\n1. Per-mechanism multivariate-t predictive: t with L-1 degrees of freedom, centred at A x + chat d, with scale (Q/(L-1)) Omega, where Omega = S + d d'/(1'P1). It matches the ratio of Haar marginals to within 2e-12.\n2. Exact in-prior calibration of the t-mixture predictive for every level and scale: proved for K=1, proof sketch for mixtures, and numerically 80% coverage of 0.8008±0.0006 on 200k windows.\n3. A white-noise floor: the shape log-likelihood is at least log pi_white, so a low-likelihood out-of-family screen is structurally weak.\n4. An optimality certificate for EB: f* - f(pi) <= max_k g_k - 1.\n5. Haar-ML for learned mechanisms equals the ACG mixture MLE.\n6. If an equivariant forecaster beats the Haar rule on real data, the prior is falsified. The equivariance constraint is not the cause, because the Haar rule is the minimum-risk equivariant rule under its own prior.\n\nTEST RESULTS (pooled MSE ± batch SE)\n\n| forecaster | test MSE |\n|---|---|\n| d2 MLP | 0.2098±0.0138 |\n| i learned-mechanism Haar | 0.2125±0.0132 |\n| d3 per-series OLS | 0.2229 |\n| d pooled OLS | 0.2379 |\n| h library EB (hB) | 0.2747 |\n| g prototype EB | 0.3043 |\n| f prototype uniform | 0.3159 |\n| e prototype + RevIN | 0.3441 |\n| e2 prototype student | 0.3490 |\n| a last value | 0.3719 |\n| b history mean | 0.4510 |\n| c drift | 0.6242 |\n\nBy MAE, i is best (0.2627 against the MLP's 0.2706, t=-7.8).\n\nThe equivariant OLS beats every hand-designed closed-form bank: by 0.078 over f (t=8.0), 0.066 over g, 0.037 over h and 0.106 over e. On ETTm1, f and e are worse than last value.\n\nRSI STEPS (paired test differences, validation in parentheses)\n\n| step | test Δ MSE (t) | 12-day-batch t | per-dataset t (h1, h2, m1, m2) | validation Δ (t) |\n|---|---|---|---|---|\n| 1. EB reweighting, g-f | -0.0116 (-11.8) | -8.9 | -10.8, -4.8, +0.6, -4.5 | -0.0069 (-8.4) |\n| 2. 45-mechanism library + per-series EB, hB-g | -0.0296 (-5.9) | -5.7 | +8.3, -3.3, -6.8, -7.9 | -0.0283 (-4.7) |\n| Library without EB, h0-f | +0.0354 (+5.5) | +4.1 | +7.3, +3.2, -6.2, -2.4 | +0.0316 (+5.6) |\n| 3. Learned mechanisms, i-hB | -0.0622 (-6.3) | -6.9 | -6.1, -4.6, -4.2, +1.7 | -0.0577 (-7.9) |\n\n- Step 2 makes ETTh1 worse.\n- After step 3, i ties the MLP (+0.0027, t=+1.6) and beats per-series OLS by -0.0105 (t=-6.5). The edge over per-series OLS comes from ETTh1; i is slightly worse on ETTm1 and ETTm2.\n- Measured against the f-to-MLP gap of 0.106, the steps close 11%, 39% and 97%.\n- Attribution: one learned Gaussian mechanism per series is essentially per-series OLS (difference -0.0011±0.0011), and pooled K=1 is worse than pooled OLS (+0.0103). The gain comes from learning the covariance, not from the Bayes machinery itself.\n- Marginal likelihood is not a reliable acceptance criterion. On ETTh1 the library EB had the higher train likelihood (6.45 against 6.25 nats per window) but worse validation and test MSE. The paired validation tests predicted the sign of every RSI-step test effect.\n\nPROBABILISTIC FORECASTS\n- 80% coverage on test: e 0.652, f 0.690, g 0.732, hB 0.799, i 0.783.\n- PIT histograms are U-shaped for e, f and g and nearly flat for i.\n- Log score per step: e -1.48, f 0.232, g 0.248, hB 0.345, i 0.503.\n\nDIAGNOSTICS\n- Posterior mass under the prototype prior. In-prior, each mechanism gets exactly 1/7. On real windows: RBF(3) 0.38-0.52, AR(+0.85) about 0.3, and periodic(8), local-periodic and AR(-0.85) at most 0.03 each.\n- In the library, EB gives zero weight to every periodic kernel, including the daily periods 24 and 96. The mass goes to local level, Matern and AR(0.95/0.99).\n- Out-of-family screen: 0.07-1.25% of real windows fall below the in-prior 1% quantile, against 1% by construction, so there is no low-likelihood excess. The mismatch shows up instead as an upper-tail excess: 4.4-11.4% of windows lie above the in-prior 99% quantile for g. It also shows up in predictive calibration.\n- Constant-history windows (from quantization) are 0.9%, 10.4%, 2.2% and 16.4% of test windows on ETTh1, ETTh2, ETTm1 and ETTm2.\n- The prototype student's error against its own target on real inputs costs +0.0049 MSE. That is about 27 times smaller than the target's excess over the MLP.\n- Two-sided accounting: on the original synthetic benchmark (f = 0.7068), every forecaster adapted to real data scores between 0.99 and 2.05.\n\nCONCLUSIONS\n(i) Fixed, hand-designed priors lose clearly to learned equivariant linear models on ETT. With learned mechanisms, the closed-form forecaster ties the MLP in MSE and is best in MAE and log score.\n(ii) EB reweighting helps a little. Bank expansion helps only together with EB and is not uniform across datasets. Learning the mechanisms is the decisive step.\n(iii) On R02, the deployment gap sits in the conditional predictive structure. Marginal-likelihood screening misses it; PIT and paired predictive tests catch it. For prior design: drop the period-8 and negative-AR mechanisms; include local-level and Matern mechanisms; model quantization explicitly; at L=16, daily cycles do not show up in the windows as usable sinusoids. The closed form is most valuable as a learnable, exactly calibrated model class.\n\nLIMITATIONS\n- L=16 and M=8, so the numbers are not comparable to the literature's ETT protocol.\n- Only 20 batches per test period.\n- The two transformers are not independent replications.\n- Family i was added after seeing validation results; this is documented in the decision log.\n- The MLP uses one seed.\n- The EB fits are composite likelihoods over overlapping windows.\n- Coverage is per-step marginal; CRPS was not computed.\n\nFILES\n- Code: rd_common.py, rd_banks.py, rd_models.py, rd_checks.py, rd_fit_select.py, rd_learned.py, rd_test.py, rd_diagnostics.py, rd_inprior_cost.py, rd_make_tables.py, rd_figures.py.\n- Results: checks_output.json, fit_select_results.json, learned_results.json, PREREGISTRATION.json, test_results.json, test_losses.npz, diagnostics_results.json, inprior_cost_results.json.\n- Frozen parameters: frozen_params.pkl, frozen_learned.pkl.\n- Run logs: *_log*.txt.\n- The redundant per-dataset test pickles were deleted after pooling.",
+ "claims": [
+  {
+   "id": "realdata-impl-checks",
+   "statement": "The real-data implementation reproduces seed P3 exactly and satisfies its defining identities.\n- Equivariant nMSE is 0.706761 (|diff| 1e-15) and RevIN nMSE is 0.724627 (|diff| 0) on the seed benchmark.\n- Location-scale equivariance error on the 45-mechanism bank is 7.7e-14.\n- Results are invariant to adding a11'+1v'+v1' to the covariance, to within 4e-8.\n- The multivariate-t predictive density equals p_{L+M}(x,y)/p_L(x) of the Haar marginals to within 2e-13 (single mechanism) and 2e-12 (mixture).",
+   "status": "numerically_supported",
+   "evidence": "rd_checks.py C1-C4. C1 uses seed 4242 with n=200k windows; C2-C4 are deterministic identity checks on random windows, compared against an independent generic-length implementation of the Haar marginal.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/checks_output.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/rd_checks.py",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/rd_banks.py"
+   ]
+  },
+  {
+   "id": "realdata-exact-calibration",
+   "statement": "Under the right-Haar prior dc ds/s, with the true bank and pi, the per-mechanism predictive is y|x,k ~ t_{L-1}(A x + chat d, (Q/(L-1)) Omega), where Omega = S + d d'/(1'P1). For every fixed (c,s), the mixture-of-t predictive CDF is exactly calibrated: PIT ~ U(0,1).",
+   "status": "numerically_supported",
+   "evidence": "K=1 is proved: the pivot (y_h - mu_h)/sigma_h does not depend on (c,s). Its numerator is N(0, Omega_hh) and is independent of Q ~ chi2_{L-1} (independence of GLS residuals), so the pivot is exactly t_{L-1}.\n\nFor the mixture there is only a proof sketch. The PIT is invariant under x -> a+bx, so its law is constant in (c,s). The right-Haar measure truncated to boxes that are uniform in (c, log s) gives an average-calibrated proper Bayes predictive, and its boundary mass goes to 0. The same argument fails for left Haar.\n\nNumerically, rd_checks.py C5 uses 200k windows (seed 11) with a random Dirichlet pi over 45 mechanisms and random (c,s). Coverage at 50/80/95% is 0.5008±0.0007, 0.8008±0.0006 and 0.9503±0.0003; PIT deciles are flat; KS p=0.14. Under the same conditions the RevIN Gaussian plug-in covers only 0.709±0.001 at nominal 0.8 (C5b, n=100k).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/checks_output.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/rd_banks.py"
+   ]
+  },
+  {
+   "id": "realdata-white-floor",
+   "statement": "For any bank that contains a white-noise mechanism with prior weight pi_w, the invariant shape log-likelihood l(x) = log sum_k pi_k p_U(u|k) is at least log pi_w for every non-constant window. With a uniform 7-mechanism prior, l >= -log 7 = -1.946. A low-likelihood out-of-family screen therefore cannot flag any window as far below the in-prior distribution.",
+   "status": "proved",
+   "evidence": "Proof: p_U(u|white) = 1 identically, because the white shape law is uniform on the sphere and the density is taken relative to the normalized uniform measure; a mixture is at least any one of its weighted terms.\n\nChecks: C6 gives E[1/p_U] = 1 exactly for white. The minimum l over 400k real and in-prior windows is about -1.56, which is above -1.946 (diagnostics_shape_ll.npz).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/diagnostics_shape_ll.npz",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/checks_output.json"
+   ]
+  },
+  {
+   "id": "realdata-eb-certificate",
+   "statement": "Empirical Bayes over a fixed bank maximizes f(pi) = mean_n log sum_k pi_k exp(l_nk). The optimality gap is bounded by a computable certificate: f* - f(pi) <= max_k df/dpi_k - 1. Minimizing -f(pi) + sum_k pi_k over pi >= 0 has the same optimum, with sum pi = 1 holding automatically.",
+   "status": "proved",
+   "evidence": "Proof: concavity plus the identity sum_k pi_k df/dpi_k = 1.\n\nIn practice: all real-data EB fits are certified to within 5e-6, and most to within 1e-8. On synthetic data (100k windows, seed 14) L-BFGS-B reaches a certificate of 6.6e-8 where plain EM stalls at 1e-3 after 20000 iterations. It recovers a 5-mechanism sparse pi with TV distance 0.061; the residual is mass on near-redundant mechanisms.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/rd_banks.py",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fit_select_log.txt",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/checks_output.json"
+   ]
+  },
+  {
+   "id": "realdata-learned-mechanisms-identity",
+   "statement": "Fitting a K-mechanism bank to full windows by maximum right-Haar marginal likelihood is the same problem as maximum-likelihood fitting of a K-component angular central Gaussian (ACG) mixture to the contrast directions v/||v||, where v = H'w. The M-step is the weighted Tyler fixed point, an MM step.",
+   "status": "proved",
+   "evidence": "Proof: use the identities |Sigma| * 1'Sigma^-1 1 = T |H'Sigma H| (block determinant in the basis [1/sqrt T, H]) and Pt = H (H'Sigma H)^-1 H' (the REML identity).\n\nSynthetic recovery (rd_learned.py; seed 5; 60k train and 40k test windows):\n- Learned K=1 against the true Matern prior: MSE +0.00031±0.00008.\n- Learned K=2 against a true RW/periodic mixture: +0.0009±0.0005, with pi_hat [0.398, 0.602] against a true 0.4/0.6.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/rd_learned.py",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/learned_results.json"
+   ]
+  },
+  {
+   "id": "realdata-ranking",
+   "statement": "Pooled test MSE (z-units, L=16, M=8, stride 1; ± batch-mean SE):\n- MLP 0.2098±0.0138\n- learned-mechanism Haar i 0.2125±0.0132\n- per-series OLS 0.2229±0.0136\n- pooled OLS 0.2379±0.0171\n- library-EB Haar h 0.2747±0.0217\n- prototype-EB g 0.3043±0.0257\n- prototype-uniform f 0.3159±0.0261\n- RevIN prototype e 0.3441±0.0302\n- prototype student e2 0.3490±0.0307\n- last value 0.3719±0.0329\n- history mean 0.4510±0.0420\n- drift 0.6242±0.0577\n\nBy MAE, i ranks first (0.2627 against the MLP's 0.2706; paired t=-7.8).",
+   "status": "numerically_supported",
+   "evidence": "Test evaluated once, after PREREGISTRATION.json was written, on 2x20111 + 2x80479 test windows. Pooled values are equal-weight means over the 4 datasets. SEs come from 20 calendar-aligned 6-day batch means; 12-day-batch SEs are within about 15%. Per-dataset values are in table T1.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/TABLES.md",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fig1_test_mse.png",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/PREREGISTRATION.json"
+   ]
+  },
+  {
+   "id": "realdata-hand-banks-falsified",
+   "statement": "An exactly location-scale equivariant forecaster fitted on real train windows (pooled OLS without intercept) beats every hand-designed closed-form bank on test.\n- Against f: +0.078 (t=8.0).\n- Against g: +0.066 (t=6.9).\n- Against hB: +0.037 (t=7.1).\n- Against e: +0.106 (t=7.5).\n\nUnder its own prior the Haar rule is the minimum-risk equivariant rule at every (c,s). These results therefore reject each hand-designed bank+pi as a model of ETT windows. The loss is not caused by the equivariance constraint.",
+   "status": "numerically_supported",
+   "evidence": "The implication is proved. The rule is MRE pointwise in (c,s) for normalized loss, so it also minimizes unnormalized MSE under any distribution of (c,s). The inequalities themselves are numeric: paired test differences with batch-mean SEs, computed from test_losses.npz.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_losses.npz",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json"
+   ]
+  },
+  {
+   "id": "realdata-eb-reweighting",
+   "statement": "Re-estimating pi by empirical Bayes on the prototype bank (RSI step 1, g - f) improves test MSE by -0.0116 (SE 0.0010, t=-11.8; t=-8.9 with 12-day batches).\n- The gain holds on 3 of 4 datasets; ETTm1 shows +0.0005, not significant.\n- Log score improves by +0.0165 per step (t=42.8).\n- 80% coverage rises from 0.690 to 0.732.\n- EB sets the weights of periodic(8), local-periodic and AR(-0.85) to 0 on every dataset.",
+   "status": "numerically_supported",
+   "evidence": "Paired test with calendar batch means; the lag-1 autocorrelation of the batch means is +0.54, so 12-day SEs are also reported. The validation run predicted the effect (-0.0069, t=-8.4). EB weights are in fit_select_results.json.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fit_select_results.json"
+   ]
+  },
+  {
+   "id": "realdata-bank-expansion",
+   "statement": "Expanding to the 45-mechanism library with per-series EB weights (RSI step 2, hB) improves pooled test MSE by -0.0296 over g (t=-5.9) and by -0.0412 over f (t=-8.0). The effect is heterogeneous across datasets.\n- ETTh1 gets worse: +0.0446 (t=+8.3).\n- ETTm1 gets much better: -0.145.\n\nExpanding without EB is harmful: h0 - f = +0.0354 (t=+5.5). Pooling the EB weights over all 4 datasets is the worst EB variant (0.3378).",
+   "status": "numerically_supported",
+   "evidence": "Paired test; the validation run agreed (hB - g = -0.0283, t=-4.7; h0 - f = +0.0316). hB was chosen by the pre-declared rule (lowest pooled validation MSE) among 7 variants. That pooled rule picked hB even though it is worse than g on ETTh1 in both validation and test.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/TABLES.md"
+   ]
+  },
+  {
+   "id": "realdata-learned-mechanisms",
+   "statement": "Learning the mechanism covariances themselves by Haar marginal likelihood (RSI step 3: a 4-component ACG mixture per series, closed-form inference unchanged) gives pooled test MSE 0.2125. Paired differences:\n- Against the library hB: -0.0622 (t=-6.3).\n- Against pooled OLS: -0.0255 (t=-5.1).\n- Against per-series OLS: -0.0105 (t=-6.5). This comes from ETTh1 (-0.046); i is slightly worse on ETTm1 and ETTm2.\n- Against the MLP: +0.0027 (t=+1.6, a statistical tie).\n\nIt has the best MAE and the best log score (0.503 nats per step).",
+   "status": "numerically_supported",
+   "evidence": "Paired test with batch means; 12-day-batch t-values are -6.9, -5.8 and +1.8. The variant was chosen on validation among 7 candidates. Family i was added after seeing validation results of a-h, which is documented in the decision log; the test split was untouched at that point.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/learned_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fig2_paired_differences.png"
+   ]
+  },
+  {
+   "id": "realdata-learned-attribution",
+   "statement": "The Bayes machinery itself gives no MSE advantage over least squares.\n- One learned Gaussian mechanism per series is a linear equivariant predictor, and it is indistinguishable from per-series OLS (test -0.0011±0.0011; validation +0.0025±0.0010).\n- A single pooled learned mechanism is worse than pooled OLS (test +0.0103, t=+9.9).\n\nThe gains of step 3 come from learning the covariance from data and from per-series flexibility. The 4-component mixture adds a further gain, mainly on ETTh1.",
+   "status": "numerically_supported",
+   "evidence": "Paired validation and test comparisons using the attribution control d3 (per-series OLS).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/learned_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json"
+   ]
+  },
+  {
+   "id": "realdata-equivariant-vs-revin",
+   "statement": "Seed P3's synthetic conclusion carries over to real data: with the same prototype bank, the Haar-equivariant forecaster beats RevIN plug-in normalization.\n- Test MSE: f - e = -0.0282 (t=-6.2), on 3 of 4 datasets (ETTh2 +0.0015, not significant).\n- 80% coverage: 0.690 against 0.652.\n- Log score: 0.232 against -1.48 nats per step. The Gaussian plug-in, which ignores level and scale uncertainty, is badly overconfident on near-constant windows.",
+   "status": "numerically_supported",
+   "evidence": "Paired test with batch-mean SEs; the validation run agreed (-0.0330, t=-7.4).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json"
+   ]
+  },
+  {
+   "id": "realdata-calibration",
+   "statement": "Test 80% central-interval coverage (pooled, per-step marginals):\n- e: 0.652±0.003\n- f: 0.690±0.007\n- g: 0.732±0.005\n- hB: 0.799±0.005\n- i: 0.783±0.006\n\nValidation gives 0.634, 0.708, 0.740, 0.801 and 0.779. PIT histograms are U-shaped (overconfident) for e, f and g, slightly hump-shaped for hB and nearly flat for i. Because calibration is exact when the prior is true, these coverage gaps directly measure misspecification.",
+   "status": "numerically_supported",
+   "evidence": "Exact mixture CDFs evaluated with scipy stdtr; batch-mean SEs. Interval widths come from bisection on a tabulated t CDF whose interpolation error is below 7.4e-9.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fig5_pit.png"
+   ]
+  },
+  {
+   "id": "realdata-posterior-mass",
+   "statement": "How real ETT test windows look under the prototype prior with uniform pi (the in-prior expectation is exactly 1/7 for each mechanism):\n- RBF(3): 0.38-0.52\n- AR(+0.85): 0.29-0.31\n- trend: 0.09-0.16\n- white: 0.04-0.12\n- periodic(8), local-periodic and AR(-0.85): at most 0.03 each\n\nIn the 45-mechanism library, EB gives zero weight to every periodic kernel, including the daily periods 24 and 96. The mass goes to random walk plus noise (local level), Matern and AR(0.95/0.99).",
+   "status": "numerically_supported",
+   "evidence": "rd_diagnostics.py D1, run on all test windows; the 1/7 reference follows from the tower property E[w_k] = pi_k.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/diagnostics_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fig3_posterior_mass.png"
+   ]
+  },
+  {
+   "id": "realdata-oof",
+   "statement": "Real windows are not low-likelihood outliers.\n- Only 0.07-1.25% of real test windows fall below the in-prior 1% quantile of the shape log-likelihood under any hand-designed bank (1% by construction in-prior).\n- The mismatch appears instead as an upper-tail excess of overly regular windows: 4.4-11.4% lie above the in-prior 99% quantile under EB-reweighted prototype banks. It also appears in predictive calibration.\n- For the learned per-series bank, which has no white-noise catch-all, 0.9-2.4% fall below its own 1% quantile on train and 1.05-3.4% on test.\n- Constant-history windows make up 0.9%, 10.4%, 2.2% and 16.4% of test windows on ETTh1, ETTh2, ETTm1 and ETTm2. Every continuous location-scale model assigns them probability zero.",
+   "status": "numerically_supported",
+   "evidence": "rd_diagnostics.py D2/D3, seed 2026. The in-prior reference uses 100k synthetic windows per bank (30k per series for the learned bank).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/diagnostics_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fig4_out_of_family.png"
+   ]
+  },
+  {
+   "id": "realdata-student",
+   "statement": "On real inputs, the prototype's 2023-parameter student (trained with mechanism IDs) stays close to the bank-Bayes forecaster it imitates.\n- ||e2 - e||^2 per step is 0.0074-0.0093 in RevIN units, roughly twice its in-prior value of 0.0041.\n- Its MSE cost is +0.0049 (t=+9.6), about 27 times smaller than the target's own excess over the MLP (+0.134).\n\nReal-data error is dominated by the prior-mismatch term, not by the student-approximation term.",
+   "status": "numerically_supported",
+   "evidence": "Paired test comparison of e2 against e; the per-dataset gap is in table T8.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/TABLES.md"
+   ]
+  },
+  {
+   "id": "realdata-two-sided",
+   "statement": "On the original synthetic benchmark B-loc-scale, where f is the minimum-risk equivariant rule and scores 0.7068±0.0018, every real-data-adapted forecaster is much worse:\n- g: 0.99-1.24\n- h: 1.11-1.44\n- OLS: 1.19-1.81\n- MLP: 1.37-2.08\n- learned i: 1.59-2.05\n\nReal-data gains and synthetic-benchmark performance pull in opposite directions.",
+   "status": "numerically_supported",
+   "evidence": "rd_inprior_cost.py: seed 4242, n=200k, paired against f; all paired SEs are at most 0.005.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/inprior_cost_results.json"
+   ]
+  },
+  {
+   "id": "realdata-likelihood-vs-mse",
+   "statement": "Marginal likelihood is not a reliable acceptance criterion for the RSI loop. On ETTh1 the library EB had a higher train shape log-likelihood than the prototype EB (6.45 against 6.25 nats per window), yet worse validation MSE (0.6345 against 0.6091) and test MSE (0.6645 against 0.6200).\n\nPaired validation MSE tests predicted the sign and significance of every RSI-step test effect (steps 1, 2, 2' and 3). For i against per-series OLS and i against the MLP, the validation differences were not significant and the test signs differed.",
+   "status": "numerically_supported",
+   "evidence": "fit_select_results.json for the EB log-likelihoods and validation results; test_results.json for the paired test comparisons.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/realdata/fit_select_results.json",
+    "/home/user/ts-forecasting/rsi/round_01/realdata/test_results.json"
+   ]
+  }
+ ],
+ "open_problem_verdicts": [
+  {
+   "problem_id": "R02",
+   "conclusion": "Partially addressed empirically; no adaptation theory was derived.\n- The prototype prior is strongly mismatched to ETT at L=16. An exactly equivariant OLS beats it by 0.04-0.11 MSE.\n- The mismatch lives in the conditional predictive structure. Likelihood-based out-of-family screening does not detect it, because of the white-noise floor and because real windows are, if anything, more regular than prior draws. PIT, coverage and paired predictive tests do detect it.\n- EB reweighting adapts only slightly (closing 11% of the gap to the MLP), and library expansion with EB closes 39%.\n- Learning the mechanism covariances by Haar marginal likelihood closes 97% and ties the MLP.\n- Under the in-prior calibration result, coverage deviation is a usable measure of misspecification.",
+   "confidence": "medium (strong statistics, but one dataset family with two physical transformers, short context only)"
+  },
+  {
+   "problem_id": "R12",
+   "conclusion": "For this protocol (L=16, M=8), strong learned baselines are essential.\n- Pooled and per-series OLS on last-value-differenced windows and a small MLP beat every hand-designed closed-form forecaster (t >= 6.9).\n- Last value is weak on hourly data but beats the prototype-bank forecasters on ETTm1.\n- With learned mechanisms, the closed-form forecaster ties the MLP in MSE and leads in MAE and log score.",
+   "confidence": "high for this protocol; not tested for long contexts"
+  },
+  {
+   "problem_id": "R01",
+   "conclusion": "On real data, the closed-form framework adds value as a learnable, exactly in-prior-calibrated, level/scale-equivariant model class (empirical Bayes over mechanism covariances), not as a fixed hand-designed prior. Fixed priors lose to learned linear models. The learned closed form matches strong learned baselines in MSE and gives the best probabilistic scores. The Bayes machinery itself gives no MSE gain over least squares: one learned mechanism per series is equivalent to OLS.",
+   "confidence": "medium"
+  },
+  {
+   "problem_id": "R13",
+   "conclusion": "Partially addressed. The equivariant forecaster has a closed-form mixture-of-multivariate-t predictive that is exactly calibrated in-prior. On real data, 80% coverage is 0.69 for the prototype bank and 0.78-0.80 for library-EB and learned banks, and joint log scores are reported. CRPS and joint coverage were not evaluated.",
+   "confidence": "medium"
+  },
+  {
+   "problem_id": "R11",
+   "conclusion": "Distribution mismatch was tested with real data. The prototype's in-prior advantages do not transfer, and the synthetic benchmark is anti-aligned with real-data performance: every real-data-adapted forecaster scores 0.99-2.05 against f's 0.707. Multi-seed variation was assessed only for EM restarts, not for the MLP.",
+   "confidence": "medium"
+  }
+ ],
+ "next_steps": [
+  {
+   "title": "Longer contexts with state-space or learned structured mechanisms",
+   "rationale": "At L=16 the daily cycle (24 or 96 steps) does not fit inside a window, and EB gives every periodic kernel zero weight. Rerun with L in {96, 336} using a Kalman-filter bank or learned Toeplitz/low-rank covariances, to test whether seasonality becomes usable and whether closed-form forecasters then beat the learned baselines (R07, R10).",
+   "voi": 8,
+   "cost": 6
+  },
+  {
+   "title": "Replicate on independent real datasets",
+   "rationale": "ETTh1/ETTm1 and ETTh2/ETTm2 are the same transformers, so effective replication is small. Repeat the frozen protocol on Weather, Electricity or Exchange-rate mirrors reachable through raw.githubusercontent.com.",
+   "voi": 8,
+   "cost": 4
+  },
+  {
+   "title": "Close loop B: train the ID-free student on the learned prior",
+   "rationale": "Sample from the Haar-ML learned prior, train the gated student without mechanism IDs, and evaluate on ETT. This separates the student-approximation term from the prior term when the prior is good, and connects to R03.",
+   "voi": 7,
+   "cost": 4
+  },
+  {
+   "title": "Predictive diagnostics as the RSI acceptance signal",
+   "rationale": "Likelihood-based out-of-family screening is structurally weak (white-noise floor), and higher marginal likelihood coexisted with worse MSE. Adopt two-sided typicality tests plus PIT/coverage and paired validation log score as the diagnose/accept signals. Add a point-mass mechanism for quantized constant windows.",
+   "voi": 6,
+   "cost": 3
+  },
+  {
+   "title": "Misspecification risk bound anchored on exact calibration",
+   "rationale": "Derive bounds on the real-data excess risk of the Haar rule in terms of a divergence (chi2 or Renyi) between the real and model shape laws, for R02. Test whether the coverage gap predicts the MSE gap across banks.",
+   "voi": 6,
+   "cost": 6
+  },
+  {
+   "title": "Discriminative empirical Bayes and per-dataset selection",
+   "rationale": "Compare generative Haar-ML weights and covariances with weights or covariances chosen by cross-validated MSE or log score. Also try a per-dataset selection rule, since the pooled rule picked a variant that is worse on ETTh1.",
+   "voi": 5,
+   "cost": 3
+  },
+  {
+   "title": "CRPS and joint coverage for t-mixtures",
+   "rationale": "Complete the R13 evaluation with numerically integrated CRPS and joint 8-step coverage.",
+   "voi": 3,
+   "cost": 2
+  }
+ ],
+ "surprises": [
+  "A pooled OLS that is exactly location-scale equivariant beats every hand-designed closed-form Bayes forecaster on ETT by 0.04-0.11 MSE (t >= 6.9). Equivariance is therefore not the problem; the prior is.",
+  "Empirical Bayes gives zero weight to all periodic kernels, including the daily periods 24 and 96, and to the prototype's periodic(8), local-periodic and AR(-0.85) mechanisms. Under the uniform prior, real windows look mostly like RBF(3) or AR(+0.85).",
+  "Real windows are not low-likelihood outliers. Any bank containing white noise has an exact floor of log pi_white on the shape log-likelihood, and the real-data mismatch shows up as an excess of overly regular windows (upper tail) and in predictive calibration.",
+  "Higher train marginal likelihood (library EB on ETTh1) coexisted with clearly worse validation and test MSE.",
+  "A single learned Gaussian mechanism per series reproduces per-series OLS almost exactly; fitting by Haar marginal likelihood gives no MSE advantage over least squares.",
+  "The learned closed-form forecaster ties the MLP in MSE but beats it in MAE (t=-7.8) and has the best log score.",
+  "On ETTm1 the prototype-bank forecasters (e, f) are worse than last value by about 0.14-0.18 MSE.",
+  "Between 0.9% and 16.4% of test windows have constant 16-step histories because of quantization, a probability-zero event under any continuous location-scale model."
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/realdata/TABLES.md"
+}

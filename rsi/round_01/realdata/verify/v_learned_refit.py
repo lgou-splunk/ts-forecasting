@@ -29,7 +29,7 @@ def acg_ll(U, S):
     return -0.5 * np.linalg.slogdet(S)[1] - 0.5 * D * np.log(q), q
 
 
-def fit_acg_mix(U, K, seed, restarts, max_iter=1500, tol=1e-8):
+def fit_acg_mix(U, K, seed, restarts, max_iter=1500, tol=1e-8, ridge=1e-6):
     best = None
     n = len(U)
     for r in range(restarts):
@@ -43,7 +43,7 @@ def fit_acg_mix(U, K, seed, restarts, max_iter=1500, tol=1e-8):
                 wts = R[:, k] / q
                 Sk = (U * wts[:, None]).T @ U * D / R[:, k].sum()
                 Sk = 0.5 * (Sk + Sk.T)
-                S[k] = Sk / np.trace(Sk) * D
+                S[k] = Sk / np.trace(Sk) * D + ridge * np.eye(D)
             pi = R.mean(0)
             lp = np.stack([np.log(pi[k]) + acg_ll(U, S[k])[0] for k in range(K)], 1)
             lse = logsumexp(lp, 1)
@@ -80,6 +80,8 @@ class ZBank:
         return np.einsum("nk,nkm->nm", w, mu)
 
 
+RIDGE = float(sys.argv[1]) if len(sys.argv) > 1 else 1e-6
+TAG = sys.argv[2] if len(sys.argv) > 2 else "r6"
 save, res = {}, {}
 for ds in DATASETS:
     z = load_z(ds)
@@ -95,9 +97,12 @@ for ds in DATASETS:
         nr = np.linalg.norm(Zc, axis=1)
         U = Zc[nr > 0] / nr[nr > 0, None]
         for K, restarts in ((1, 1), (4, 2)):
-            f, S, pi, its = fit_acg_mix(U, K, seed=20261205 + 100 * c + K, restarts=restarts)
+            f, S, pi, its = fit_acg_mix(U, K, seed=20261205 + 100 * c + K, restarts=restarts, ridge=RIDGE)
             banks[(K, c)] = ZBank(S, pi)
-            res[f"{ds}|c{c}|K{K}"] = dict(meanloglik=f, iters=its, pi=np.round(pi, 3).tolist(), n=int(len(U)))
+            mins = [float(np.linalg.eigvalsh(s_).min()) for s_ in S]
+            res[f"{ds}|c{c}|K{K}"] = dict(meanloglik=f, iters=its, pi=np.round(pi, 3).tolist(), n=int(len(U)),
+                                          min_eig=mins, collapsed_mass=float(sum(p_ for p_, m_ in zip(pi, mins)
+                                                                                 if m_ < 10 * RIDGE)))
         log(ds, c, res[f"{ds}|c{c}|K1"], res[f"{ds}|c{c}|K4"])
     for split in ("val", "test"):
         X, Y, day = windows(ds, split, z)
@@ -111,11 +116,11 @@ for ds in DATASETS:
                     r = colf == c
                     P[r] = banks[(K, c)].mean(Xf[r], mre=mre)
                 e = (Yf - P).reshape(n_tau, 7, M)
-                nm = f"irefit_K{K}series" + ("_star_MRE" if mre else "")
+                nm = f"irefit{TAG}_K{K}series" + ("_star_MRE" if mre else "")
                 save[f"{ds}|{split}|{nm}|mse"] = np.mean(e ** 2, axis=(1, 2))
                 save[f"{ds}|{split}|{nm}|mae"] = np.mean(np.abs(e), axis=(1, 2))
         log(ds, split, {k.split("|")[2]: round(float(v.mean()), 4) for k, v in save.items()
                         if k.startswith(f"{ds}|{split}|") and k.endswith("|mse")})
-np.savez_compressed(VD + "/v_learned_losses.npz", **save)
-json.dump(res, open(VD + "/v_learned_results.json", "w"), indent=2)
+np.savez_compressed(VD + f"/v_learned_losses_{TAG}.npz", **save)
+json.dump(res, open(VD + f"/v_learned_results_{TAG}.json", "w"), indent=2)
 log("done")

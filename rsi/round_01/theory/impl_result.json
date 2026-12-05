@@ -1,0 +1,302 @@
+{
+ "item": "theory",
+ "summary": "All four parts are done. Part 1: Proposition P1 is fully proved: (a) the identity, (b) the Bhattacharyya upper bound, (c) the Cauchy-Schwarz lower bound, (d) closed forms with arbitrary means and pi, and (e) an exact reduction to Appendix A.4/A.3, checked symbolically for n<=6. A falsification test on 384 random instances found no counterexample. The instances covered K in {2,3,5,8} x L in {2,4,8} x M in {1,3}, condition numbers up to 1e8, nonzero means, plus unidentifiable and coinciding-expert families. Five flagged instances were re-tested with fresh 10x samples and all came back clean. Part 2: on the prototype the sandwich narrows from [0.58978, 0.63198] to [0.60373, 0.61328] around R_Bayes = 0.608729 +- 0.000016, 4.4x narrower. The requested per-pair Chernoff-alpha step gives only 0.62984. A multi-component (generalized) Chernoff bound gives 0.62529, and I prove (LP duality plus Sion's minimax theorem) that no positive combination of exponential majorants can do better. The large gains come from two convergent closed-form hierarchies: the exact risk of explicit Gaussian-feature predictors as the upper bound (0.61328), and the projection of sqrt(w_k w_j) onto Gaussian dictionaries in L2(p g) as the lower bound. That projection is the Gaussian-weighted Cauchy-Schwarz bound: 0.60021 with one optimized Gaussian, 0.60373 with a dictionary. Both are checked by Monte Carlo. Part 3: P2 is proved in two decompositions, including a new TV x diameter gate bound. A small dCE forces the gate term to zero only at rate dCE*log(1/dCE) times the tail scale of expert disagreement (a CVaR theorem); an explicit family attains this rate, so it cannot be improved. With coinciding experts, dCE can be arbitrarily large while the gate term is exactly zero. Inside the student's own quadratic gate class, near the Bayes gate, the conversion factor is bounded (about 5-7 per sample). Experiments: regressing the gate onto the closed-form Bayes mean m(X) cuts the student's excess risk about 40% versus ID cross-entropy, on 3 training sets. Plain MSE on noisy Y overfits below the Bayes risk, and disagreement-weighted CE is worse than plain CE. Part 4: the Holder-Renyi transfer inequality is proved, together with a student-versus-prior error decomposition, a closed-form Renyi bound to a Gaussian mixture, and a finiteness criterion. On AR(0.5) and a period-12 sinusoid the bound holds but is 19x and 154x loose, and prior mismatch exceeds the student-transfer error by 5x and 92x.",
+ "claims": [
+  {
+   "id": "theory-P1a",
+   "statement": "Under (G) (finite K, joint Gaussian (X,Y) per mechanism, SPD history covariances, arbitrary means and pi): R_Bayes = R_oracle + (1/M) sum_{k<j} E[w_k w_j ||m_k - m_j||^2], with E[w_k w_j g] = int a_k a_j g / p dx.",
+   "status": "proved",
+   "evidence": "Proof in theory_note.md Sec 2(a) (law of total variance + weighted variance identity + E[w_k]=pi_k). Numeric identity check with joint (X,Y) samples (2e5 per instance) on 384 instances: max |z| = 2.84, none > 3.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/theory_note.md",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_falsification_summary.json"
+   ]
+  },
+  {
+   "id": "theory-P1b",
+   "statement": "Upper bound R_Bayes <= min{R_lin, R_oracle + (1/(2M)) sum_{k<j} sqrt(pi_k pi_j) I_kj}, I_kj = int sqrt(p_k p_j) g_kj; equivalently T_kj = sqrt(pi_k pi_j) BC_kj E_{q_kj}[sqrt(w_k w_j) g_kj] with sqrt(w_k w_j) <= 1/2.",
+   "status": "proved",
+   "evidence": "Proof Sec 2(b). Falsification: minimum slack 32 IS-SE (generic), 0 violations in 384 instances; tightness ratio bound/ID median 2.29 (generic).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_falsification_summary.json"
+   ]
+  },
+  {
+   "id": "theory-P1c",
+   "statement": "Lower bound R_Bayes >= R_oracle + (1/M) sum_{k<j} pi_k pi_j I_kj^2 / G_kj, G_kj = E_mix g_kj (Cauchy-Schwarz); exact when the posterior is constant.",
+   "status": "proved",
+   "evidence": "Proof Sec 2(c). Falsification: min slack 5.2 SE (generic), 0 violations; exact in the unidentifiable family (rel. err <= 3e-13 vs the exact value).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_falsification_summary.json"
+   ]
+  },
+  {
+   "id": "theory-P1d",
+   "statement": "Closed forms with nonzero means: sqrt(p_k p_j) = BC N(mu_kj, Sigma_kj), Sigma_kj = (0.5(P_k+P_j))^-1, mu_kj = Sigma_kj 0.5(P_k mu_k + P_j mu_j), BC = exp(-D_B) with the textbook Bhattacharyya distance; I_kj = BC[tr(dA Sigma_kj dA') + ||dA mu_kj + db||^2]; G_kj = sum_l pi_l [tr(dA C_l dA') + ||dA mu_l + db||^2].",
+   "status": "proved",
+   "evidence": "Proof Sec 2(d) (completing the square, |Pbar| = |Cbar|/(|C_k||C_j|), parallel-sum identity). Brute-force quadrature on 36 pairs (L=1,2, random nonzero means): max relative error 2.1e-13 for BC, I, G, Chernoff integrals.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p1_closed_form_checks.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_closed_form_checks.json"
+   ]
+  },
+  {
+   "id": "theory-P1e",
+   "statement": "For K=2, pi=(1/2,1/2), the sign-flip AR(1) of Appendix A (M=1), the P1 upper bound equals q + r^2 q^{3/2}(1+r^2)^{-(n-1)/2} (the A.4 bound) and the identity equals A.3.",
+   "status": "proved",
+   "evidence": "Proof Sec 2(e); rational identities (det C = q^n, det Pbar, diagonal Pbar, Sigma_nn = q, experts) verified in sympy for n=1..6 with symbolic r; general library reproduces A.4 for n<=30, r in {0.3,0.6,0.9}, max rel err 5.8e-16.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_closed_form_checks.json"
+   ]
+  },
+  {
+   "id": "theory-P1-falsification",
+   "statement": "No counterexample to P1(a)-(c) or to any tightened bound (Chernoff-alpha, generalized Chernoff, Gaussian-weighted C-S, dictionary projection, regression risk) on 384 random instances (312 generic over the K x L x M grid, 24 ill-conditioned with cond up to 1e8, 24 unidentifiable, 24 coinciding-expert).",
+   "status": "numerically_supported",
+   "evidence": "IS reference (bounded weights, 4e4-4e5 per pair, SE reported; median relative SE 0.23%) plus plain MC (2e5, scipy densities). On the identification-cost scale no non-regression bound has slack < -3 SE (min -0.75 SE, dictionary lower, near-tight cases). 5 flagged instances (one regression slack -3.14, four IS-vs-MC |z|>3) re-tested with fresh seeds and 10x samples: all min slacks >= +2.32 SE, IS-vs-MC |z| <= 1.05. Median bound/ID (generic): seed lower 0.33, GCS 0.92, dictionary 0.95; seed upper 2.29, Chernoff 1.90, generalized Chernoff 1.53, regression 1.04.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p1_falsification.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_falsification_summary.json",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_falsification_retest.json"
+   ]
+  },
+  {
+   "id": "theory-chernoff-alpha",
+   "statement": "Per-pair Chernoff-alpha upper bound T_kj <= alpha^alpha (1-alpha)^(1-alpha) pi_k^alpha pi_j^(1-alpha) int p_k^alpha p_j^(1-alpha) g_kj (closed form); on the prototype it improves the upper bound only from 0.63198 to 0.62984.",
+   "status": "proved",
+   "evidence": "Proof Sec 4.1; prototype numbers from p1_prototype_tighten.py (deterministic). Optimal alpha in [0.35,0.68].",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_prototype_tighten.json"
+   ]
+  },
+  {
+   "id": "theory-genchernoff",
+   "statement": "Generalized (multi-component) Chernoff bound: for theta in the simplex, a_k a_j/p <= prod theta_l^theta_l * a_k^(1-theta_k) a_j^(1-theta_j) prod_{l!=k,j} a_l^(-theta_l); closed form when sum_l e_l P_l is PD. Prototype upper bound 0.62529.",
+   "status": "proved",
+   "evidence": "Proof Sec 4.2 (weighted AM-GM over all components); analytic gradient FD-checked (<=1.3e-9); falsification shows no violation.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p1_lib.py"
+   ]
+  },
+  {
+   "id": "theory-majorant-optimality",
+   "statement": "No positive combination of exponential majorants exp(e'l(x)) of a_k a_j/p (valid for all log-likelihood vectors, exponents in a compact convex set with finite integrals) can beat the single optimal generalized-Chernoff term; in particular per-pair Chernoff-alpha is optimal among positive combinations of e^{alpha s}.",
+   "status": "proved",
+   "evidence": "Proof Sec 4.3 via point-mass duality and Sion's minimax theorem (log W convex l.s.c. in e; log-posterior concave in l; conjugate of log-sum-exp is negative entropy). An LP over 41 exponents with a rigorous cell-wise certificate returns 0.62552 = single-term value + 0.6% grid inflation.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p1_lib.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_prototype_tighten.json"
+   ]
+  },
+  {
+   "id": "theory-regression-upper",
+   "statement": "For f = sum_r psi_r(x)(B_r x + d_r) with Gaussian psi_r (Lambda_r PSD) the risk R(f) >= R_Bayes is closed form and the optimal coefficients are a population least-squares projection; the hierarchy converges to R_Bayes for dense dictionaries. Prototype: 0.62179 (43 features), 0.61454 (85), 0.61328 (127).",
+   "status": "proved",
+   "evidence": "Proof Sec 4.4; affine-only case reproduces R_lin to 4e-16; the explicit predictor's excess by paired MC (3e5, seed 2026) 0.004547 +- 0.000028 vs closed form 0.004551; floating-point error ~1e-6 absolute at Gram condition ~1e10 documented.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p1_prototype_tighten.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_prototype_tighten.json"
+   ]
+  },
+  {
+   "id": "theory-projection-lower",
+   "statement": "E[w_k w_j g_kj] >= b'G^+b = ||Proj_span(h) sqrt(w_k w_j)||^2 in L2(p g_kj) for any dictionary h with finite integrals (Gaussian-weighted Cauchy-Schwarz; h=1 is the seed bound; convergent). Prototype lower bound 0.60021 (one optimized Gaussian per pair) and 0.60373 (14-function dictionary).",
+   "status": "proved",
+   "evidence": "Proof Sec 4.5; analytic gradient FD-checked (<=2e-9); dictionary value includes a rounding allowance; independent MC of b and G for the explicit dictionary functions of the 6 largest pairs agrees within ~1 SE (e.g. 4.3195 vs 4.3169 +- 0.0105 x1e-3).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_prototype_tighten.json",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_dict_mc_check.json"
+   ]
+  },
+  {
+   "id": "theory-prototype-RBayes",
+   "statement": "Prototype Bayes risk R_Bayes = 0.608729 +- 0.000016 (identification cost 0.020408 +- 0.000016); final sandwich 0.60373 <= R_Bayes <= 0.61328 (width 4.4x smaller than the seed's).",
+   "status": "numerically_supported",
+   "evidence": "Bounded-weight IS, 4e5 draws per pair (seed 31415); plain MC over 1e6 histories (seed 27182) gives 0.608727 +- 0.000045; the seed's 0.60848 +- 0.00041 agrees.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p1_prototype_tighten.json"
+   ]
+  },
+  {
+   "id": "theory-P2-decomp",
+   "statement": "g - m = E1 + E2 (E1 = sum q_k e_k, E2 = sum (q_k - w_k)(h_k - m)) = E1' + E2' (E1' = sum w_k e_k independent of the gate, E2' = sum (q_k - w_k) hhat_k); ||E2||^2 <= chi2(q||w) V; ||E2|| <= TV * diam{h_k} <= 2 TV max||h_k - m||; E||E1'||^2 <= sum pi_k E_{p_k}||e_k||^2; Minkowski combination.",
+   "status": "proved",
+   "evidence": "Proof Sec 5.1. Trained student (2e5 histories, rng 777): total 0.004139 = expert 0.002481 + gate 0.001690; chi2 bound 1.34x, new TV-diameter bound 5.5x, seed 4TV^2max 15.9x; zero pointwise violations.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p2_gate.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_gate.json"
+   ]
+  },
+  {
+   "id": "theory-P2-thmA",
+   "statement": "For any gate, E||E2||^2 <= eps * CVaR_eps(D) with eps = min(1, dCE/2) and D = squared expert diameter; if P(D>t) <= c e^{-t/beta} then E||E2||^2 <= (dCE/2) beta (1 + log(2c/dCE)), so dCE -> 0 forces the gate term to 0 only at rate dCE log(1/dCE) (holds under Gaussian mixtures with affine experts).",
+   "status": "proved",
+   "evidence": "Proof Sec 5.2 (Pinsker + diameter bound + layer-cake/bathtub). On the trained student the dCE-only bound is 0.127 (75x loose) vs the seed's Hoelder 0.504.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/theory_note.md"
+   ]
+  },
+  {
+   "id": "theory-P2-C1",
+   "statement": "Large dCE with zero gate term: if experts coincide, E2 = 0 for every gate while dCE is unbounded (concrete: two pure AR(1), phi=0.8, variances 1 and 4).",
+   "status": "proved",
+   "evidence": "Proof Sec 5.3; numeric (1e5 histories, rng 11): experts identical to 0.0; dCE 0.618 (uniform), 9.04 (swapped), 26.8 (one-hot wrong) with gate term <= 2e-61.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_gate.json"
+   ]
+  },
+  {
+   "id": "theory-P2-C2",
+   "statement": "dCE -> 0 without proportional shrinkage: tail-localized gate errors give gate/dCE >= lambda^2 t / (4 log(1/(1-lambda))) -> infinity; the log factor of Theorem A is attained.",
+   "status": "proved",
+   "evidence": "Proof Sec 5.3; prototype bank (6e5 histories, rng 2024, lambda=1/2): as dCE goes 0.344 -> 0.000347, M*gate/dCE grows 7.2 -> 50.3 (about 6 log(1/dCE)); Theorem A bound within 2-3x. Reverse family: equal dCE (~0.065) with 58x different gate terms.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_gate.json"
+   ]
+  },
+  {
+   "id": "theory-P2-local",
+   "statement": "Within the student's quadratic-softmax gate class near the exact Bayes gate, M*gate/dCE lies in [0.115, about 5-7] (second-order Fisher pencil), i.e. dCE locally controls the gate term proportionally with a 50x direction-dependent spread.",
+   "status": "numerically_supported",
+   "evidence": "Two independent MC estimates of the 918-dim Fisher pencil (6e4 each): [0.115, 7.1] and [0.115, 5.2] (top eigenvalue noise-sensitive); the quadratic model predicts the trained student's dCE 0.0200 (measured 0.0196) and M*gate 0.0140 (0.0135).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p2_local_ratio.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_local_ratio.json"
+   ]
+  },
+  {
+   "id": "theory-P2-distill",
+   "statement": "Training the gate (learned experts fixed) by regression onto the closed-form Bayes mean m(X) is forecast-aligned and noise-free and beats ID cross-entropy: excess 0.002488 vs 0.004139 per step, gate term 3.2x smaller.",
+   "status": "numerically_supported",
+   "evidence": "Paired on 2e5 test histories: Delta = -0.00165 +- 0.00003 (prototype training set); replications on two fresh training sets with re-fitted OLS experts and a fresh test set: -0.00169 +- 0.00003 and -0.00152 +- 0.00003. Both inits converge to the same solution. Gate-only, one prior, n=24k.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/p2_objectives_denoised.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_objectives_denoised.json",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_objectives_replicate.json"
+   ]
+  },
+  {
+   "id": "theory-P2-weightedCE",
+   "statement": "The disagreement-weighted cross-entropy E[Dhat(X)(-log q_Z(X))] (whose excess provably bounds the gate term without a log factor) does NOT improve over plain ID-CE at n=24k; it is worse.",
+   "status": "numerically_supported",
+   "evidence": "Paired excess +0.00096 +- 0.00003 (0.005099 vs 0.004139), effective sample size 44%, converged L-BFGS; single training set.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_gate.json"
+   ]
+  },
+  {
+   "id": "theory-P2-mseY",
+   "statement": "Training the gate on the forecast MSE against noisy Y is far worse than ID-CE at n=24k because it overfits the within-mechanism noise (training MSE 0.5973/step below R_Bayes 0.6087); MSE against h_Z(X) is also worse than ID-CE (+0.00295).",
+   "status": "numerically_supported",
+   "evidence": "Paired excess +0.0209 +- 0.0002 (zero init) and +0.0168 +- 0.0002 (CE init); h_Z target +0.00295 +- 0.00006.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_gate.json",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/p2_objectives_denoised.json"
+   ]
+  },
+  {
+   "id": "theory-R02-ineq",
+   "statement": "For Q_x << P_x, a>1: E_Q||f - m_P||^2 <= (E_P||f - m_P||^{2a'})^{1/a'} exp(((a-1)/a) D_a(Q_x||P_x)); together with the decomposition |  ||f-m_P|| - ||m_P-m_Q|| | <= ||f - m_Q|| <= ||f-m_P|| + ||m_P-m_Q|| in L2(Q_x). Assumptions: absolute continuity, finite Renyi divergence of history laws (a tail condition), finite in-prior moment; nothing on Y|X under Q; no bounded loss needed.",
+   "status": "proved",
+   "evidence": "Proof Sec 6 (Hoelder; Minkowski).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/theory_note.md"
+   ]
+  },
+  {
+   "id": "theory-R02-mixture",
+   "statement": "D_a(Q || sum pi_k P_k) <= (1/(a-1)) log int q^a prod_k (pi_k p_k/lambda_k)^{(1-a) lambda_k} for any lambda in the simplex (closed form for Gaussian Q); KL(Q||P) <= -log sum pi_k exp(-KL(Q||P_k)); for Gaussian Q, D_a < infinity if every direction v has some k with v'(aP_Q - (a-1)P_k)v > 0, and = infinity if some v has all < 0.",
+   "status": "proved",
+   "evidence": "Proof Sec 6 (weighted AM-GM, monotonicity of t^{1-a}, ray asymptotics). Thresholds computed: AR(0.5) finite up to a=1.60 (single component) / 2.29 (geometric mixture); sinusoid-12 up to a=1.27.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/r02_thresholds.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/r02_thresholds.json"
+   ]
+  },
+  {
+   "id": "theory-R02-eval",
+   "statement": "For the trained prototype student the transfer bound is valid but loose: AR(0.5) measured 0.01137 +- 0.00007 vs bound 0.2152 (a=1.75, 19x); period-12 sinusoid 0.01007 +- 0.00007 vs 1.551 (a=1.15, 154x); in-prior RBF component 0.00540 vs 0.0239 (4.4x). Prior mismatch E_Q||m_P - m_Q||^2/M (0.0601 and 0.930) exceeds the student-transfer term by 5x and 92x.",
+   "status": "numerically_supported",
+   "evidence": "2e6 prior histories (rng 99) for in-prior moments, 4e5 per Q; MC Renyi estimates reported only as diagnostics (ESS collapses past thresholds). On the sinusoid the student beats m_P (risk 1.032 vs 1.043).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/theory/r02_transfer.py",
+    "/home/user/ts-forecasting/rsi/round_01/theory/out/r02_transfer.json"
+   ]
+  }
+ ],
+ "open_problem_verdicts": [
+  {
+   "problem_id": "R08",
+   "conclusion": "Answered in computable form, with no elementary closed form for R_Bayes claimed. Two convergent closed-form hierarchies bracket R_Bayes: the risks of explicit Gaussian-feature predictors from above, and L2(p g)-projections of sqrt(w_k w_j) onto Gaussian dictionaries (Gaussian-weighted Cauchy-Schwarz) from below. On the prototype they give [0.60373, 0.61328] around 0.608729, versus the seed's [0.58978, 0.63198]. The pointwise-majorant route (Bhattacharyya / Chernoff / generalized Chernoff) provably saturates; on the prototype it stops at 0.6253.",
+   "confidence": "high for the proofs; medium for practical tightness on larger banks (dictionaries were hand-chosen)"
+  },
+  {
+   "id_note": "",
+   "problem_id": "R04",
+   "conclusion": "Partially resolved. There is an exact two-form gate/expert decomposition with a closed-form expert term and chi2 / TV-diameter gate bounds; the chi2 form is within 1.34x on the trained student. A small dCE controls the gate term only like dCE*log(1/dCE) times a disagreement tail scale (CVaR theorem, rate attained by an explicit family), and not at all under predictive equivalence. Locally, inside the quadratic gate class, the factor is bounded (about 5-7 per sample). A finite-sample statistical learning guarantee for training the gate remains open.",
+   "confidence": "medium-high"
+  },
+  {
+   "problem_id": "R02",
+   "conclusion": "Partially resolved. The Hoelder-Renyi inequality controls the student-transfer term from synthetic quantities, under explicit assumptions: absolute continuity, finite Renyi divergence of the history laws (a tail/variance-covering condition, with a closed-form check for Gaussian Q), and a finite in-prior moment. The prior-mismatch term is separate and not controllable from the prior. On AR(0.5) and a period-12 sinusoid the bound is valid but 19x and 154x loose, and prior mismatch dominates by 5x and 92x. Real-data evaluation is not done in this item.",
+   "confidence": "medium"
+  },
+  {
+   "problem_id": "R05",
+   "conclusion": "Supported (proved): cross-entropy on mechanism IDs penalizes separating predictively equivalent mechanisms that do not matter for the forecast. With coinciding experts dCE reaches 26.8 while the gate term is exactly 0.",
+   "confidence": "high"
+  },
+  {
+   "problem_id": "R03",
+   "conclusion": "Partial evidence: per-sample IDs are not needed for the gate if the closed-form Bayes mean m(X) is used as the regression target. This distillation beats ID-CE by about 40% excess risk on 3 training sets (gate-only). ID-CE is still far better than MSE on noisy Y at n=24k.",
+   "confidence": "medium"
+  }
+ ],
+ "next_steps": [
+  {
+   "title": "Distill the whole student onto m(X)",
+   "rationale": "The gate is no longer the bottleneck after distillation: the remaining 0.00249 excess is almost all the expert term. Train the experts, or the full student, by regression on the closed-form m(X) using unlimited synthetic X, and compare with the idfree methods over several seeds and values of n.",
+   "voi": 5,
+   "cost": 2
+  },
+  {
+   "title": "Real-data R02 decomposition (with the realdata item)",
+   "rationale": "Measure prior mismatch versus student transfer on ETT windows, using the student's distance to m_P on real histories and the decomposition in Sec 6. This tells the RSI loop whether to change the prior or the student.",
+   "voi": 5,
+   "cost": 3
+  },
+  {
+   "title": "Priors that satisfy the Renyi finiteness condition",
+   "rationale": "Add broad or high-variance mechanisms so that every deployment direction is 'covered'. Then test whether the transfer bound becomes informative and whether real-data risk improves.",
+   "voi": 3,
+   "cost": 2
+  },
+  {
+   "title": "Certified automatic dictionaries for the regression and projection hierarchies",
+   "rationale": "Grow dictionaries greedily, with certified floating-point error (extended precision or interval checks), so that R_Bayes can be certified on larger, KernelSynth-type banks without Monte Carlo.",
+   "voi": 3,
+   "cost": 3
+  },
+  {
+   "title": "High-capacity gates and the C2 regime",
+   "rationale": "Check whether neural gates trained by CE place errors in the high-disagreement tails (the rate-attaining family), unlike the quadratic class, and whether distillation fixes it.",
+   "voi": 3,
+   "cost": 3
+  },
+  {
+   "title": "Novelty check",
+   "rationale": "Search the literature for the majorant-optimality theorem and the CVaR gate bound; arXiv is not reachable from this shell.",
+   "voi": 2,
+   "cost": 1
+  }
+ ],
+ "surprises": [
+  "The requested Chernoff-alpha tightening barely helps (0.63198 -> 0.62984). A minimax argument shows the whole exponential-majorant family saturates at the generalized-Chernoff value (0.6253). Simply evaluating the risk of an explicit closed-form predictor gives a much tighter upper bound (0.61328).",
+  "Plain Monte Carlo of R_Bayes fails silently on well-separated banks: it fell below proven lower bounds in 14 instances. The bounded-weight IS representation fixes that, but its SE was underestimated in a few K=8 instances at 4e4 draws per pair, which the confirmatory re-test exposed.",
+  "Storing bounds as R_oracle + ID loses identification costs below 1e-16 in double precision. The first falsification run produced spurious 'violations' at ID ~ 1e-26 and had to be redone on the ID scale.",
+  "Gate distillation onto the closed-form m(X) cuts the student's excess risk by about 40%. The theoretically aligned MSE on noisy Y overfits below the Bayes risk (5x worse than ID-CE), and the disagreement-weighted CE also hurts.",
+  "Inside the student's own quadratic gate class, dCE does control the gate term proportionally (factor <= ~5-7). The pathological non-proportionality needs gate classes that can localize errors in the tails.",
+  "On the period-12 sinusoid the student is better than the prior-Bayes predictor m_P (1.032 vs 1.043): Bayes-optimality under the wrong prior does not transfer."
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/theory/theory_note.md"
+}

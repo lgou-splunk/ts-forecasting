@@ -1,0 +1,28 @@
+[    4.3s] ETTh1 0 {'meanloglik': 19.750897874716852, 'iters': 32, 'pi': [1.0], 'n': 8511} {'meanloglik': 21.894321091089747, 'iters': 110, 'pi': [0.245, 0.235, 0.289, 0.231], 'n': 8511}
+[    8.1s] ETTh1 1 {'meanloglik': 13.365873130175455, 'iters': 32, 'pi': [1.0], 'n': 8510} {'meanloglik': 14.110097043232864, 'iters': 168, 'pi': [0.159, 0.262, 0.163, 0.416], 'n': 8510}
+[   18.2s] ETTh1 2 {'meanloglik': 21.11867515289198, 'iters': 32, 'pi': [1.0], 'n': 8496} {'meanloglik': 23.56445535841379, 'iters': 880, 'pi': [0.275, 0.243, 0.246, 0.237], 'n': 8496}
+[   22.3s] ETTh1 3 {'meanloglik': 12.430201254326171, 'iters': 32, 'pi': [1.0], 'n': 8497} {'meanloglik': 13.200324721923346, 'iters': 237, 'pi': [0.225, 0.276, 0.177, 0.322], 'n': 8497}
+[   25.7s] ETTh1 4 {'meanloglik': 14.999822313773064, 'iters': 32, 'pi': [1.0], 'n': 8509} {'meanloglik': 17.90687889980288, 'iters': 184, 'pi': [0.348, 0.114, 0.144, 0.394], 'n': 8509}
+[   30.3s] ETTh1 5 {'meanloglik': 13.371194213599708, 'iters': 32, 'pi': [1.0], 'n': 8508} {'meanloglik': 14.469844175805278, 'iters': 252, 'pi': [0.308, 0.279, 0.168, 0.244], 'n': 8508}
+[   44.8s] ETTh1 6 {'meanloglik': 19.851989223774822, 'iters': 32, 'pi': [1.0], 'n': 8554} {'meanloglik': 20.893695887828347, 'iters': 745, 'pi': [0.264, 0.211, 0.301, 0.224], 'n': 8554}
+[   44.9s] ETTh1 val {'irefit_K1series': 0.4284, 'irefit_K1series_star_MRE': 0.4284, 'irefit_K4series': 0.4121, 'irefit_K4series_star_MRE': 0.4154}
+[   45.0s] ETTh1 test {'irefit_K1series': 0.4875, 'irefit_K1series_star_MRE': 0.4875, 'irefit_K4series': 0.4315, 'irefit_K4series_star_MRE': 0.4347}
+/home/user/ts-forecasting/rsi/round_01/realdata/verify/v_learned_refit.py:29: RuntimeWarning: invalid value encountered in log
+  return -0.5 * np.linalg.slogdet(S)[1] - 0.5 * D * np.log(q), q
+/home/user/ts-forecasting/.venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2374: RuntimeWarning: invalid value encountered in slogdet
+  sign, logdet = _umath_linalg.slogdet(a, signature=signature)
+[   64.5s] ETTh2 0 {'meanloglik': 12.691242848228061, 'iters': 32, 'pi': [1.0], 'n': 8477} {'meanloglik': 13.436001432833606, 'iters': 218, 'pi': [0.202, 0.295, 0.216, 0.288], 'n': 8477}
+Traceback (most recent call last):
+  File "/home/user/ts-forecasting/rsi/round_01/realdata/verify/v_learned_refit.py", line 98, in <module>
+    f, S, pi, its = fit_acg_mix(U, K, seed=20261205 + 100 * c + K, restarts=restarts)
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ts-forecasting/rsi/round_01/realdata/verify/v_learned_refit.py", line 48, in fit_acg_mix
+    lp = np.stack([np.log(pi[k]) + acg_ll(U, S[k])[0] for k in range(K)], 1)
+                                   ~~~~~~^^^^^^^^^
+  File "/home/user/ts-forecasting/rsi/round_01/realdata/verify/v_learned_refit.py", line 27, in acg_ll
+    Si = np.linalg.inv(S)
+  File "/home/user/ts-forecasting/.venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py", line 669, in inv
+    ainv = _umath_linalg.inv(a, signature=signature)
+  File "/home/user/ts-forecasting/.venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py", line 163, in _raise_linalgerror_singular
+    raise LinAlgError("Singular matrix")
+numpy.linalg.LinAlgError: Singular matrix

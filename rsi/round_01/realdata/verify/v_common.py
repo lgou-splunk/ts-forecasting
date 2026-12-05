@@ -161,7 +161,7 @@ def em_simplex(LL, iters=200000, tol=1e-10, check_every=500):
     return pi, float(g.max() - 1.0), it
 
 
-def eb_frank_wolfe_newton(LL, iters=5000, tol=1e-9):
+def eb_frank_wolfe_newton(LL, iters=600, tol=1e-8):
     """Alternative EB solver: exponentiated-gradient / multiplicative EM accelerated with SQUAREM
     (Varadhan & Roland 2008), monotone safeguard.  Used as an independent solver."""
     LL = LL[np.all(np.isfinite(LL), axis=1)]
@@ -180,9 +180,7 @@ def eb_frank_wolfe_newton(LL, iters=5000, tol=1e-9):
         alpha = -np.sqrt((r @ r) / max(v @ v, 1e-300))
         alpha = min(alpha, -1.0)
         pn = p - 2 * alpha * r + alpha**2 * v
-        pn = np.maximum(pn, 0)
-        if pn.sum() <= 0:
-            pn = p2
+        pn = np.maximum(pn, 1e-14)          # positive floor: lets EM revive a component
         pn /= pn.sum()
         pn = em(pn)
         fn = f(pn)

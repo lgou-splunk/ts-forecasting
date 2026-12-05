@@ -1,0 +1,269 @@
+{
+ "item": "idfree",
+ "summary": "ITEM I1 (idfree): does the document's conclusion that a small synthetic-trained model approaches Bayes depend on privileged mechanism-ID supervision (R03; also R05, R06)? Everything lives in /home/user/ts-forecasting/rsi/round_01/idfree: scripts, results/*.json, results/summary.json, results/tables.md (generated tables), params/ and figures/fig1-4. The harness refuses narrative report files from subagents, so this structured output is the report; report_path points to the generated tables. Nothing was committed.\n\nPROTOCOL\n- Test set: one set of 200,000 windows from the prototype prior (SeedSequence 2026120501), with the exact Bayes mean m(x) attached. Bayes MSE on it is 0.608178 ± 0.001502.\n- Metrics: every model is reported as MSE − Bayes MSE with a paired SE, and as approx = E||g−m||²/M. The two have the same expectation by orthogonality (proved); approx has lower variance.\n- Training data: three streams (seeds 0, 1, 2) of 96k i.i.d. windows. The 24k set is the first 24k rows of each stream, so the 24k/96k comparison is nested.\n- Validation: a separate 50k set (SeedSequence 2026120502) is used for every selection decision (MLP hyperparameters, validation pick among E2E inits, which methods go to 96k, curve diagnostics). Nothing is fitted or selected on test.\n- Implementation checks:\n  - The exact Bayes predictor is reproduced in QMoE coordinates to 3.6e-14 (2023-parameter form) and 7.5e-14 (1718-parameter form).\n  - Every analytic gradient passes central finite differences: relative error ≤ 3e-8 for MSE, ≤ 2e-6 for the gate-only loss, ≤ 1e-6 for the conditional NLL.\n  - All EM runs converged.\n\nRESULTS AT 24k (approx, mean over 3 seeds, SD in parentheses)\n- Linear OLS: 0.1655.\n- ID-supervised:\n  - (a) document recipe (CE gate on IDs + per-mechanism OLS, 2023 parameters): 0.00397 (0.00023). Reduced 1718-parameter version: 0.00366.\n  - (a′) same IDs, closed-form complete-data MLE (QDA gate + the identical OLS experts): 0.00264 (0.00012). Zero-mean 1718-parameter version: 0.00247.\n- ID-free, generative:\n  - (c0) zero-mean EM, K=7, then GMR: 0.00275 (0.00010).\n  - (c) free-mean EM, K=7, 5 k-means++ restarts: 0.00415 (0.00205), because seed 1 is stuck in a local optimum at 0.00652. With 20 restarts: 0.00294 (0.00016).\n  - K=10: 0.00428. K=4: 0.0362.\n- ID-free, conditional NLL:\n  - (f) mixture-density fit of p(y|x): 0.00734 (0.00238).\n- ID-free, forecasting-loss routes:\n  - (b) end-to-end MSE in the same architecture, K=7: 0.0337 with the validation-picked init, 0.0373 with the training-loss pick. K=4: 0.0428. K=10: 0.0686.\n  - (d) MSE-trained gate with the GMM experts fixed: 0.0300.\n  - (e) MLP with 2k parameters: 0.0559; with 20k parameters: 0.0475.\n- Share of the linear→Bayes gap closed: a 97.6%, a′ 98.4%, c0 98.3%, c (20 restarts) 98.2%, f 95.6%, d 81.9%, b 79.6%, e 71.3% (20k) / 66.2% (2k).\n\nRESULTS AT 96k (3 seeds; c0 and c are the two best ID-free methods by validation)\n- a 0.00102, a′ 0.00067, c 0.00075 (ML basin reached on all seeds), c0 0.00069.\n- All of these scale as 1/n: the 24k/96k ratio is 3.9–4.0.\n- Single-seed probes: E2E MSE 0.0092; MSE gate with true experts 0.0108.\n\nFINDINGS\n1. IDs are not necessary.\n   - EM on the whole window followed by GMR is closer to Bayes than the document's ID-supervised student on every seed.\n   - Paired Δapprox c0 − a is −0.00138, −0.00107, −0.00121 at 24k (SE 0.00003 each) and −0.00037, −0.00028, −0.00033 at 96k.\n2. The prototype uses its IDs inefficiently.\n   - The complete-data MLE has identical experts (|ΔE| ≤ 1.1e-14), so its whole advantage is the gate: −33% excess at both 24k and 96k.\n   - The CE gate's error equals its local-asymptotic variance: predicted 0.00161 vs observed 0.00157–0.00181 at 24k; predicted 0.000403 vs observed 0.00039–0.00044 at 96k.\n   - Tight re-optimisation, or letting λ → 0, does not help. This is the classical logistic-vs-discriminant inefficiency.\n3. The price of missing IDs on the efficient route is +11% at 24k and +11–12% at 96k.\n   - EM started from the truth lands on the same solution, so this is missing information, not optimisation.\n   - The only failure mode is EM local optima: a single k-means++ restart reaches the ML basin with probability about 16/60 ≈ 0.27.\n   - The seed-1 failure merged AR+ with RBF (the most overlapping pair, Bhattacharyya coefficient 0.64), costing +0.0036.\n   - 20 restarts with training-likelihood selection fixed this on 3 of 3 seeds.\n4. The document's conclusion does NOT transfer to training on the forecasting loss.\n   - E2E MSE, MSE-trained gates and MLPs are 7.5–14× further from Bayes than (a) at 24k, and the E2E probe is still 9× at 96k.\n   - They overfit: for K=7, training MSE ends 0.014–0.027 below the Bayes MSE.\n   - A gate ridge with λ from 1e-8 to 1e-4 does not help; it trades variance for shrinkage bias.\n   - Early stopping on validation either returns the starting GMM or, from a random start, gets no better than 0.036.\n   - Started at the exact Bayes solution, they drift to 0.036 (E2E) and 0.028 (gate only).\n   - The conditional NLL sits in between: gate-only with true experts reaches 0.0034 (CE 0.0017, MSE 0.031), and the full ID-free fit reaches 0.0073.\n5. Mechanism (Prop. 2, proved by Cauchy–Schwarz).\n   - The forecast derivative along any gate direction is Cov_{k~w}(a_k, h_k).\n   - Hence, per window, the forecasting loss sees at most a fraction S(x)/σ²(x) of the ID Fisher information about the gate.\n   - Here S(x) = Σ_k w_k ||h_k − m||² is P2's expert disagreement. Its mean is E S/M = 0.0203 per step, which equals R_Bayes − R_oracle, against noise of about 0.6 per step.\n   - Information ordering, proved: CE ⪰ conditional NLL ⪰ MSE.\n   - Measured at the truth with 40k Monte Carlo draws:\n     - Share of the ID information kept per gate direction: MSE median 11% (10–90%: 4–28%); NLL median 63% (31–82%).\n     - Asymptotic gate excess at 24k: CE/NLL/MSE = 0.00161 / 0.00251 / 0.0120.\n     - Observed: 0.0017 / 0.0034 / 0.031.\n   - This is the flip side of P2: the MSE loss only cares about posterior errors where experts disagree, and it also only sees them there.\n6. R05.\n   - At the ML solution, ID recovery sits at the true-parameter ceiling: ARI 0.858 vs 0.864 from the full window, 0.720 vs 0.724 from x only. The remaining confusions are intrinsic.\n   - Merging predictively different mechanisms costs MSE. Redundant components (K=10) cost only +0.0013 on average.\n7. R06 / item 3.\n   - Exactly 1718 parameters are needed in the generic zero-mean K=7 class; this is also the dimension of the prior-induced predictor family.\n   - The prototype's 2023 parameters therefore contain 153 softmax-gauge, 96 linear-gate and 56 intercept redundancies, verified to 7.5e-14.\n   - Exact bank-specific structure brings this to 652: white expert ≡ 0, AR experts rank 1, periodic/trend rank 2, centrosymmetric stationary precisions, AR± sign-flip tying. Verified to ≤ 3.7e-14; the rebuilt predictor matches to 2.0e-13.\n   - 13 numbers suffice if the kernel families are hard-coded.\n   - Trained, the reduced 1718-parameter model lowers excess by 8% for (a) (paired; negative on every seed) and 6% for (a′), at both 24k and 96k.\n\nVERDICT (item 4)\n- With IDs removed, a ~2k-parameter model still approaches Bayes in this prior, even closer than the document's ID-supervised student. That holds only when it is trained by maximum likelihood of the correctly specified generative model; the conditional NLL also works, less well.\n- What the prototype gained from privileged supervision was not the IDs themselves but a gate-training signal far richer than the forecast residual. ID labels and the window likelihood both provide it; MSE does not.\n- The document's evidence therefore does not support \"a small model trained on the forecasting loss approaches Bayes\" at 24k windows: that route is 8.5× further from Bayes than (a) and closes about 80% of the linear→Bayes gap instead of about 98%.",
+ "claims": [
+  {
+   "id": "idfree-01-orthogonality",
+   "statement": "For any square-integrable forecaster g(x): E||y-g||^2 = E||y-m||^2 + E||g-m||^2. MSE minus Bayes MSE and E||g-m||^2/M therefore have the same expectation, and the population MSE objective ranks forecasters exactly by distance to m.",
+   "status": "proved",
+   "evidence": "Proof: E[(y-m)'(m-g)|x] = (E[y|x]-m)'(m-g) = 0. Numerically consistent on the 200k test set, e.g. (a) seed 0: excess 0.00413±0.00016 (paired SE) vs approx 0.00424±0.00003.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/common.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/tables.md"
+   ]
+  },
+  {
+   "id": "idfree-02-generative-idfree-beats-idsupervised",
+   "statement": "Without IDs, EM for a 7-component Gaussian mixture on z=[x;y] followed by its closed-form GMR predictor (same architecture class) gets closer to Bayes than the document's ID-supervised 2023-parameter student, on every seed, at 24k and at 96k.",
+   "status": "numerically_supported",
+   "evidence": "200k test windows, 3 training seeds, paired on common windows. E||g-m||^2/M at 24k: zero-mean EM (5 sign-invariant k-means++ restarts) 0.00286/0.00272/0.00267; free-mean EM (20 restarts, selected by train LL) 0.00312/0.00287/0.00282; document recipe 0.00424/0.00379/0.00389. Paired Δ(c0−a) = −0.00138/−0.00107/−0.00121 (SE 0.00003); ΔMSE −0.00144±0.00013, −0.00107±0.00012, −0.00118±0.00012. Paired Δ(c20−a) = −0.00111/−0.00092/−0.00106. At 96k: c0 0.00066/0.00067/0.00075 and c 0.00076/0.00070/0.00079 vs a 0.00102/0.00095/0.00108; paired Δ(c0−a) = −0.00037/−0.00028/−0.00033 (SE 0.00001).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_c_gmm.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_c_more_restarts.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_a_idsup.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/summary.json",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/figures/fig1_gap_to_bayes_24k.png",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/figures/fig2_learning_curve.png"
+   ]
+  },
+  {
+   "id": "idfree-03-prototype-uses-ids-inefficiently",
+   "statement": "Given the same IDs, the closed-form complete-data MLE plugged into GMR (QDA gate + per-mechanism OLS experts) has 33% less excess risk than the prototype recipe (CE-trained gate + per-mechanism OLS). Its experts are identical, so the whole difference is the discriminative CE gate.",
+   "status": "numerically_supported",
+   "evidence": "Exact check: max |E_a − E_a'| ≤ 1.1e-14 on all 6 (n, seed) fits. Paired Δapprox (a'−a) = −0.00147/−0.00122/−0.00132 at 24k (SE 0.00003) and −0.00035/−0.00031/−0.00037 at 96k. Ratios 0.665 (24k) and 0.657 (96k). Not an optimisation artefact (diag_a_ce_scan, seed 0 only): centred re-optimisation to tight tolerance reproduces the prototype exactly (CE gate + true experts 0.00181; + OLS experts 0.00424); λ = 1e-6, 1e-7, 0 give 0.00197, 0.00199, 0.00200.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_a2_plugin.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/diag_a_ce_scan.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/diag_a_ce_scan_n24000_s0.json"
+   ]
+  },
+  {
+   "id": "idfree-04-ce-gate-matches-local-asymptotics",
+   "statement": "The CE-on-IDs gate's contribution to excess risk equals its local asymptotic prediction tr(H I_CE^{-1})/(nM), with H = E[J'J] the expert-disagreement-weighted Gram matrix of the gate parameters (918 gauge-fixed).",
+   "status": "numerically_supported",
+   "evidence": "diag_fisher.py: 40,000 fresh histories (seed 424242) at the true parameters. Prediction 0.00161 at n=24k and 0.000403 at 96k. Observed (CE gate + true experts, prototype λ=1e-5): 0.00181/0.00157/0.00163 at 24k (mean 0.00167, +4%) and 0.00042/0.00039/0.00044 at 96k (mean 0.000417, +3.5%).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/diag_fisher.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/diag_fisher_nmc40000.json"
+   ]
+  },
+  {
+   "id": "idfree-05-price-of-missing-ids",
+   "statement": "On the efficient (generative) route, not having IDs costs about 11–12% extra excess risk at both 24k and 96k. EM started at the true parameters reaches the same solution, so this cost is missing information, not optimisation.",
+   "status": "numerically_supported",
+   "evidence": "Paired, 3 seeds. c0 − a'(zero mean): +0.00034/+0.00027/+0.00023 at 24k (mean +0.00028; ratio 1.11); +0.00008/+0.00006/+0.00008 at 96k (ratio 1.11). c(20 restarts) − a'(free): +0.00035/+0.00030/+0.00026 at 24k (ratio 1.11); c − a' at 96k: +0.00009/+0.00007/+0.00008 (ratio 1.12). EM-from-truth equals the selected 20-restart solution on all seeds (0.00312/0.00287/0.00282).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/summary.json"
+   ]
+  },
+  {
+   "id": "idfree-06-em-local-optima",
+   "statement": "The only failure mode of the ID-free generative route is EM local optima. A single k-means++ restart reaches the maximum-likelihood basin with probability about 0.27; selecting by training log-likelihood picks the ML basin whenever any restart found it.",
+   "status": "numerically_supported",
+   "evidence": "Free-mean K=7, 24k: 5/20, 5/20, 6/20 restarts reach the basin (16/60). With 5 restarts seed 1 failed (best LL −21.8777 vs basin −21.8060; approx 0.00652). With 20 restarts all 3 seeds succeed. The basin's training LL exceeds that of the true parameters on every seed (e.g. −21.7257 vs −21.7731), so EM is not stuck when started at the truth. Zero-mean EM with sign-invariant k-means++: 3/5, 2/5, 3/5 at 24k. At 96k, 5 restarts found the basin on 3/3 seeds. Random soft-assignment inits are worse.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/c_gmm20_K7_n24000_s0.json",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/c_gmm_K7_n24000_s1.json"
+   ]
+  },
+  {
+   "id": "idfree-07-recovery-merges-splits",
+   "statement": "At the ML solution, mechanism-ID recovery equals the true-parameter ceiling, and the remaining confusions are intrinsic overlap. Merging two predictively different mechanisms costs MSE; splitting into redundant components costs little (predictive equivalence).",
+   "status": "numerically_supported",
+   "evidence": "Test-set MAP assignments. ARI from the joint window: 0.858 (ML) vs ceiling 0.864 with the true parameters; from x only: 0.720 vs 0.724. Remaining confusions (AR+↔RBF 13%/9–11%; periodic↔local_periodic 3%/7–8%) match the ceiling. The seed-1 local optimum merges AR+ and RBF into one component (96%/98% of each; Bhattacharyya 0.64) and spends the freed component on a 1.3%-weight outlier component. Per-mechanism error: AR+ 0.0040→0.0154, RBF 0.0040→0.0108, white 0.0049→0.0109; total +0.0036. K=4 forced merges ({periodic, local_periodic}, {AR+, RBF, trend}): 0.0362, worst on trend windows (0.116). K=10 adds components of weight 0.008–0.014: +0.0013 on average.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/figures/fig4_confusion.png",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/tables.md"
+   ]
+  },
+  {
+   "id": "idfree-08-e2e-mse-fails",
+   "statement": "The same architecture trained end-to-end on MSE without IDs stays an order of magnitude further from Bayes than the ID-supervised student at 24k, for every K, initialisation and selection rule, and still 9× at 96k (single-seed probe). It overfits.",
+   "status": "numerically_supported",
+   "evidence": "L-BFGS, 1000 iterations, FD-checked gradients; 3 seeds × (5 random inits + GMM init). K=7: validation pick 0.0337 (SD 0.0030; 8.5× a), training-loss pick 0.0373; spread over 6 legitimate inits per seed 0.031–0.062. K=4: 0.0428 (train excess +0.008 to +0.027, i.e. representation-limited). K=10: 0.0686. K=7 training MSE ends 0.014–0.027 below the Bayes training MSE. Started at the exact Bayes parameters: 0.0366/0.0357/0.0345 (train excess about −0.026). 96k probe (seed 0): 0.0092 from the GMM init, 0.0102 from truth, vs a = 0.00102.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_b_e2e.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_b_grid.sh",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/summary.json"
+   ]
+  },
+  {
+   "id": "idfree-09-no-regulariser-rescues-e2e",
+   "statement": "Neither a gate ridge (λ from 1e-8 to 1e-4) nor validation-based early stopping makes end-to-end MSE training competitive at 24k. Small λ overfits; large λ adds shrinkage bias.",
+   "status": "numerically_supported",
+   "evidence": "Single training seed (0), K=7, validation set only. Final validation approx for λ = 1e-8, 1e-7, 1e-6, 1e-5, 1e-4: GMM start 0.041/0.037/0.033/0.025/0.025; random start 0.061/0.059/0.055/0.050/0.058. Validation-oracle stopping along the path: from the GMM start the best point is iteration 1 (≈ the GMM, 0.0034, rising monotonically to 0.040); from a random start the best is 0.036 at iteration 80; from the truth it rises from 0.0010 to 0.040.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/diag_b_curves.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/figures/fig3_e2e_overfitting.png"
+   ]
+  },
+  {
+   "id": "idfree-10-mse-trained-gate-fails",
+   "statement": "A prediction-weighted gate (only the gate trained on MSE, experts fixed) is about 18× worse than a CE-trained gate even when the experts are the exact ones and the gate starts at the exact Bayes gate. The P2-inspired idea is a negative result at this data scale.",
+   "status": "numerically_supported",
+   "evidence": "3 seeds, 3000 L-BFGS iterations. True experts: 0.03043/0.03346/0.03055 from zero init; 0.02741/0.02846/0.02906 from the exact gate (train approx 0.020–0.022, so the drift is statistical, not a basin problem); vs CE gate + true experts 0.00167 mean. 96k probe: 0.0108 vs CE 0.00042. GMM experts: MSE gate 0.0300 (GMR-gate init) and 0.0314 (zero init) vs the GMR's own generative gate 0.0029.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_d_gate.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/d_gate_truthinit_n24000_s0.json"
+   ]
+  },
+  {
+   "id": "idfree-11-information-bound-forecast-loss-vs-ids",
+   "statement": "Prop. 2. Experts fixed at the truth, logits linear in θ, a(x) = (∂ℓ/∂θ)δ. (i) The CE information with IDs is δ'I_CEδ = E Var_{k~w}(a_k). (ii) The forecast derivative is J(x)δ = Σ_k w_k (a_k − ā)(h_k − m) = Cov_{k~w}(a_k, h_k), so ||J(x)δ||² ≤ Var_w(a)·S(x) with S(x) = Σ_k w_k ||h_k − m||². (iii) If Cov(y|x) ⪰ σ²(x) I, the information per window available to any least-squares or Gaussian-likelihood fit of the mean is at most (S(x)/σ²(x))·Var_w(a). So the forecasting loss sees at most a fraction S/σ² of the ID information about the gate.",
+   "status": "proved",
+   "evidence": "Proof: ∂q_k/∂ℓ_j = q_k(δ_kj − q_j) gives Jδ = Σ_k q_k(a_k − ā)h_k; since Σ_k q_k(a_k − ā) = 0, h_k can be replaced by h_k − m; Cauchy–Schwarz in L²(w) gives (ii); GLS/quasi-likelihood optimality gives H V^{-1} H ⪯ E[J'Σ^{-1}J] ⪯ E[(S/σ²) Var_w(a)-form], giving (iii). Numbers at the truth (40k MC): E S(x)/M = 0.0203 (equals the identification cost R_Bayes − R_oracle, cf. P1 0.0202) vs Cov(y|x) ≈ 0.6 per step; mean of S/tr Cov(y|x) = 0.048.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/diag_fisher.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/diag_fisher_nmc40000.json"
+   ]
+  },
+  {
+   "id": "idfree-12-information-ordering-ce-nll-mse",
+   "statement": "For the gate parameters, I_CE ⪰ I_NLL(y|x) ⪰ H V^{-1} H (least squares). Measured at the truth: MSE keeps a median 11% of the ID information per direction and the conditional NLL 63%. Asymptotic gate excess at n=24k is CE/NLL/MSE = 0.00161/0.00251/0.0120 per step.",
+   "status": "proved",
+   "evidence": "The ordering is proved: I_NLL ⪯ I_CE by the law of total covariance; E[s_NLL ψ_LS'] = E[J'J] = H (from E[1{Z=j}(y−m)|x] = w_j(h_j − m)) plus matrix Cauchy–Schwarz gives H V^{-1} H ⪯ I_NLL. The values are numerical (40k histories; 16 draws of y|x per history for I_NLL). Generalised eigenvalues vs I_CE: MSE median 0.109 (10–90%: 0.036–0.279, max 0.60); NLL median 0.63 (0.31–0.82; max 1.12 is MC noise above the population bound 1). Efficiency check: min eigenvalue of I_NLL relative to H V^{-1} H = 1.36 ≥ 1. A 2k-history run failed this check (MC noise) and is not used. 96k predictions: 0.000403/0.000628/0.00301.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/diag_fisher.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/diag_fisher_nmc40000.json"
+   ]
+  },
+  {
+   "id": "idfree-13-conditional-nll-route",
+   "statement": "Training on the conditional NLL of p(y|x) (a mixture-density loss, as in distributional TSFM heads) without IDs is much better than MSE but worse than the joint-window likelihood. The gate-only NLL problem is well posed (same solution from zero and from truth); MSE is not.",
+   "status": "numerically_supported",
+   "evidence": "3 seeds, 24k, FD-checked gradients. Gate-only with true experts and S_k: 0.00349/0.00333/0.00340 from zero init, 0.00347/0.00332/0.00335 from truth (CE 0.00167, MSE 0.0315; observed/asymptotic = 1.35 for NLL, 2.6 for MSE). Full ID-free fit (2275 parameters, 1000 L-BFGS iterations, init picked by training NLL, which chose the GMM init every time): 0.00626/0.01008/0.00570 (seed 1 inherits the local-optimum GMM); random inits 0.017–0.026. Paired f_full − b(K=7, validation pick) = −0.0305/−0.0207/−0.0279.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_f_nll.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/f_nll_full_n24000_s0.json"
+   ]
+  },
+  {
+   "id": "idfree-14-generic-mlps",
+   "statement": "Generic MLPs on raw x → y with about 2k and 20k parameters stay 12–14× further from Bayes than the ID-supervised student at 24k.",
+   "status": "numerically_supported",
+   "evidence": "sklearn MLPRegressor. Hyperparameters (activation × solver) chosen on seed 0 by validation MSE: 2k → tanh/Adam with early stopping (16-80-8, 2008 params); 20k → ReLU/Adam (16-128-128-8, 19720 params). Test approx: 2k 0.05575/0.05626/0.05566; 20k 0.04582/0.04775/0.04885. Both L-BFGS-trained 20k MLPs overfit massively (validation MSE 1.016 and 1.063 vs Bayes 0.610).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/run_e_mlp.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/e_mlp_selection_n24000.json"
+   ]
+  },
+  {
+   "id": "idfree-15-exact-parameter-count",
+   "statement": "The Bayes predictor needs exactly 1718 parameters in the generic zero-mean K=7 QMoE class. The prototype's 2023 contain 153 softmax-gauge, 96 linear-gate and 56 intercept redundancies. Exact bank-specific structure brings this to 652; with hard-coded kernel families, 13 numbers suffice.",
+   "status": "proved",
+   "evidence": "Algebra: the softmax shift invariance fixes one gate column (−153); zero means imply zero linear gate terms and zero intercepts. 1718 also equals the dimension of the prior-induced family: 6 + 7·(136 + 128) minus the 136-dimensional gauge P_k → P_k + Q, with π re-weighted. Bank structure: white expert ≡ 0; AR± experts rank 1 (σ2/σ1 = 1.3e-15, Markov); periodic/trend latents rank 2, giving rank-2 experts and gate columns of the form αI − rank 2 (σ3/σ1 ≤ 3.7e-14); stationary precisions centrosymmetric (J P J = P to 2e-15); AR− = sign flip of AR+ (exact). Numerical exactness on the 200k test histories: max|g − m| = 3.6e-14 (2023), 7.5e-14 (1870 and 1718), 2.0e-13 (low-rank rebuild).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/count_params.py",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/count_params.json"
+   ]
+  },
+  {
+   "id": "idfree-16-reduced-model-better",
+   "statement": "Training the reduced 1718-parameter architecture (no linear gate terms, no intercepts, gauge fixed) lowers excess risk by about 6–9% relative to the 2023-parameter version, with or without IDs, because the removed parameters are pure estimation noise.",
+   "status": "numerically_supported",
+   "evidence": "Paired, 3 seeds. (a) reduced − full: −0.00044/−0.00024/−0.00025 at 24k (−7.8%); 96k means 0.00093 vs 0.00102. (a') zero-mean vs free: 0.00247 vs 0.00264 at 24k, 0.00062 vs 0.00067 at 96k. ID-free zero-mean EM (1718 class) 0.00275 vs free-mean EM at its ML basin 0.00294. The c0 comparison is partly confounded by its different (sign-invariant) initialisation.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/tables.md"
+   ]
+  },
+  {
+   "id": "idfree-17-e2e-divergence-from-degenerate-component",
+   "statement": "Failure mode: one E2E run (K=10, seed 1) started from a GMM with a degenerate component diverged to test approx about 1.2e5. Validation selection excluded it.",
+   "status": "numerically_supported",
+   "evidence": "The K=10 GMM for seed 1 has a component of weight 0.0003 with smallest Σ_xx eigenvalue ≈ 0. Its GMR gate column has squared standardised norm about 1.4e13, so even λ=1e-8 makes the initial objective 7.0e4. L-BFGS then spends the run shrinking that column; final J = 1354; experts reach coefficients up to 1.5e4 and are gated on in rare windows. The GMR predictor itself was fine (0.0038). This is classic EM covariance-singularity propagating into fine-tuning.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/b_e2e_full_lam1e-08_K10_n24000_s1.json"
+   ]
+  },
+  {
+   "id": "idfree-18-verdict-R03",
+   "statement": "Removing privileged ID supervision does not overturn the document's conclusion for a correctly specified generative model trained by likelihood: it is then even closer to Bayes, at 69% of the ID-supervised student's excess at 24k and 68% at 96k. It does overturn the conclusion for forecasting-loss training (the TSFM setting): same architecture and data give 8.5× the excess and close about 80% instead of about 98% of the linear→Bayes gap; MLPs 12–14×.",
+   "status": "numerically_supported",
+   "evidence": "Synthesis of the claims above. Linear→Bayes gap closed at 24k: a 97.6%, a' 98.4%, c0 98.3%, c(20 restarts) 98.2%, f 95.6%, d 81.9%, b 79.6%, e 71.3%/66.2%. Mechanism: Prop. 2 and the information ordering (forecast loss sees a fraction S/σ² ≈ 0.05 on average; MSE keeps a median 11% of the ID information, NLL 63%). Scope: in-prior only, one test set, 3 training seeds, n ∈ {24k, 96k}.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/idfree/results/summary.json",
+    "/home/user/ts-forecasting/rsi/round_01/idfree/figures/fig1_gap_to_bayes_24k.png"
+   ]
+  }
+ ],
+ "open_problem_verdicts": [
+  {
+   "problem_id": "R03",
+   "conclusion": "Resolved for this prior, with a split answer. (i) IDs are not necessary: unsupervised EM on the whole window plus closed-form GMR (same architecture class) beats the document's ID-supervised student on every seed at 24k (0.00275 zero-mean / 0.00294 free-mean vs 0.00397) and 96k (0.00069/0.00075 vs 0.00102). It is within about 11% of the efficient ID-supervised estimator; the document's CE-gate recipe is itself 33% worse than that estimator. (ii) The conclusion does not transfer to forecasting-loss training: E2E MSE, MSE-trained gates and MLPs are 7.5–14× further from Bayes at 24k and E2E is still 9× at 96k; the conditional NLL sits in between (1.85×). Mechanism: the forecast loss sees the gate only through expert disagreement, i.e. a fraction S/σ² of the ID information (Prop. 2).",
+   "confidence": "high within this prior (3 training seeds, paired 200k test windows, 24k and 96k, FD-checked gradients); external validity to real data or other priors untested"
+  },
+  {
+   "problem_id": "R05",
+   "conclusion": "Supported: prediction does not need mechanism identification beyond what is predictively relevant. The ML solution's ID recovery sits at the true-parameter ceiling (ARI 0.858 vs 0.864), so remaining confusions are intrinsic and harmless. Merging predictively different mechanisms (AR+ with RBF, the highest-overlap pair) costs +0.0036 per step; redundant components (K=10) cost about +0.0013. The MSE loss weights identification by the expert disagreement S(x) (P2 and Prop. 2): predictively equivalent distinctions are irrelevant to it, but that same property starves MSE training of gate information.",
+   "confidence": "medium-high (3 seeds; one local-optimum merge observed directly; K=4/K=10 as controlled merges and splits)"
+  },
+  {
+   "problem_id": "R06",
+   "conclusion": "Resolved as a counting question. Exactly 1718 parameters are needed in the generic zero-mean K=7 class, equal to the dimension of the prior-induced Bayes-predictor family; the prototype's 2023 contain 305 redundant parameters (153 gauge + 96 linear-gate + 56 intercepts). Exact bank-specific structure gives 652, and hard-coded kernel families give 13, so minimality is only defined relative to a hypothesis class. Empirically the reduced 1718 model is 6–9% better when trained (estimation noise removed).",
+   "confidence": "high (algebraic identities, each verified numerically to ≤ 2e-13; training gains paired over 3 seeds at 24k and 96k)"
+  },
+  {
+   "problem_id": "R04",
+   "conclusion": "Partially addressed. In the asymptotic regime the gate-to-MSE translation is E||g−m||² ≈ tr(H I^{-1})/n with H = E[J'J] (expert-disagreement-weighted). This matches CE-trained gates within about 4% at 24k and 96k, but underestimates MSE-trained gates by 2.6–3.6× (pre-asymptotic, weakly identified) and NLL gates by 1.35×. No finite-sample bound was proved.",
+   "confidence": "medium"
+  },
+  {
+   "problem_id": "R11",
+   "conclusion": "Partially addressed in-prior only: every method was run with 3 training seeds (nested 24k/96k streams), evaluated paired on one 200k test set, with seed SDs reported. Seed variance is dominated by optimisation failures (EM local optima, one E2E divergence). Distribution mismatch and held-out mechanisms were not addressed here.",
+   "confidence": "medium"
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/idfree/results/tables.md",
+ "next_steps": [
+  {
+   "title": "Distributional (NLL) heads on generic networks",
+   "rationale": "Prop. 2 and the measurements say the loss, not the IDs, is the bottleneck: MSE keeps about 11% of the gate information, conditional NLL about 63%. Train an MLP or small transformer with a mixture-density NLL head vs an MSE head on this prior and measure the Bayes gap and data multiplier. This directly tests the TSFM-relevant claim.",
+   "voi": 9,
+   "cost": 4
+  },
+  {
+   "title": "Data-multiplier curves for forecast-loss training",
+   "rationale": "Run E2E MSE, MLP and conditional NLL at n ∈ {24k, 96k, 384k, 1.5M}, 3 seeds, to measure the empirical rate and the n at which each reaches the ID-supervised gap. Compare with the asymptotic 7.5× (MSE) and 1.6× (NLL) ratios and the observed pre-asymptotic inflation.",
+   "voi": 8,
+   "cost": 5
+  },
+  {
+   "title": "Real-data check of the generative route (link to R02)",
+   "rationale": "The ID-free success relies on a correctly specified Gaussian-mixture likelihood. Fit EM-GMM/GMR on real windows (e.g. ETT) vs MSE-trained models and compare proper scores and PIT, to see whether the generative advantage survives misspecification.",
+   "voi": 8,
+   "cost": 5
+  },
+  {
+   "title": "Independent adversarial verification of I1",
+   "rationale": "Re-run key comparisons with a different test seed and an independent implementation (EM, Fisher matrices). Re-derive Prop. 2 and the CE ⪰ NLL ⪰ MSE ordering. Check the asymptotic match of CE gates at a third n.",
+   "voi": 7,
+   "cost": 3
+  },
+  {
+   "title": "Finite-sample theory for MSE-trained gates (R04)",
+   "rationale": "Explain the 2.6–3.6× gap between observed and asymptotic MSE-gate error (weak identification where S(x) is small), e.g. via S-weighted local complexity bounds. This would give a usable non-asymptotic gate-to-MSE bound.",
+   "voi": 6,
+   "cost": 6
+  },
+  {
+   "title": "Hybrid objectives",
+   "rationale": "Add the window likelihood as an auxiliary loss, or use generative pretraining followed by MSE fine-tuning with early stopping, or disagreement-weighted CE on EM pseudo-labels. Measure whether any beats pure EM/GMR in-prior and is robust out of prior.",
+   "voi": 6,
+   "cost": 3
+  },
+  {
+   "title": "Robust mixture fitting",
+   "rationale": "Use moment/spectral or sign-invariant initialisations and covariance floors to eliminate EM local optima (per-restart success 0.27) and degenerate components (they caused the K=10 E2E divergence). Measure the restart budget needed as K and L grow.",
+   "voi": 4,
+   "cost": 2
+  }
+ ],
+ "surprises": [
+  "The ID-free generative fit (EM on the joint window + GMR) is 31% closer to Bayes than the document's ID-supervised student, on every seed, at 24k and 96k.",
+  "The document's own ID-supervised recipe wastes about a third of its excess risk: with the same IDs and bit-identical experts, a closed-form QDA plug-in gate is 33% better. The CE gate's error is exactly its asymptotic variance, not under-optimisation.",
+  "End-to-end MSE training started at the exact Bayes solution walks away to about 0.036 (12× the ID-supervised error) while its training MSE falls below the Bayes MSE. No gate ridge in [1e-8, 1e-4] fixes it, and K=10 is worse than K=7.",
+  "The loss type matters more than the IDs: MSE keeps a median 11% of the ID Fisher information about the gate, conditional NLL 63%. The NLL-trained gate (0.0034) is about 9× better than the MSE-trained gate (0.031) with the same true experts.",
+  "The CE-gate error matches its local-asymptotic prediction within about 4% at both 24k and 96k, whereas the MSE-trained gate is 2.6–3.6× worse than its own asymptotic prediction even at 96k.",
+  "One E2E fine-tuning run diverged to test error about 1.2e5 because its GMM initialisation contained a 0.03%-weight degenerate component whose gate coefficients made even a 1e-8 ridge dominate the objective."
+ ]
+}
