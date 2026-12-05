@@ -1,0 +1,4 @@
+L=16: covariance identity 1.33e-15; 5-bank loglik 2.67e-12 (rel 9.8e-15) weight 7.23e-14 mean 1.17e-13 var 1.45e-13; 7-hybrid mean 1.73e-14 (0.1s)
+L=64: covariance identity 5.62e-15; 5-bank loglik 1.33e-10 (rel 1.7e-13) weight 5.00e-13 mean 5.67e-13 var 4.31e-13; 7-hybrid mean 8.62e-14 (0.4s)
+L=256: covariance identity 2.55e-14; 5-bank loglik 2.61e-09 (rel 5.4e-13) weight 3.47e-13 mean 7.27e-13 var 6.64e-14; 7-hybrid mean 7.27e-13 (5.8s)
+L=1024: covariance identity 1.07e-13; 5-bank loglik 2.32e-08 (rel 1.2e-12) weight 2.52e-12 mean 4.76e-12 var 5.48e-13; 7-hybrid mean 4.76e-12 (33.4s)

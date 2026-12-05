@@ -1,0 +1,6 @@
+ar L=16: id-cost (between) = 0.015212 +- 0.000110; R_Bayes = 1.023263; check vs stored R_ref |diff| = 0.00e+00; 1.5s
+ar L=64: id-cost (between) = 0.003897 +- 0.000043; R_Bayes = 1.011947; check vs stored R_ref |diff| = 0.00e+00; 4.9s
+ar L=256: id-cost (between) = 0.001005 +- 0.000016; R_Bayes = 1.009056; check vs stored R_ref |diff| = 0.00e+00; 19.6s
+ar L=1024: id-cost (between) = 0.000257 +- 0.000006; R_Bayes = 1.008307; check vs stored R_ref |diff| = 0.00e+00; 182.5s
+sin L=16: id-cost (between) = 0.041254 +- 0.000059; R_Bayes = 0.153697; check vs stored R_ref |diff| = 0.00e+00; 5.3s
+sin L=64: id-cost (between) = 0.005987 +- 0.000008; R_Bayes = 0.109106; check vs stored R_ref |diff| = 0.00e+00; 22.8s

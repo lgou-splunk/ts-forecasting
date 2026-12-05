@@ -1,0 +1,156 @@
+{
+ "n_retested": 5,
+ "results": [
+  {
+   "spec": {
+    "index": 233,
+    "family": "generic",
+    "K": 5,
+    "L": 8,
+    "M": 3
+   },
+   "main_run_min_slack": 35.810700003279024,
+   "main_run_worst": "dict_lower",
+   "retest_ID_IS": 0.025368635976875446,
+   "retest_ID_IS_se": 2.9035857323796335e-05,
+   "retest_ID_MC": 0.02537073311589894,
+   "retest_ID_MC_se": 2.6809110544767642e-05,
+   "IS_vs_MC_z": -0.05306561512847494,
+   "implied_ID_from_regression": 0.02541246762261711,
+   "implied_vs_IS_z": 1.5095695385492853,
+   "retest_slacks": {
+    "seed_lower": 496.4143169259571,
+    "gcs_lower": 246.57753377102594,
+    "dict_lower": 115.49778365038674,
+    "seed_upper": 448.48725653906024,
+    "chernoff_upper": 386.2685819950172,
+    "genchernoff_upper": 348.30915517593644,
+    "regression_upper": 128.07056034137443
+   },
+   "retest_min_slack": 115.49778365038674,
+   "retest_regression_excess": 0.00367480687170913,
+   "retest_regression_excess_se": 7.4186317837003855e-06
+  },
+  {
+   "spec": {
+    "index": 183,
+    "family": "generic",
+    "K": 5,
+    "L": 4,
+    "M": 1
+   },
+   "main_run_min_slack": 36.48121747222796,
+   "main_run_worst": "regression_upper",
+   "retest_ID_IS": 0.11043683677222678,
+   "retest_ID_IS_se": 8.92549720299184e-05,
+   "retest_ID_MC": 0.11047101562321698,
+   "retest_ID_MC_se": 0.00014329365481788233,
+   "IS_vs_MC_z": -0.20245973972161135,
+   "implied_ID_from_regression": 0.11050393712475541,
+   "implied_vs_IS_z": 0.751782797110055,
+   "retest_slacks": {
+    "seed_lower": 1027.4061938022633,
+    "gcs_lower": 209.54150986637967,
+    "dict_lower": 160.81725651099188,
+    "seed_upper": 1690.5098332808388,
+    "chernoff_upper": 1542.3609660177106,
+    "genchernoff_upper": 986.0881860105812,
+    "regression_upper": 110.93740814859572
+   },
+   "retest_min_slack": 110.93740814859572,
+   "retest_regression_excess": 0.009834614908845919,
+   "retest_regression_excess_se": 3.0279404917435972e-05
+  },
+  {
+   "spec": {
+    "index": 57,
+    "family": "generic",
+    "K": 2,
+    "L": 8,
+    "M": 1
+   },
+   "main_run_min_slack": 32.331414990839725,
+   "main_run_worst": "dict_lower",
+   "retest_ID_IS": 3.026184052776807e-05,
+   "retest_ID_IS_se": 7.516558908845825e-08,
+   "retest_ID_MC": 2.895143219081089e-05,
+   "retest_ID_MC_se": 1.2481914336473012e-06,
+   "IS_vs_MC_z": 1.04794722348266,
+   "implied_ID_from_regression": 2.6356183044800823e-05,
+   "implied_vs_IS_z": -51.960711415045175,
+   "retest_slacks": {
+    "seed_lower": 399.1329462296872,
+    "gcs_lower": 103.359989543943,
+    "dict_lower": 100.70655379914538,
+    "seed_upper": 2204.834804958978,
+    "chernoff_upper": 437.00665254882176,
+    "genchernoff_upper": 437.00665254882176,
+    "regression_upper": 1008.8079394505007
+   },
+   "retest_min_slack": 100.70655379914538,
+   "retest_regression_excess": 7.973330052887786e-05,
+   "retest_regression_excess_se": 4.222807223033803e-06
+  },
+  {
+   "spec": {
+    "index": 284,
+    "family": "generic",
+    "K": 8,
+    "L": 4,
+    "M": 3
+   },
+   "main_run_min_slack": 1.514739499475655,
+   "main_run_worst": "regression_upper",
+   "retest_ID_IS": 0.028661190825308405,
+   "retest_ID_IS_se": 8.90334608816286e-06,
+   "retest_ID_MC": 0.028658686756519697,
+   "retest_ID_MC_se": 1.3127396460625038e-05,
+   "IS_vs_MC_z": 0.15786744072431041,
+   "implied_ID_from_regression": 0.028666243186477397,
+   "implied_vs_IS_z": 0.5674676822582084,
+   "retest_slacks": {
+    "seed_lower": 2159.2538963009592,
+    "gcs_lower": 139.71929926249786,
+    "dict_lower": 100.55980255126155,
+    "seed_upper": 6913.4254820168735,
+    "chernoff_upper": 6513.791511302814,
+    "genchernoff_upper": 2243.269059452098,
+    "regression_upper": 16.208803529352483
+   },
+   "retest_min_slack": 16.208803529352483,
+   "retest_regression_excess": 0.00013926022632786822,
+   "retest_regression_excess_se": 3.0520739800909253e-07
+  },
+  {
+   "spec": {
+    "index": 238,
+    "family": "generic",
+    "K": 8,
+    "L": 2,
+    "M": 1
+   },
+   "main_run_min_slack": -3.142027780787602,
+   "main_run_worst": "regression_upper",
+   "retest_ID_IS": 0.17851259331929714,
+   "retest_ID_IS_se": 5.5380223577061326e-05,
+   "retest_ID_MC": 0.17854382604689395,
+   "retest_ID_MC_se": 6.040279499030377e-05,
+   "IS_vs_MC_z": -0.3811288373464603,
+   "implied_ID_from_regression": 0.1786177220912785,
+   "implied_vs_IS_z": 1.8983089122972507,
+   "retest_slacks": {
+    "seed_lower": 1380.4895402505995,
+    "gcs_lower": 39.50431221670474,
+    "dict_lower": 7.1372435304771695,
+    "seed_upper": 9715.142681013667,
+    "chernoff_upper": 8328.630653896882,
+    "genchernoff_upper": 955.9725080753327,
+    "regression_upper": 2.3230336802209797
+   },
+   "retest_min_slack": 2.3230336802209797,
+   "retest_regression_excess": 2.3521352606330544e-05,
+   "retest_regression_excess_se": 3.205150559420073e-07
+  }
+ ],
+ "all_retest_min_slack_gt_m3": true
+}

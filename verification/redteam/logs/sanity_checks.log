@@ -1,0 +1,15 @@
+kernel white           max|diff| = 0.00e+00
+kernel AR_positive_OU  max|diff| = 0.00e+00
+kernel AR_negative     max|diff| = 3.47e-18
+kernel periodic        max|diff| = 0.00e+00
+kernel local_periodic  max|diff| = 0.00e+00
+kernel RBF             max|diff| = 0.00e+00
+kernel linear_trend    max|diff| = 0.00e+00
+LS-equivariance max error = 6.93e-13
+seasonal s=8 : [ 8.  9. 10. 11. 12. 13. 14. 15.]
+seasonal s=7 : [ 9. 10. 11. 12. 13. 14. 15.  9.]
+seasonal s=12: [ 4.  5.  6.  7.  8.  9. 10. 11.]
+local AR(1) on a line: [16. 17. 18. 19. 20. 21. 22. 23.]
+local AR(2) on geometric decay and drift on a line: OK
+bank-linear A shape (8, 16) R0 = 1.0493333334333332 Rlin = 0.7739203192753175
+ALL SANITY CHECKS PASSED

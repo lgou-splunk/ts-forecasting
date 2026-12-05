@@ -1,0 +1,8 @@
+host: vm | Linux 6.18.44-fc-v1252 | CPU: Intel(R) Xeon(R) Processor @ 2.10GHz x 4 vCPU | RAM: 15.7 GiB | Python 3.13.18
+check_A2_A3.py                   exit=0  wall=    0.2s  peak child RSS so far=     13 MB  -> logs_A2_A3.txt
+check_A4_A5_A6_symbolic.py       exit=0  wall=    3.8s  peak child RSS so far=     59 MB  -> logs_symbolic_A4_A5_A6.txt
+check_A5_A6_numeric.py           exit=0  wall=    7.4s  peak child RSS so far=    667 MB  -> logs_numeric_A5_A6.txt
+check_A7.py                      exit=0  wall=    8.3s  peak child RSS so far=   1002 MB  -> logs_A7.txt
+check_appA_symbolic.py           exit=0  wall=   14.2s  peak child RSS so far=   1002 MB  -> logs_appA_symbolic.txt
+check_appA_mc.py                 exit=0  wall=  101.4s  peak child RSS so far=   1408 MB  -> logs_appA_mc.txt
+total wall time 135.3s

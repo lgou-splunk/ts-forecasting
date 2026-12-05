@@ -1,0 +1,69 @@
+
+==============================================================================
+Environment (where this computation runs)
+==============================================================================
+  python         3.13.18
+  numpy          2.3.5
+  scipy          1.17.0
+  sklearn        1.9.1
+  machine        x86_64
+  system         Linux
+  kernel         6.18.44-fc-v1252
+  logical_cpus   4
+  mem_total      16473424 kB
+  blas_threads   2
+
+==============================================================================
+A. QDA posterior + Gaussian mixture regression (independent sklearn GMM)
+==============================================================================
+  n                          20000
+  max_abs_weight_diff        8.882e-15
+  max_abs_mean_diff          1.088e-14
+  max_abs_var_diag_diff      2.176e-14
+  mean_abs_mean              4.537e-01
+
+==============================================================================
+B. Kalman-filter bank (MMAE, Magill 1965) vs Gaussian conditioning
+==============================================================================
+  white            |dloglik|max=2.84e-14  |dpred|max=0.00e+00
+  AR_positive_OU   |dloglik|max=3.13e-13  |dpred|max=1.13e-14
+  AR_negative      |dloglik|max=6.25e-13  |dpred|max=1.20e-14
+  periodic         |dloglik|max=6.14e-12  |dpred|max=1.01e-13
+  linear_trend     |dloglik|max=6.25e-13  |dpred|max=1.13e-14
+  MMAE posterior weights vs document posterior (5-mechanism sub-bank): max|diff| = 1.99e-14
+  local_periodic (cos x RBF) and RBF have no exact finite-dimensional state-space form (only approximations, e.g. Hartikainen & Sarkka 2010).
+
+==============================================================================
+C. Feature and parameter counts (Sec. 6, 8.3)
+==============================================================================
+  features                                 153
+  gate_params                              1071
+  expert_params                            952
+  total                                    2023
+  gate_params_modulo_softmax_shift         918
+  total_identifiable                       1870
+  qda_free_params_per_class_cov_plus_mean  152
+
+==============================================================================
+D. KernelSynth is a finite Gaussian mixture: number of kernel programs
+==============================================================================
+  |bank|=33, J=5: ordered (kernel sequence, operator) programs = 635,799,615 (~6.36e+08); distinct covariances fewer (commutativity/duplicates), still >> 7
+  |bank|=34, J=5: ordered (kernel sequence, operator) programs = 737,817,034 (~7.38e+08); distinct covariances fewer (commutativity/duplicates), still >> 7
+
+==============================================================================
+E. Sec. 7.1 risk identity is distribution-free (exact, discrete law)
+==============================================================================
+  support=400, dims x=5, y=3; worst relative |exact - identity| over 5 random affine predictors = 4.35e-16
+
+==============================================================================
+F. Generative plug-in gate (QDA) vs document's discriminative ID-trained gate
+==============================================================================
+  regenerated prototype training set: max|OLS experts - saved| = 0.0e+00
+  doc_student_logistic_gate      E||g-m||^2/M = 0.00418 +- 0.00004
+  qda_plugin_gate_doc_experts    E||g-m||^2/M = 0.00280 +- 0.00001
+  zero_mean_generative_plugin    E||g-m||^2/M = 0.00260 +- 0.00001
+  paired doc_minus_qda            +0.00138 +- 0.00003
+  paired doc_minus_generative     +0.00158 +- 0.00003
+  zero-mean generative plug-in, 4 other training seeds (50k test windows): 0.00250, 0.00294, 0.00259, 0.00268
+
+wrote /home/user/ts-forecasting/verification/literature/prior_art_checks_results.json  (11.8 s)

@@ -1,0 +1,19 @@
+CK4: N = 300000 windows per mechanism, seed 13579, RFF features per window 64, df = 300
+   white           vs own kernel: max|S-Sigma| 0.0060  max|z| 3.00  mean z^2 0.93  Wald   281.4 (p=0.773);  power [noise 0.1 -> 0.11]: Wald     620.7 (p=1.6e-24)  [2s]
+   AR_pos          vs own kernel: max|S-Sigma| 0.0056  max|z| 2.56  mean z^2 0.64  Wald   281.0 (p=0.778);  power [phi 0.85 -> 0.855]: Wald    1743.2 (p=1.2e-201)  [6s]
+   AR_neg          vs own kernel: max|S-Sigma| 0.0049  max|z| 2.41  mean z^2 0.67  Wald   300.2 (p=0.485);  power [phi -0.85 -> -0.855]: Wald    1973.6 (p=1.2e-243)  [10s]
+   periodic        vs own kernel: max|S-Sigma| 0.0046  max|z| 1.62  mean z^2 0.41  Wald   301.2 (p=0.470);  power [period 8 -> 8.05]: Wald   86969.4 (p=0.0e+00)  [12s]
+   local_periodic  vs own kernel: max|S-Sigma| 0.0093  max|z| 3.29  mean z^2 1.01  Wald   303.5 (p=0.432);  power [envelope ell 12 -> 12.6]: Wald    6107.2 (p=0.0e+00)  [43s]
+   RBF             vs own kernel: max|S-Sigma| 0.0056  max|z| 2.25  mean z^2 0.91  Wald   280.0 (p=0.791);  power [ell 3 -> 3.03]: Wald     676.1 (p=4.7e-31)  [67s]
+   linear_trend    vs own kernel: max|S-Sigma| 0.0046  max|z| 2.72  mean z^2 2.15  Wald   292.7 (p=0.608);  power [slope var 0.4 -> 0.42]: Wald     608.4 (p=3.8e-23)  [77s]
+
+   comparison with the PROTOTYPE covariances (imported only now):
+   white           max|Sigma_proto - Sigma_mine| 0.0e+00; empirical vs proto: max|S-Sigma| 0.0060, max|z| 3.00, Wald 281.4 (p=0.773)
+   AR_positive_OU  max|Sigma_proto - Sigma_mine| 5.6e-17; empirical vs proto: max|S-Sigma| 0.0056, max|z| 2.56, Wald 281.0 (p=0.778)
+   AR_negative     max|Sigma_proto - Sigma_mine| 5.6e-17; empirical vs proto: max|S-Sigma| 0.0049, max|z| 2.41, Wald 300.2 (p=0.485)
+   periodic        max|Sigma_proto - Sigma_mine| 1.8e-15; empirical vs proto: max|S-Sigma| 0.0046, max|z| 1.62, Wald 301.2 (p=0.470)
+   local_periodic  max|Sigma_proto - Sigma_mine| 1.8e-15; empirical vs proto: max|S-Sigma| 0.0093, max|z| 3.29, Wald 303.5 (p=0.432)
+   RBF             max|Sigma_proto - Sigma_mine| 5.6e-17; empirical vs proto: max|S-Sigma| 0.0056, max|z| 2.25, Wald 280.0 (p=0.791)
+   linear_trend    max|Sigma_proto - Sigma_mine| 1.1e-16; empirical vs proto: max|S-Sigma| 0.0046, max|z| 2.72, Wald 292.7 (p=0.608)
+   pooled Wald over 7 mechanisms: 2039.9 on 2100 df, p = 0.823
+   elapsed 77s

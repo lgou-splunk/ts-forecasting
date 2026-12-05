@@ -1,0 +1,68 @@
+{
+  "g2": {
+    "n_test": 100000,
+    "rows": {
+      "doc_student (logistic gate + OLS experts)": {
+        "mean": 0.004193537644936634,
+        "se": 5.2232876058804246e-05,
+        "paired_diff_vs_doc": 0.0,
+        "paired_se": 0.0
+      },
+      "QDA gate + OLS experts": {
+        "mean": 0.0027760397537432866,
+        "se": 1.133458215153634e-05,
+        "paired_diff_vs_doc": 0.0014174978911933474,
+        "paired_se": 5.029720672993896e-05
+      },
+      "true posterior gate + OLS experts": {
+        "mean": 0.0024756694531075634,
+        "se": 9.909903682325093e-06,
+        "paired_diff_vs_doc": 0.0017178681918290704,
+        "paired_se": 5.146705514948978e-05
+      },
+      "logistic gate + true experts": {
+        "mean": 0.001753336527195437,
+        "se": 5.0531238199393235e-05,
+        "paired_diff_vs_doc": 0.002440201117741197,
+        "paired_se": 1.2234794194688538e-05
+      },
+      "QDA gate + true experts": {
+        "mean": 0.0003079734597378104,
+        "se": 5.511225496755323e-06,
+        "paired_diff_vs_doc": 0.0038855641851988235,
+        "paired_se": 5.116713746336185e-05
+      },
+      "Newton-converged logistic gate (reg 1e-05) + OLS experts": {
+        "mean": 0.004199162101061987,
+        "se": 5.2385303076045354e-05,
+        "paired_diff_vs_doc": -5.624456125353059e-06,
+        "paired_se": 8.347065575277678e-07
+      },
+      "Newton-converged logistic gate (reg 1e-09) + OLS experts": {
+        "mean": 0.004425500522505414,
+        "se": 5.900380242715101e-05,
+        "paired_diff_vs_doc": -0.00023196287756877936,
+        "paired_se": 1.0806959217926664e-05
+      }
+    },
+    "newton": {
+      "1e-05": {
+        "f_start": 0.33801830566346336,
+        "g_start": 6.342931798020706e-05,
+        "f_final": 0.3380159347679272,
+        "g_final": 4.714419193165053e-12,
+        "steps": 3,
+        "max_abs_gate_prob_change": 0.030616500348655262
+      },
+      "1e-09": {
+        "f_start": 0.331694608782351,
+        "g_start": 7.844507873337447e-05,
+        "f_final": 0.33101828682800355,
+        "g_final": 9.625743109043267e-16,
+        "steps": 5,
+        "max_abs_gate_prob_change": 0.25804192261474285
+      }
+    },
+    "seconds": 5.6
+  }
+}

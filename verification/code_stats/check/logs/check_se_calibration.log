@@ -1,0 +1,4 @@
+gated_mse                    SD across 120 sets 0.004629  mean reported SE 0.004804  ratio 0.964 (bootstrap SE 0.056)  mean 0.613384
+bayes_mse                    SD across 120 sets 0.004605  mean reported SE 0.004764  ratio 0.966 (bootstrap SE 0.055)  mean 0.609146
+paired_gated_minus_bayes     SD across 120 sets 0.000488  mean reported SE 0.000517  ratio 0.943 (bootstrap SE 0.053)  mean 0.004238
+bayes_history_integral       SD across 120 sets 0.002530  mean reported SE 0.002450  ratio 1.032 (bootstrap SE 0.058)  mean 0.608514

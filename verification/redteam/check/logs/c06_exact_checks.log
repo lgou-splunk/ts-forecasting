@@ -1,0 +1,26 @@
+(a) scale twins: exact TV and Bayes ID accuracy (equal priors)
+   c=1.25: TV = 0.4672   ID accuracy = 0.7336
+   c=1.50: TV = 0.7415   ID accuracy = 0.8707
+   c=2.00: TV = 0.9446   ID accuracy = 0.9723
+   c=3.00: TV = 0.9971   ID accuracy = 0.9986
+
+(b) AR+: E||Ax||^2/M = tr(B C^-1 B')/M = 0.278114; tr(S)/M = 0.821886; IC(rho=-1) = (1-rho)^2 * that / 4 = 0.278114
+
+(c) B3.2 construction: max|B_bar| = 0.0e+00; R_lin = R_0 = 1.7600; R_oracle = 1.3150; R_Bayes (MC) = 1.3429±0.0040; Bayes - zero = -0.4136±0.0034; MAP acc = 0.982
+
+(d) prior: R_0 = 1.049333, R_lin = 0.773920, certified best-linear gain = 26.2465%; doc's trained-linear gain = 26.1809%
+
+(e) entries of A_k 1 over the bank: min -0.962, max +1.152; per mechanism:
+     white  min +0.000 max +0.000
+     AR+    min +0.261 max +0.813
+     AR-    min -0.546 max +0.464
+     per8   min -0.000 max +0.000
+     locper min -0.962 max +1.152
+     RBF3   min +0.021 max +0.814
+     trend  min +0.943 max +0.964
+
+(f) trend prior restricted to t=-15..8: max|Sigma_L32 - Sigma_L16| = 0.3063; slope variance per step^2: L=16 0.00178 vs L=32 0.00042
+
+(g) B3.3: best-linear population risk with 2 lags 0.9281 vs 16 lags 0.7739 (more info helps); OLS fitted on n=40: exact risk 2 lags 1.0234, 16 lags 1.5681; paired (16 - 2) = +0.5447±0.0113 over 400 training sets
+
+(h) weights-only mismatch (true pi white-heavy 0.4): MC excess +0.0009±0.0001; E||m_P-m_Q||^2/M = 0.0009±0.0000 <= local chi2 bound 0.0011 <= global bound 0.145 (Delta=1.39)

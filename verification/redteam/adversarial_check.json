@@ -1,0 +1,223 @@
+{
+ "dimension": "redteam",
+ "report_path": "/home/user/ts-forecasting/verification/redteam/check",
+ "checks": [
+  {
+   "finding_id": "redteam-01",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "high",
+   "reasoning": "Method: static reading of the doc, plus numeric re-runs c02 and c07.\n\nThe label 'overclaimed' attributes a claim the doc does not make:\n- Line 7 disclaims novelty for standard probability, GP and MoE results.\n- Table row 6 (line 25) calls TSFM data design a research direction whose external validity is not yet established and which cannot be inferred from a toy example.\n- Line 30 itself asks whether this is merely the Bayes solution of a known prior.\n- Lines 369, 553 and 572 restrict every result to the specified generator.\n\nWhat the evidence actually does is confirm the doc's own top-priority risk R01 for forecasting use, and it reproduces:\n- Exp 1 reproduces byte for byte (sha256 46bf8ea5...4b93).\n- Independent panel c02 (seed 97531; best naive chosen on a separate sample, oracle-period seasonal naive excluded): the bank loses in the same 14 cases.\n- ETTh1 (c07, own windowing): OLS beats the best bank variant by 7.4% on OT (t=-2.61, 15 df), 33.0% on HUFL (t=-6.71) and 6.3% on LULL (t=-2.93). The LULL margin is not 10.3%, because the verifier's own tilted equivariant bank scores 0.1173.\n\nThe verifier's 'surviving' value proposition (a measurement and diagnostic instrument) is essentially the doc's own §11 items 1-6. The only assertive overreach is §11's title, which redteam-08 covers."
+  },
+  {
+   "finding_id": "redteam-02",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "medium",
+   "reasoning": "Method: numeric. Byte-identical reproduction of Exp 1, plus an independent re-implementation (c02: seed 97531, N=20000 per case, best naive selected on an independent 5000-window sample).\n\nB3.5 holds as written with no unstated condition, so 'verified_with_caveat' misapplies the rubric. The finding is a useful quantification, and its core reproduces: the same 14 cases lose at z>5 even without the oracle-period baseline. Examples: RW q=1 +5.028±0.079; level shift +0.936±0.016; periodic x5 +3.772±0.049.\n\nCorrections:\n1. The panel is not '21 out-of-bank processes'. It contains 2 in-bank rows and 3 rescaled in-bank mechanisms. The in-bank white 'loss' (+0.0085±0.0006; c02 +0.0095±0.0007) is the exact Bayes predictor's own subpopulation identification cost, not a misspecification failure.\n2. The P=7, P=12 and chirp gaps are quoted against seasonal naive at the TRUE period, which is oracle information. Against the best non-oracle naive (local AR3) they are +0.0317±0.0021, +0.6412±0.0073 and +0.0596±0.0024: still losses, but P=12 is +0.64 rather than +0.84.\n\nThe excess identity holds within Monte Carlo error (RW q=1: 4.8568 vs 4.9884, 1.7 SE)."
+  },
+  {
+   "finding_id": "redteam-03",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "reasoning": "Method: numeric (c03, seed 24680, N=20000, exact R_zero = tr(D)/M and R_oracle = tr(S)/M).\n\nThe R09 risk is confirmed:\n- P=12: bank minus AR3 = +0.6548±0.0067.\n- φ=+0.5 and -0.5 lose to the zero predictor by +0.0261 and +0.0201 (z≥9.7).\n- RBF ℓ=8 and ℓ=12 lose to last value by +0.056.\n- P=3, 4, 5, 6, 7, 10 and 14 lose to non-oracle naive with z≥9.\n\nTwo statements in the evidence are wrong:\n1. 'Skill capture is 0.98-0.99 at the bank's own values' is false for 2 of the 4 values. AR+0.85 is 0.939±0.018 (verifier's own log: 0.914) and RBF ℓ=3 is 0.821±0.017 (log: 0.863). Only AR-0.85 (1.002±0.019) and P=8 (0.983±0.007) are near 1.\n2. 'Every integer period 3-16 except 8 loses' is true only against seasonal naive at the true period. Against non-oracle naive the bank WINS at P=9 (-0.0807±0.0224) and P=16 (-0.1096±0.0394). So about 15, not 17, of the 32 off-grid points lose."
+  },
+  {
+   "finding_id": "redteam-04",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: exact computation plus Monte Carlo (c04, seed 13579, N=10000 per mechanism and scale).\n\nExact results:\n- Occam terms relative to white: trend +15.91, per8 +14.79.\n- On AR+ windows, E[l_white - l_AR+] = -6.979 at every scale c, because tr((P_w - P_a)C_a) = 0.\n- Its SD is 5.17 at c=1 and 129.22 at c=5. The verifier's Monte Carlo gave 127.45.\n\nMonte Carlo:\n- c=5: MAP accuracy 0.350, mean max weight 0.992, confidently wrong 0.614, realised/predicted variance 20.20.\n- c=0.2: realised/predicted variance 0.26; white windows +23.0% MSE, with trend weight 0.70 and per8 weight 0.25.\n\nThe §4 and §5 statements are model-internal, and no B3 item warns that w_k and V(x) become confidently wrong off-prior, so the caveat stands."
+  },
+  {
+   "finding_id": "redteam-05",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "low",
+   "reasoning": "Method: static reading, plus a numeric check (c07).\n\nThe doc's claim is correct, and it is already moment-based:\n- Table row 4 says the risk follows from known population moments ('已知总体矩').\n- Line 449 says the moment formulas do not require the mixture to be Gaussian.\n- The §7.1 proof uses orthogonality of the projection residual.\n- The prototype code states that an affine predictor's risk depends only on the joint first two moments.\n\nSo there is no unstated condition, and 'understates generality' is at most a wording nit.\n\nThe agreement to ≤3.6e-15 using test-split moments is a tautology on the empirical distribution. It checks code, but says nothing about real data.\n\nThe informative part reproduces and supports the doc's row-4 statement. Certificates built from validation moments, divided by the test MSE, give OLS 2.08 / 0.65 / 1.59 and global mean 0.17 / 0.95 / 5.01 (OT / HUFL / LULL)."
+  },
+  {
+   "finding_id": "redteam-06",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "low",
+   "reasoning": "Method: proof by definition, plus numeric re-run (c02).\n\nThe chain R_oracle ≤ R_Bayes ≤ R_lin ≤ R_0 is a statement about each distribution's own optimal predictors. The doc states it for the specified mixture (line 369, §12 bullet 4). Under Q it still holds for Q's own predictors.\n\nWhat 'reverses' is the ranking of the fixed P-optimal predictors evaluated under Q, which the chain never asserts. So the condition is stated in the doc, not missing.\n\nThe numbers reproduce: trend+season bank minus bankLin +0.3368±0.0041; periodic x5 +3.3312±0.0516. This is useful as a practical B3 note, not as a caveat to §7."
+  },
+  {
+   "finding_id": "redteam-07",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: exact computation (c06d) and an independent ETTh1 re-computation (c07: own copy of ETTh1 with sha256 f18de3ad...e066, own windowing).\n\n- Prior: R_0 = 1.049333 and R_lin = 0.773920, so the certified best-linear gain is 26.2465%. The trained linear model's gain is 26.1809%.\n- bankLin vs global mean: +74.52% / -9.51% / +47.46%.\n- RevIN+bankLin vs history mean: 16.3% / 3.9% / 5.7%.\n\nAll match the verifier."
+  },
+  {
+   "finding_id": "redteam-08",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: static reading, plus numeric spot-check (c07).\n\n'Unverifiable' is the right label. The doc itself marks TSFM data design as unestablished (table row 6), so the only defect is the assertive title of §11 ('能帮助').\n\nReproduced: seasonal naive at lag 24 on HUFL scores 0.7514 vs OLS 0.9861, while reading lags 17-24, i.e. outside the L=16 window."
+  },
+  {
+   "finding_id": "redteam-09",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: proof re-derived, plus exact computation (c06a, c06b).\n\nExact numbers:\n- Scale-twin TV is 0.4672, 0.7415, 0.9446 and 0.9971, so ID accuracy (1+TV)/2 is 0.7336 to 0.9986.\n- E||Ax||²/M = 0.278114, so the identification cost at ρ=-1 is 0.2781.\n\nCoarsest-partition proposition, re-derived:\n- After merging observational classes, the Gaussian exponents have pairwise non-constant differences.\n- So Σ_k π_k p_k(x)(h_k - H_B(k)) ≡ 0 forces every affine coefficient to vanish, by linear independence of P_i·e^{q_i}. I checked the differentiation-and-induction argument, including that the coefficients stay nonzero.\n\nThe doc's Appendix A.2 (line 740) already shows that R05 holds."
+  },
+  {
+   "finding_id": "redteam-10",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "reasoning": "Method: exact computation (c06a, c06b) and numeric checks (c07 [3]).\n\nThe core result is exact: scale twins have TV 0.4672 to 0.9971 with zero excess, and the break at the origin has TV = 0 with excess 0.278114.\n\nThe RevIN heavy-tail sentence is mostly an artifact:\n- With the verifier's SD floor of 1e-3, the mean normalised loss is 81 / 219 / 279 and the 1% smallest-SD windows carry 94.1 / 93.6 / 99.1% of it.\n- These figures come from 27-28 exactly-constant (quantised) histories per column. Excluding them, the means are 4.81 / 14.07 / 2.63 against medians of 1.73 / 1.13 / 1.51.\n- With a floor of 1e-2, the share drops to 10.6 / 9.7 / 51.5%.\n\nA real tail remains only for HUFL."
+  },
+  {
+   "finding_id": "redteam-11",
+   "outcome": "modified",
+   "reproduced": false,
+   "corrected_verdict": "prior_art",
+   "corrected_severity": "low",
+   "reasoning": "Method: literature and static reading.\n\nThe prior-art classification is right, but the attributed claim that the closed form is a contribution of this work is a strawman:\n- Line 7 disclaims academic novelty for standard probability, GP and MoE results.\n- Line 626 calls the work a unified validation prototype.\n- B4.8 asks reviewers to label standard results.\n\nThe valid remainder is that Appendix B should cite GMR, MoE, BMA and multi-process DLM literature.\n\nCitations spot-checked by web search:\n- West & Harrison (1997), chapter 12 is 'Multi-Process Models'. Confirmed.\n- Ghahramani & Jordan is NIPS 6: the 1993 conference, published in 1994."
+  },
+  {
+   "finding_id": "redteam-12",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: independent 2-D quadrature over (c, log s), plus Monte Carlo (c05).\n\n- The brute-force minimum-risk-equivariant (MRE) predictor E[y/s²|x]/E[1/s²|x] matches the 1/Q-tilted closed form to ≤2.5e-6.\n- The brute-force posterior mean matches P3's formula to ≤3.6e-5. The two rules differ by up to 0.115.\n- Under P3's own design (level ~ N(0, 10²), log-uniform scale, normalised loss, N=200000), tilted minus P3 = -0.00977±0.00029 (z=-34.1).\n\nStronger counterexample: the tilted rule equals x̄ + sd·g(x̃) to 1.9e-12, so it is itself a RevIN-type rule that beats P3. This refutes P3's corollary that RevIN plus any internal predictor cannot beat P3.\n\nScope: P3 is in rsi/seed/SEED_PROPOSITIONS.md, outside the document under review, so it should not count against the document."
+  },
+  {
+   "finding_id": "redteam-13",
+   "outcome": "modified",
+   "reproduced": true,
+   "reasoning": "Method: numeric checks (c04, c06e, c07, c08) and static reading.\n\nM2, M3 and M4 are valid and reproduce (c04). The other items need correction:\n- M1 is misframed (see redteam-06).\n- M5 does not apply to the doc's bank. Its 7 mechanisms have 7 distinct history laws and 7 distinct experts, so the coarsest predictive partition is the singletons and ID cross-entropy targets exactly the needed posterior. The doc already raises the general question as R05, and no trained model was run (F4).\n- M7 does not apply to the doc, which uses independent trajectories (lines 509, 551). For paired real-data comparisons the block/iid SE ratio is 1.3-2.2, not the 2.4-4.3 quoted, which applies to MSE levels on OT.\n- 'A_k1 ranges from 0 to 0.96' is wrong. Entries range from -0.962 to +1.152 (locper), and AR- alternates between -0.546 and 0.464; the verifier's own make_summary (6) shows this.\n- The list omits noise-level mismatch, which the verifier computed but did not report (see missed issues)."
+  },
+  {
+   "finding_id": "redteam-14",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "low",
+   "reasoning": "Method: numeric (c04, c02).\n\nB3.6 holds unconditionally, so the 'verified_with_caveat' label does not fit; the finding adds a useful quantification.\n\nReproduced:\n- On white windows, bank minus zero is +0.9% at c=1, +16.0% at c=0.5 (verifier: 17.1%) and +23.0% at c=0.2.\n- Saved student on white: +0.0159±0.0008.\n- Logistic map, bank minus zero: +0.0050±0.0004."
+  },
+  {
+   "finding_id": "redteam-15",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: numeric (c02). The saved trained_model.npz was loaded read-only and run on independent windows (seed 97531).\n\nThe student is worse than the best non-oracle naive (z>5) in the same 14 cases. Examples: RW q=1 +5.143±0.080; periodic P=12 vs AR3 +0.630±0.007."
+  },
+  {
+   "finding_id": "redteam-16",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: exact check (c06f).\n\nThe L=32 bank's trend covariance, restricted to t=-15..8, differs from the L=16 bank's by up to 0.306 (slope variance per step² 0.00042 vs 0.00178). So the family is not Kolmogorov-consistent, as B3.7 says.\n\nNuance: the cited 'excess 0.0145-0.0184' is mostly identification cost. The part caused by the L-dependent prior is the gap between the trend expert and the oracle in the verifier's exp4 log: 0 at L=16, rising to +0.0039 at L=64."
+  },
+  {
+   "finding_id": "redteam-17",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: proof plus exact computation (c06b).\n\nWith identical history laws, the posterior equals the prior. So every history-only classifier has accuracy exactly 1/2, and the gap R_Bayes - R_oracle = (1-ρ)²E||Ax||²/(4M) is irreducible. At ρ=-1 it equals 0.278114."
+  },
+  {
+   "finding_id": "redteam-18",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Method: exact computation plus Monte Carlo (c06c, seed 4711, N=200000).\n\n- B̄ = 0 exactly, so R_lin = R_0 = 1.7600.\n- R_oracle = 1.3150.\n- R_Bayes = 1.3429±0.0040.\n- Bayes minus zero predictor = -0.4136±0.0034.\n- MAP accuracy = 0.982."
+  },
+  {
+   "finding_id": "redteam-19",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "reasoning": "Method: numeric (c07 [4]) and exact computation (c06g).\n\nThe verdict is right, but the cited ETTh1 evidence is not significant and is cherry-picked. Paired AR2 minus AR1 with weekly-block SE:\n- OT: +0.265±0.247\n- HUFL: -175±135 (opposite sign)\n- LULL: +2495±2643\n\nReplacement example, exact under the prior: the best-linear risk with 16 lags (0.7739) is below that with 2 lags (0.9281). But OLS fitted on n=40 windows has exact population risk (via the §7.1 identity) of 1.5681 with 16 lags vs 1.0234 with 2 lags. Paired difference +0.5447±0.0113 over 400 training sets."
+  },
+  {
+   "finding_id": "redteam-20",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "info",
+   "reasoning": "Method: proof re-checked, plus numeric check (c06h, seed 4712).\n\n§12 bullet 4 is true as written; the χ² bound is an addition, not a missing condition.\n\nProof re-checked: m_P - m_Q = Σ_k w_Q,k (r_k - 1)(h_k - m_Q), followed by Cauchy-Schwarz, with r_k = ρ_k / E_wQ[ρ] lying in [e^-Δ, e^Δ].\n\nNumeric check with a white-heavy true prior (weight 0.4): excess 0.0009, local bound 0.0011, global bound 0.145. The chain of inequalities holds."
+  },
+  {
+   "finding_id": "redteam-21",
+   "outcome": "upheld",
+   "reproduced": false,
+   "reasoning": "Method: static reading. B3.1 and B3.4 are logical statements. The doc itself reports R_Bayes only as a Monte Carlo estimate (line 568). Nothing to recompute."
+  },
+  {
+   "finding_id": "summary-compute-environment",
+   "outcome": "modified",
+   "reproduced": true,
+   "reasoning": "Method: host inspection (c01, read from /proc and lscpu) and a reproduction run.\n\nThis answers the user's question about where the CPU and memory live. The verifier's facts are correct:\n- Kernel 6.18.44-fc-v1252.\n- 4 Intel Xeon vCPUs at 2.10 GHz.\n- 16,473,424 kB RAM.\n- No GPU device nodes.\n- Python 3.13.18, NumPy 2.3.5, SciPy 1.17.0.\n\nPrecision fix: the sandbox is not just a 'Linux container'.\n- The CPU 'hypervisor' flag is set, lscpu reports 'Hypervisor vendor: KVM', the kernel command line contains '--firecracker-init', and the hostname is 'vm'. Together these indicate a KVM-virtualised Firecracker microVM in the cloud.\n- There is no swap.\n- The machine is shared: load average was 4.6-6.2 when this check started.\n\nExp 1 reproduced byte-identically: 22-26 s wall time and 746 MB peak RSS (claimed: 20.8 s and 747 MB).\n\nThe statement that model inference runs elsewhere is consistent with no GPU and 16 GB RAM, but cannot be verified from inside the VM. The 147 s total for run_all.sh is not logged; my full check suite ran in 43 s."
+  }
+ ],
+ "missed_issues": [
+  {
+   "claim_ref": "summary Exp 1 ('21 out-of-bank processes'); redteam-02",
+   "issue": "The panel is mislabelled. Of the 21 cases, 2 are in-bank (the mixture and white alone) and 3 are in-bank mechanisms rescaled by 5. One of the 14 'failures' (in-bank white) is the exact Bayes predictor's own identification cost on a subpopulation of its prior.",
+   "severity": "low",
+   "evidence": "build_cases() in exp1_misspec.py labels these rows 'IN-BANK ...' and '... scaled x5'. In c02, with in-bank white kept separate, the out-of-bank count is 13 losses."
+  },
+  {
+   "claim_ref": "redteam-02, redteam-03, summary Exp 1c ('every integer period other than 8 loses to seasonal naive')",
+   "issue": "Seasonal naive at the TRUE period ('SNtrue') is counted as a naive baseline, although it uses oracle knowledge of the period. In Exp 1 the 14/21 count survives without it, but the quoted margins shrink. In Exp 1c the bank beats every non-oracle naive at P=9 and P=16.",
+   "severity": "low",
+   "evidence": "c02 (bank minus AR3): P=7 +0.0317±0.0021 (vs +0.1029 quoted); P=12 +0.6412±0.0073 (vs +0.8396); chirp +0.0596±0.0024. c03: P=9 -0.0807±0.0224; P=16 -0.1096±0.0394. The off-grid count of losses becomes about 15 of 32, not 17."
+  },
+  {
+   "claim_ref": "redteam-03 ('skill capture is 0.98-0.99 at the bank's own values')",
+   "issue": "False for AR+0.85 and RBF ℓ=3, which are confusable with each other.",
+   "severity": "low",
+   "evidence": "The verifier's own exp1c log gives 0.914 and 0.863. c03 gives 0.939±0.018 and 0.821±0.017. Only AR-0.85 (1.002) and P=8 (0.983) are near 1."
+  },
+  {
+   "claim_ref": "redteam-13 M4; new proposition 'RevIN algebra' notes ('A_k1 ranges from 0 to 0.96')",
+   "issue": "Wrong range for the level-preservation row sums.",
+   "severity": "low",
+   "evidence": "c06(e): entries run from -0.962 to +1.152 (locper); AR- runs from -0.546 to +0.464; trend from 0.943 to 0.964. The verifier's make_summary (6) prints the same values."
+  },
+  {
+   "claim_ref": "redteam-10; redteam-13 M4 (RevIN loss 'mean 81-279, 94-99% from the 1% smallest-SD windows')",
+   "issue": "The quoted magnitudes are an artifact of 27-28 exactly-constant (quantised) histories per column combined with the arbitrary SD floor of 1e-3.",
+   "severity": "low",
+   "evidence": "c07 [3]: excluding constant histories, means are 4.81 / 14.07 / 2.63 against medians 1.73 / 1.13 / 1.51. With a floor of 1e-2, the 1%-share is 10.6 / 9.7 / 51.5%."
+  },
+  {
+   "claim_ref": "redteam-19 (B3.3 evidence)",
+   "issue": "The cited ETTh1 local-AR evidence is not statistically significant and is cherry-picked; HUFL shows the opposite sign.",
+   "severity": "low",
+   "evidence": "c07 [4], AR2 minus AR1 with block SE: OT +0.265±0.247; HUFL -175±135; LULL +2495±2643. A clean exact example (c06g): OLS fitted on n=40 windows has risk 1.5681 with 16 lags vs 1.0234 with 2 lags (paired +0.5447±0.0113), although the best-linear risk is 0.7739 vs 0.9281."
+  },
+  {
+   "claim_ref": "summary Exp 3 / redteam-01 ('beats every bank variant by 7.4%, 33.0% and 10.3%')",
+   "issue": "On LULL the verifier's own tilted equivariant bank is the best bank variant, so the margin is 6.3%, not 10.3%. On OT the evidence is modest: t=-2.6 with 15 df.",
+   "severity": "low",
+   "evidence": "c07 [2]: LULL OLS 0.1099 vs tilted 0.1173, difference -0.0074±0.0025 (t=-2.93). OT difference -0.0013±0.0005 (t=-2.61). HUFL difference -0.4846±0.0722."
+  },
+  {
+   "claim_ref": "summary falsifier F3 ('any out-of-bank case worse than naive with z>5')",
+   "issue": "F3 is ill-posed. The exact Bayes predictor of the prior fails it on its own in-bank white subpopulation, so F3 cannot tell good priors from bad ones. It needs a pre-registered panel with a tolerance, or a deployment-weighted risk criterion.",
+   "severity": "medium",
+   "evidence": "In-bank white, bank minus zero predictor: +0.0085±0.0006 (z=13.6; verifier) and +0.0095±0.0007 (z=14.2; c02)."
+  },
+  {
+   "claim_ref": "summary 3(a) surviving value proposition, item 2 ('exact measurements' of prior-deployment mismatch: expert misfit, gate misallocation)",
+   "issue": "The transfer identity and the Jensen decomposition need m_Q = E_Q[y|x], which is unknown on real data. Only moments and calibration are measurable there, and the plug-in moment certificates are inaccurate. So 'exact measurement' of mismatch holds only for synthetic Q.",
+   "severity": "medium",
+   "evidence": "Verifier's exp3 and c07 [6]: certificates built from validation moments, divided by test MSE, range from 0.17 to 5.01 (OLS 2.08 / 0.65 / 1.59)."
+  },
+  {
+   "claim_ref": "task item 4 (B3 completeness); redteam-13",
+   "issue": "Noise-level (SNR) mismatch is a missing B3 caveat. The verifier computed it (exp4 part 2) but did not report it. With true noise variance 1.0, the in-bank period-8 sinusoid is predicted barely better than zero, because its gate weight collapses.",
+   "severity": "medium",
+   "evidence": "c08 (seed 112358, N=20000). per8 with ν=1.0: oracle 1.1164, bank 1.9239±0.0086 (+72%), zero 2.0070, mean weight on per8 0.010. per8 with ν=0.3: +72%, weight 0.305. AR+ with ν=1.0: +8%, weight 0.167. The verifier's exp4 gives +0.7956 and 0.010."
+  },
+  {
+   "claim_ref": "verdict labels of redteam-01/-02/-05/-06/-14/-20",
+   "issue": "The verifier repeatedly uses 'overclaimed' or 'verified_with_caveat' for statements the doc already qualifies. This makes the doc look more overclaiming than it is, although the numbers themselves largely reproduce.",
+   "severity": "medium",
+   "evidence": "Qualifiers in the doc: line 7 (no novelty claim); line 23 (certificate from known population moments); line 25 (TSFM design untested); line 369 (proof only for the specified generator); line 449 (moment formulas need no Gaussianity); lines 553 and 570-572; §12 bullet 4 (line 607); B4.8 (line 687)."
+  }
+ ]
+}

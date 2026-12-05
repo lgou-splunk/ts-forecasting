@@ -1,0 +1,144 @@
+{
+ "env": {
+  "python": "3.13.18",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "blas_threads": "2",
+  "nproc": 4,
+  "load_avg": [
+   4.11669921875,
+   3.1025390625,
+   2.748046875
+  ]
+ },
+ "S1": {
+  "c1_equals_file": false,
+  "c1_rstrip_equals_file_rstrip": true,
+  "len_c1": 17526,
+  "len_file": 17525,
+  "n_diff_lines": 4,
+  "file_tail": "'\\n    main()\\n'",
+  "c1_tail": "'    main()\\n\\n'"
+ },
+ "S2": {
+  "n_numbers": 25,
+  "n_ok": 25,
+  "mismatches": [],
+  "persistence_in_json": 1.6894785633064064,
+  "persistence_in_table": false
+ },
+ "S3": {
+  "expert_slope_nonzeros_per_mechanism": {
+   "white": 0,
+   "AR_positive_OU": 128,
+   "AR_negative": 128,
+   "periodic": 96,
+   "local_periodic": 128,
+   "RBF": 128,
+   "linear_trend": 128
+  },
+  "expert_slope_nonzeros_total": 736,
+  "A_white_max_abs": 0.0,
+  "gate_nonzeros": {
+   "raw (as exact_gate_coefficients)": 807,
+   "white column as reference": 790,
+   "class-centred (min-norm)": 959
+  },
+  "gate_min_nonzeros_over_reference_class": {
+   "count": 749,
+   "reference": "AR_positive_OU"
+  },
+  "gate_linear_rows_max_abs": 0.0,
+  "periodic_precision_at_lags_2_6_10_14_max_abs": 1.2910211314306848e-14,
+  "periodic_precision_n_such_pairs": 32,
+  "periodic_precision_other_offdiag_min_abs": 0.8729713339144012,
+  "verifier_claim_nonzero_total": 1718,
+  "exact_solution_nonzero_total_white_reference": 1526
+ },
+ "S4": {
+  "B_white_nonzeros": 0,
+  "mean_on_adversarial_inputs_max_abs": 0.0,
+  "variance_assertion_passes_correct": true,
+  "variance_assertion_passes_S_without_noise": false,
+  "variance_assertion_passes_model_noise_0p12": false
+ },
+ "S5": {
+  "missing_regulariser_directional_error": 7.18859565236951e-08,
+  "bias_row_penalty_mismatch_directional_error": 6.301695409175354e-10,
+  "threshold": 1e-07,
+  "verifier_reported": {
+   "G1": 7.19e-08,
+   "G2": 6.41e-10
+  }
+ },
+ "S6": {
+  "white": 0.0,
+  "AR_positive_OU": 13.19858876492285,
+  "AR_negative": 13.19858876492285,
+  "periodic": 54.3470893777169,
+  "local_periodic": 43.24016070200841,
+  "RBF": 38.35115051492457,
+  "linear_trend": 54.03602111408229
+ },
+ "S7": {
+  "sandwich_constant_exact": 16.21598877908132,
+  "homoscedastic_constant": 13.156645427680397,
+  "max_abs_E_x_e": 1.1102230246251565e-16,
+  "R0": 1.0493333334333332,
+  "Rlin": 0.7739203192753175,
+  "Roracle": 0.5883205228602485,
+  "verifier_MC_constant": 16.253
+ },
+ "S8": {
+  "gated_reload_max_abs_diff_20k": 0.0,
+  "linear_reload_max_abs_diff_20k": 0.0,
+  "gated_mse_matches_json": 1.0
+ },
+ "S9": {
+  "max_abs_w_indep_vs_code": 9.43689570931383e-15,
+  "max_abs_logw_indep_vs_gate_all20k": 5.684341886080801e-13,
+  "max_abs_logw_indep_vs_code_finite": 7.958078640513122e-13,
+  "frac_rows_with_underflow_w_eq_0": 0.00035,
+  "frac_rows_min_w_below_1e12": 0.7103,
+  "min_log_w": -945.0798952793555
+ },
+ "S10": {
+  "paired": {
+   "gated-bayes": [
+    0.0038094643233708573,
+    0.0005068162900094287
+   ],
+   "bayes-oracle": [
+    0.019871642822205854,
+    0.0010915358259853923
+   ],
+   "lin_trained-lin_formula": [
+    0.0006091527637791216,
+    0.00017569210190243148
+   ]
+  },
+  "marginal_95ci": {
+   "bayes": [
+    0.5930972163948571,
+    0.6116093458254845
+   ],
+   "gated": [
+    0.5968202968341293,
+    0.6155051940329538
+   ],
+   "oracle": [
+    0.5734559666788853,
+    0.5915073098970446
+   ],
+   "lin_formula": [
+    0.7602267399810229,
+    0.781282681298833
+   ],
+   "lin_trained": [
+    0.7608265638287378,
+    0.7819011629786762
+   ]
+  },
+  "bars_overlap_gated_bayes": true
+ }
+}

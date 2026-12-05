@@ -1,0 +1,83 @@
+{
+  "S1": {
+    "code_identical_modulo_trailing_whitespace": true,
+    "code_identical_bytewise": false,
+    "c3_json_identical": true
+  },
+  "S2": {
+    "all_match": true,
+    "n_numbers": 25,
+    "mismatches": []
+  },
+  "S3": {
+    "features": 153,
+    "gate": 1071,
+    "experts": 952,
+    "total": 2023,
+    "linear": 136,
+    "gate_identifiable": 918,
+    "exact_solution_nonzero_gate": 822,
+    "exact_solution_nonzero_experts": 896
+  },
+  "S4": {
+    "max_abs_diff": 0.0,
+    "predict_from_saved_called_in_main": false
+  },
+  "S5": {
+    "gated-bayes": {
+      "mean": 0.0038094643233708573,
+      "paired_se": 0.0005068162900094287,
+      "marginal_se_a": 0.004766555407863405,
+      "marginal_se_b": 0.004722481997609036
+    },
+    "bayes-oracle": {
+      "mean": 0.019871642822205854,
+      "paired_se": 0.0010915358259853923,
+      "marginal_se_a": 0.004722481997609036,
+      "marginal_se_b": 0.004604934494428364
+    },
+    "lin_formula-bayes": {
+      "mean": 0.16840142952975712,
+      "paired_se": 0.002741851559134794,
+      "marginal_se_a": 0.005371413601482212,
+      "marginal_se_b": 0.004722481997609036
+    },
+    "lin_trained-lin_formula": {
+      "mean": 0.0006091527637791216,
+      "paired_se": 0.00017569210190243148,
+      "marginal_se_a": 0.005376173252535311,
+      "marginal_se_b": 0.005371413601482212
+    },
+    "penalty_formula": 0.0006879620332701299,
+    "direct_risk_minus_formula": -2.0111950299606107e-16
+  },
+  "S6": {
+    "max_abs_w_code_vs_scipy": 3.608224830031759e-14,
+    "max_abs_logw_code_vs_scipy": 2.8421709430404007e-12,
+    "max_abs_w_gate_vs_posterior_all20k": 2.020605904817785e-14,
+    "max_abs_logw_gate_vs_code_all20k": 1.0231815394945443e-12,
+    "frac_rows_min_weight_below_1e12": 0.7103
+  },
+  "S7": {
+    "B_white_max_abs": 0.0,
+    "A_white_max_abs": 0.0,
+    "control_mean_on_non_white_inputs": 0.0,
+    "control_var_minus_1p1": 0.0
+  },
+  "S8": {
+    "spawn_keys": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ],
+    "entropy_same": true,
+    "max_abs_offdiag_corr_200k": 0.001758160472120526,
+    "identical_first_state": false
+  }
+}

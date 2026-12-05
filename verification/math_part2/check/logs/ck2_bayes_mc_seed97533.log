@@ -1,0 +1,69 @@
+   ... stratum white done (5s)
+   ... stratum AR_pos done (11s)
+   ... stratum AR_neg done (17s)
+   ... stratum periodic done (23s)
+   ... stratum local_periodic done (29s)
+   ... stratum RBF done (38s)
+   ... stratum linear_trend done (45s)
+================================================================================================
+CK2  R_Bayes with fresh histories: stratified 7 x 400000 = 2800000 + plain 50000; seed 97533
+================================================================================================
+   R_oracle (closed form)                        = 0.588321
+   R_Bayes stratified E[trV]/M                   = 0.608809 +- 0.000065
+   R_Bayes control variate R_oracle + E[ident]   = 0.608720 +- 0.000026
+   R_Bayes plain E[trV]/M                        = 0.607134 +- 0.001548   (per-history SD 0.3462; implied SE at n=20000: 0.00245)
+   per-history SD of ident (plain sample) = 0.0445; variance ratio trV/ident = 60.6; CV SE at n=20000: 0.00031
+   realized E||y - m||^2/M (stratified)          = 0.608584 +- 0.000339; paired sqerr - trV = -2.25e-04 +- 3.44e-04
+   within part E[sum w_k trS_k]/M                = 0.588409 +- 0.000059 (closed form 0.588321, z = +1.50)
+   doc history-integral estimate  0.609905 +- 0.002452: minus R_Bayes(CV) = +0.001185, z = +0.48
+   doc Bayes test MSE             0.602353 +- 0.004722: minus R_Bayes(CV) = -0.006367, z = -1.35
+   verifier's R_Bayes 0.608656 +- 0.000021 vs this run 0.608720 +- 0.000026: z = +1.90
+   identification cost = 0.020399 +- 0.000026  (3.4% of R_Bayes; 11.0% of R_lin - R_oracle)
+
+   pairwise identification cost E[w_k w_j ||m_k - m_j||^2]/M (sorted):
+     periodic       -local_periodic  0.004641 +- 0.000008  share  22.8%  cum  22.8%
+     RBF            -linear_trend    0.003747 +- 0.000012  share  18.4%  cum  41.1%
+     AR_pos         -RBF             0.002680 +- 0.000005  share  13.1%  cum  54.3%
+     local_periodic -RBF             0.002461 +- 0.000012  share  12.1%  cum  66.3%
+     AR_pos         -local_periodic  0.001591 +- 0.000008  share   7.8%  cum  74.1%
+     AR_pos         -linear_trend    0.001581 +- 0.000006  share   7.7%  cum  81.9%
+     white          -AR_neg          0.001051 +- 0.000005  share   5.2%  cum  87.0%
+     white          -AR_pos          0.001020 +- 0.000005  share   5.0%  cum  92.0%
+     sum of 21 pairs = 0.020399  (ident = 0.020399; |diff| = 8.7e-17)
+   per-stratum E[ident | Z=k] (+- SE) and E[trV/M | Z=k]:
+     white           ident 0.00672 +- 0.00004   trV 1.08189 +- 0.00010
+     AR_pos          ident 0.02536 +- 0.00008   trV 0.81743 +- 0.00019
+     AR_neg          ident 0.00589 +- 0.00003   trV 0.83345 +- 0.00010
+     periodic        ident 0.02140 +- 0.00004   trV 0.18165 +- 0.00012
+     local_periodic  ident 0.03184 +- 0.00009   trV 0.31754 +- 0.00020
+     RBF             ident 0.02748 +- 0.00009   trV 0.79253 +- 0.00022
+     linear_trend    ident 0.02411 +- 0.00008   trV 0.23717 +- 0.00023
+   confusion E[w_j | Z=k] (rows k):
+     white           0.916 0.039 0.041 0.000 0.002 0.001 0.000
+     AR_pos          0.039 0.669 0.009 0.005 0.017 0.220 0.041
+     AR_neg          0.041 0.009 0.941 0.002 0.002 0.001 0.005
+     periodic        0.000 0.006 0.002 0.770 0.191 0.008 0.023
+     local_periodic  0.002 0.017 0.002 0.190 0.758 0.022 0.009
+     RBF             0.001 0.220 0.001 0.008 0.022 0.691 0.057
+     linear_trend    0.000 0.041 0.005 0.023 0.009 0.057 0.865
+
+================================================================================================
+CK2  trained students (saved coefficients) on the same fresh histories
+================================================================================================
+   apx_gated                    = 0.004198 +- 0.000009
+   apx_gate_lin0                = 0.004025 +- 0.000009
+   apx_int0                     = 0.004045 +- 0.000009
+   apx_both0                    = 0.003862 +- 0.000009
+   apx_odd                      = 0.003851 +- 0.000009
+   apx_exactgate_trainedexp     = 0.002492 +- 0.000002
+   apx_trainedgate_exactexp     = 0.001734 +- 0.000009
+   KL_w_q                       = 0.019586 +- 0.000036
+   paired d_both0_minus_gated      = -3.366e-04 +- 3.3e-06  (-8.0% of the approximation term; -0.055% of the student's population risk)
+   paired d_odd_minus_gated        = -3.468e-04 +- 3.3e-06  (-8.3% of the approximation term; -0.057% of the student's population risk)
+   R(gated) = R_Bayes + apx = 0.612918; realized 0.612787 +- 0.000342; share of (R_lin - R_Bayes) closed = 0.9746
+   gate rows: linear-row RMS 0.105 (max 0.295); quadratic-row RMS 0.807; max |b_hat| 0.038; max_row |sum_k W| = 1.2e-12
+   P1 certificate (closed form) 0.002998 >= MC apx(exact gate + trained experts) 0.002492
+   P1b: E apx(trained gate + exact experts) 0.001734 <= E l1-bound 0.026920 <= E KL-bound 0.044434; pointwise holds on all (abs tol 1e-13 for KL round-off): True
+   trained linear: MC risk 0.774804 +- 0.000402 vs 7.1 closed form 0.774608281 (z = +0.49); apx 0.166036 +- 0.000115 vs R(g_hat) - R_Bayes = 0.165888
+
+   elapsed 46s

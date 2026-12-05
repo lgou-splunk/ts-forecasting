@@ -6,3 +6,6 @@ __pycache__/
 *.csv
 !original/**/*.csv
 *.npz.tmp
+# large regenerable per-window loss arrays from round-1 realdata runs
+rsi/round_01/realdata/*_losses*.npz
+rsi/round_01/realdata/diagnostics_shape_ll.npz

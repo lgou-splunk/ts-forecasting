@@ -1,0 +1,68 @@
+{
+  "n_train": 24000,
+  "seed": 0,
+  "results": {
+    "exact_gate": {
+      "train_CE": 0.3454096465360597,
+      "norm2_std_centered": 1195.9972352307989,
+      "approx_true_experts": 3.351924229912544e-30,
+      "approx_true_experts_se": 2.0087311601982326e-32,
+      "approx_ols_experts": 0.0023982981794569203,
+      "approx_ols_experts_se": 6.733419470695732e-06
+    },
+    "prototype_train_gate_lam1e-5_it800": {
+      "train_CE": 0.3250317466633071,
+      "norm2_std_centered": 1287.7221230197265,
+      "approx_true_experts": 0.0018090180459921618,
+      "approx_true_experts_se": 3.0306941110900867e-05,
+      "approx_ols_experts": 0.0042360983921735625,
+      "approx_ols_experts_se": 3.2021626375012565e-05,
+      "nit": 626,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+    },
+    "centred_lam1e-05_tight": {
+      "train_CE": 0.3250264733182161,
+      "norm2_std_centered": 1288.568924350549,
+      "approx_true_experts": 0.00181017539407056,
+      "approx_true_experts_se": 3.0307984363058743e-05,
+      "approx_ols_experts": 0.004237168899534964,
+      "approx_ols_experts_se": 3.2023235238222315e-05,
+      "nit": 1717,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "fun": 0.3314693179399689
+    },
+    "centred_lam1e-06_tight": {
+      "train_CE": 0.3243982615869468,
+      "norm2_std_centered": 1537.014151334359,
+      "approx_true_experts": 0.0019687237188131834,
+      "approx_true_experts_se": 3.341943227358965e-05,
+      "approx_ols_experts": 0.004423691379976254,
+      "approx_ols_experts_se": 3.522978143434876e-05,
+      "nit": 1932,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "fun": 0.3251667686626139
+    },
+    "centred_lam1e-07_tight": {
+      "train_CE": 0.32438871355585336,
+      "norm2_std_centered": 1572.1116774503141,
+      "approx_true_experts": 0.0019931967018249038,
+      "approx_true_experts_se": 3.389563830525557e-05,
+      "approx_ols_experts": 0.004451537202101695,
+      "approx_ols_experts_se": 3.5717280667197766e-05,
+      "nit": 1983,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "fun": 0.3244673191397259
+    },
+    "centred_lam0_tight": {
+      "train_CE": 0.32438861173203987,
+      "norm2_std_centered": 1576.186314797768,
+      "approx_true_experts": 0.0019960572654747818,
+      "approx_true_experts_se": 3.395128373473482e-05,
+      "approx_ols_experts": 0.004454782246605571,
+      "approx_ols_experts_se": 3.577421092565161e-05,
+      "nit": 2044,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "fun": 0.32438861173203987
+    }
+  }
+}

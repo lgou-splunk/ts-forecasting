@@ -1,0 +1,52 @@
+n=  3000 R=200: linear penalty 0.00539276 +- 5.8e-05 (sd 0.00082) vs c/n 0.00540533 ratio 0.9977 z -0.22 | expert excess 0.0244374 +- 0.00014 (sd 0.002) vs theory 0.0243799 ratio 1.0024 z +0.41  [2s]
+n=  6000 R=200: linear penalty 0.00274505 +- 3e-05 (sd 0.00043) vs c/n 0.00270266 ratio 1.0157 z +1.40 | expert excess 0.0120897 +- 7.5e-05 (sd 0.0011) vs theory 0.0119331 ratio 1.0131 z +2.10  [5s]
+n= 12000 R=200: linear penalty 0.00135736 +- 1.5e-05 (sd 0.00022) vs c/n 0.00135133 ratio 1.0045 z +0.39 | expert excess 0.00587615 +- 3.4e-05 (sd 0.00048) vs theory 0.00590289 ratio 0.9955 z -0.78  [14s]
+n= 24000 R=200: linear penalty 0.000678773 +- 6.6e-06 (sd 9.3e-05) vs c/n 0.000675666 ratio 1.0046 z +0.47 | expert excess 0.00295044 +- 1.8e-05 (sd 0.00026) vs theory 0.00293314 ratio 1.0059 z +0.94  [29s]
+n= 48000 R=200: linear penalty 0.000334991 +- 3.5e-06 (sd 5e-05) vs c/n 0.000337833 ratio 0.9916 z -0.81 | expert excess 0.00147148 +- 9.1e-06 (sd 0.00013) vs theory 0.00146291 ratio 1.0059 z +0.94  [58s]
+n= 96000 R=200: linear penalty 0.000170793 +- 1.9e-06 (sd 2.7e-05) vs c/n 0.000168917 ratio 1.0111 z +0.99 | expert excess 0.000729033 +- 4.6e-06 (sd 6.5e-05) vs theory 0.000730198 ratio 0.9984 z -0.25  [98s]
+verifier's replicate means vs theory: {
+ "3000": {
+  "reps": 5,
+  "expert_ratio": 0.9556781903118596,
+  "expert_z": -0.927673529860272,
+  "linear_ratio_exact_c": 1.0430534293210094,
+  "linear_z_exact_c": 0.553164926027954
+ },
+ "6000": {
+  "reps": 5,
+  "expert_ratio": 0.9523529533112327,
+  "expert_z": -2.741926313339817,
+  "linear_ratio_exact_c": 0.8921581000389723,
+  "linear_z_exact_c": -2.064061913173246
+ },
+ "12000": {
+  "reps": 5,
+  "expert_ratio": 0.9747013357640177,
+  "expert_z": -1.0213975977305207,
+  "linear_ratio_exact_c": 1.007395983882753,
+  "linear_z_exact_c": 0.05798357131840775
+ },
+ "24000": {
+  "reps": 20,
+  "expert_ratio": 0.9775149118345094,
+  "expert_z": -1.3651172292269207,
+  "linear_ratio_exact_c": 0.9305639627722708,
+  "linear_z_exact_c": -2.1001863273840566
+ },
+ "48000": {
+  "reps": 5,
+  "expert_ratio": 0.972518221881788,
+  "expert_z": -1.5253610899447396,
+  "linear_ratio_exact_c": 1.011100733691181,
+  "linear_z_exact_c": 0.13171851087614933
+ },
+ "96000": {
+  "reps": 5,
+  "expert_ratio": 0.939265019582765,
+  "expert_z": -1.5797583031663391,
+  "linear_ratio_exact_c": 0.998223096461264,
+  "linear_z_exact_c": -0.020038004042742714
+ }
+}
+Stouffer z of the verifier's 6 expert-theory deviations: -3.74
+wrote results/check_ols_theory.json (98s)

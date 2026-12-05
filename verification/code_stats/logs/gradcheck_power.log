@@ -1,0 +1,7 @@
+G0_none                                    at prototype point: err=1.09e-11 caught=False | at optimum: err=7.19e-15 caught=False
+G1_regularizer_missing_in_gradient         at prototype point: err=7.19e-08 caught=False | at optimum: err=9.16e-06 caught=True
+G2_bias_row_penalized_in_gradient_only     at prototype point: err=6.41e-10 caught=False | at optimum: err=5.77e-06 caught=True
+G3_uniform_probs_in_gradient               at prototype point: err=6.75e-04 caught=True | at optimum: err=4.90e-03 caught=True
+G4_gradient_scaled_1.001                   at prototype point: err=4.24e-06 caught=True | at optimum: err=1.00e-08 caught=False
+G5_one_coordinate_off_by_1e-3              at prototype point: err=2.22e-07 caught=True | at optimum: err=2.22e-07 caught=True
+G6_one_coordinate_off_by_1e-5              at prototype point: err=2.21e-09 caught=False | at optimum: err=2.22e-09 caught=False

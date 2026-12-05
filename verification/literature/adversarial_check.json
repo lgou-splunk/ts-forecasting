@@ -1,0 +1,267 @@
+{
+ "dimension": "literature",
+ "report_path": "/home/user/ts-forecasting/verification/literature/check/adv_checks.log",
+ "checks": [
+  {
+   "finding_id": "summary-compute-location",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Answers the user's question (where the CPU and memory work happens). Method: static inspection of the machine (adv_checks.log section 0).\n\nAll numeric work, the verifier's and mine, ran inside this session's cloud sandbox:\n- a Linux guest VM (kernel 6.18.44-fc-v1252, Firecracker-style; the CPU reports the 'hypervisor' flag), with a container layer (systemd-detect-virt prints 'docker');\n- 4 vCPUs of an Intel Xeon @ 2.10GHz with AVX-512;\n- MemTotal 16,473,424 kB (about 16 GB RAM) and a 252 GB virtual disk;\n- no GPU device nodes; BLAS capped at 2 threads;\n- shared with another agent (load average 6-7 at my first check).\n\nNothing ran on the user's own computer. The language model's own reasoning runs on Anthropic's servers; only the tool commands (Python/numpy/scipy/sympy) execute in this VM.\n\nRuntimes: adv_checks.py 55-87 s, adv_gate.py g2 6 s, g3 51 s.\n\nWeb evidence came only through the WebSearch/WebFetch tools. arxiv.org, neurips.cc and research.google do not resolve from this session. arxiv.org must be allowed in the session's network settings before paper full texts can be read.\n\nNo Markdown report was written (subagent policy forbids report .md files). Long-form reasoning is in these entries, and every cited number is printed in the logs listed below."
+  },
+  {
+   "finding_id": "literature-R01-core-chain",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric, independent of the verifier's code:\n- Covariances rebuilt from the textual spec match the prototype to 3.5e-18.\n- scipy.stats log-densities plus np.linalg.solve Schur complements reproduce the document's w_k, m and diag V to 3.3e-14, 3.9e-14 and 6.2e-14 (n=5000, seed 777202612; adv_checks.log s1).\n- Different state-space realisations match to <=1.1e-13 (s2).\n\nLiterature: Xu, Jordan & Hinton (NIPS 7, pp. 633-640) and Lin & Lee (PMLR 235:30135-30188) are confirmed by search. The prior_art verdict stands.\n\nCaveat: the document already pre-empts part of R01. Line 7 says GP conditioning and MoE are standard; line 687 (B4 item 8) names Bayesian model averaging, MoE and linear projection as existing theory. The finding's added value is the specific names (GMR, QDA, MMAE, CWM) and the citations. The prior-art map also misses the forecasting-literature ancestor: Harrison & Stevens multi-process models (see missed_issues)."
+  },
+  {
+   "finding_id": "literature-sec5-gmr-cwm-mmae",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof:\n- p(y|x) = sum_k P(Z=k|x) p(y|x,Z=k).\n- Total expectation gives m(x); total covariance gives V(x) = sum_k w_k[S_k + (m_k-m)(m_k-m)^T].\n- E_x w_k(x) = pi_k turns E_x tr V/M into R_oracle plus the identification term.\n\nThis is exactly the GMR conditional mean and covariance. Numeric confirmation is in s1 (max |dm| = 3.9e-14). The verifier's GMR, CWM, MMAE and BMA identifications are correct."
+  },
+  {
+   "finding_id": "literature-sec4-sec6-qda-moe",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof of the function-class claim:\n- Given any softmax of quadratics x^T Q_k x + q_k^T x + c_k, subtract a common c x^T x so that every Q_k - cI is negative definite. The softmax does not change.\n- Set P_k = -2(Q_k - cI) > 0 and mu_k = P_k^{-1} q_k, and absorb the constants into positive priors pi_k.\n- So 'quadratic-feature softmax gate' and 'QDA posterior / Xu-Jordan-Hinton normalised-Gaussian gate' are the same function class.\n\nCounts (s4): the generative parameterisation has 7*152+6 = 1070 parameters over a 918-dimensional class (152-dimensional redundancy). The feature matrix has rank 153 on the training set. Xu, Jordan & Hinton pp. 633-640 is confirmed."
+  },
+  {
+   "finding_id": "literature-sec3-kalman-mmae",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric check (s2, n=4000 each) with realisations different from the verifier's:\n- periodic as the companion recursion f_t = 2cos(w) f_{t-1} - f_{t-2}, P0 = [[1, cos w], [cos w, 1]], Q = 0: |dloglik| 1.07e-13, |dpred| 2.62e-14;\n- trend as level + slope/15 with P0 = [[1, -0.4], [-0.4, 0.4]]: 3.73e-14 and 3.55e-15;\n- AR(-0.85): 3.20e-14 and 2.66e-15.\n\nThe Kalman/MMAE equivalence and the claim that 5 of the 7 mechanisms have exact state-space forms both stand."
+  },
+  {
+   "finding_id": "literature-sec7-7.1-distribution-free",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof (same as the verifier's): the residual e = y - g_lin(x) satisfies E e = 0 and E[e (x - mu_x)^T] = 0, so the cross term with any affine function vanishes (Pythagoras).\n\nSymbolic check (s3, sympy, exact rationals): a 6-atom non-Gaussian law with x in R^2, y in R^2 and a fully symbolic affine predictor (6 free symbols). expand(E||y - Ax - b||^2/M - RHS) = 0 identically, with R_lin = 905225/783576.\n\nThe document's own derivation at line 491 already uses orthogonality to all affine functions, so it is general. Only the sentence at line 496 ('also holds for Gaussian mixtures') understates the generality, as the verifier says."
+  },
+  {
+   "finding_id": "literature-sec8-gate-generative",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric: independent test set (n = 100,000, seed 777202632) and new training sets (adv_gate_g2.log, adv_gate_g3.log).\n\nDocument's training set:\n- Document's student: 0.004194 +- 0.000052.\n- QDA gate + the document's OLS experts: 0.002776 +- 0.000011; paired difference +0.001417 +- 0.000050.\n\nThe verifier did not rule out two alternative explanations. I did:\n- Under-optimisation: Newton with the exact Hessian from the saved gate reaches |grad|max 4.7e-12 in 3 steps. The loss falls only 2.4e-6, and the term becomes 0.004199 (paired -0.000006 +- 0.000001).\n- Over-regularisation: at ridge 1e-9 (about the MLE) the term gets worse, 0.004426.\n\nSo the gap is statistical, consistent with Efron-type efficiency. Efron's theorem itself is two-class LDA only.\n\nRobustness: on 4 new training sets, retrained with the document's own train_gate, the paired difference is +0.00116 to +0.00152 (mean +0.001375, between-seed SE 0.00008). QDA/logistic ratios are 0.62-0.71.\n\nThe document's 0.004081 (20k test windows) agrees with 0.00418-0.00419 within its own MC SE of about 0.00012."
+  },
+  {
+   "finding_id": "literature-param-count",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static count plus numeric check (s4):\n- The quadratic feature matrix has rank 153, so 153*6 = 918 gate parameters are identifiable, plus 952 expert parameters = 1870.\n- The saved gate's L2-penalised rows sum across classes to 2.4e-13 relative. At a stationary point of the penalised CE, sum_k grad_k = 0 identically, so the ridge selects the sum-zero representative.\n\nThis confirms the softmax-shift redundancy the verifier describes."
+  },
+  {
+   "finding_id": "literature-sec11-design-claims",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_severity": "medium",
+   "reasoning": "The 'overclaimed' verdict stands for the section title at line 589 and the opening sentence at line 591. No lever is shown to yield better synthetic data.\n\nThe cited papers exist (verified by WebSearch):\n- GRAIN, arXiv 2612.05032, 'The Price of Generality in Time Series Foundation Models: GRAIN for Yearly Forecasting';\n- Mix, Don't Pick, 2606.09912, ICML 2026;\n- SarSim, 2601.00970, ICLR 2026;\n- SynTSBench, 2510.20273, NeurIPS 2025;\n- 2609.22820, 'Beyond Average Error through Oracle-Informed Stress Tests';\n- Feng, Yuan, Ding & Li, 2509.23074, ICML 2026, PMLR 306;\n- 2403.02534 (Kuvshinova et al.);\n- 2503.11411 (survey).\n\nSeverity lowered from high: the document's own overview row (line 25) already calls TSFM data design a 'research direction, external validity not established, cannot be inferred from the toy example'. The overclaim is confined to the section 11 title and framing. More overlapping work is listed in missed_issues (Simulacrum, Diagnosing Data Needs, SynForecast)."
+  },
+  {
+   "finding_id": "literature-icl-pfn-gap",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_severity": "medium",
+   "reasoning": "The prior-art mapping to the PFN and ICL-as-Bayes literature is correct and uncited in the document.\n\nCitations confirmed by search:\n- Nagler, PMLR 202:25660-25676;\n- Falck, Wang & Holmes, PMLR 235:12784-12805;\n- Lin & Lee, PMLR 235:30135-30188;\n- Mamba4Cast, arXiv 2410.09385 (NeurIPS 2024 workshop).\n\nHowever, the finding's sentence that the method 'implies the finite-bank Bayes predictor is a design target' is not supported by the text:\n- line 24 says the near-Bayes result is 'not a multi-seed, cross-domain or OOD guarantee';\n- B3 item 8 (line 670) disclaims it;\n- B4 item 5 (line 684) explicitly asks whether a known-prior toy model can support data-design claims.\n\n'K=7 is in Raventós' low-diversity regime' is an analogy: their threshold concerns transformers on linear-regression tasks. It is not shown for this prior. Keep the finding as missing engagement with PFN/ICL literature, at medium severity."
+  },
+  {
+   "finding_id": "literature-A1-A2-forecastability",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Literature:\n- Catt, arXiv 2603.27074, 'Forecastability as an Information-Theoretic Limit on Prediction' (28 Mar 2026), confirmed.\n- Feng et al. 2509.23074, confirmed.\n- The Diebold-Kilian measure P = 1 - E L(e_j)/E L(e_k) equals the document's Skill in the k -> infinity (unconditional-forecast) limit under squared loss. The mapping is correct.\n\nCasella & Berger 'pp. 151-152' agrees with Wikipedia's citation for the law of total variance; I could not check the book itself."
+  },
+  {
+   "finding_id": "literature-A3-A7-classical",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof: for X_{t+h} = 2^h X_t, RMSE 2^h delta <= eps gives h <= log2(eps/delta). This equals Boffetta's T_p = ln(Delta/delta)/lambda with lambda = ln 2.\n\nNit: the verifier's Szego-Kolmogorov formula sigma^2 = exp{(1/2pi) int log f} holds only under the normalisation gamma(h) = (1/2pi) int e^{ih lam} f. Under gamma(h) = int e^{ih lam} f it is 2pi exp{...}. Numeric check (s7, AR(1), a = 0.7, q = 1): 0.159155 = q/2pi versus 1.000000. The 'iff int log f = -inf' statement is unaffected."
+  },
+  {
+   "finding_id": "literature-sec2.2-switching",
+   "outcome": "upheld",
+   "reproduced": false,
+   "reasoning": "Literature, from textbook knowledge; no counter-evidence found:\n- the exact filter for M-regime switching with a latent continuous state is a mixture of M^T Gaussians (Ackerson & Fu 1970; Ghahramani & Hinton 2000);\n- IMM and Kim collapsing are the standard approximations;\n- the Hamilton filter is exact for MS-AR with observed lags.\n\nI did not independently re-fetch these records. A further forecasting-literature anchor is Harrison & Stevens (1976) and West & Harrison (1997) Ch. 12, multi-process models (missed_issues)."
+  },
+  {
+   "finding_id": "literature-appA-bhattacharyya",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric, exact (s6), for r in {0.3, 0.6, 0.9} and n in {1, 2, 5, 10, 20}:\n- the Bhattacharyya coefficient between the AR(+r) and AR(-r) history laws, computed from determinants, equals the document's A_n = sqrt(q)(1+r^2)^{-(n-1)/2} to <=2.6e-15 relative;\n- the normalised geometric-mean endpoint variance equals q (error <=1.1e-16);\n- the spectral Bhattacharyya rate (1/4pi) int log[((f+ + f-)/2)/sqrt(f+ f-)] equals 0.5 log(1+r^2) to 12 digits.\n\nThe Kazakos & Papantoni-Kazakos 1980 record (IEEE TAC 25(5):950-959) is confirmed. The mapping 'worked instance of a classical technique' is correct."
+  },
+  {
+   "finding_id": "literature-R03-R04-theory",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "PMLR records confirmed by search:\n- Nguyen, Nguyen, Nguyen & Ho, AISTATS 2024, PMLR 238:2683-2691;\n- Chen & Poor, ICML 2022, PMLR 162:3507-3557 (Outstanding Paper);\n- Bakshi, Liu, Moitra & Yau, ICML 2023, PMLR 202:1549-1563 (competes with Bayes-optimal clustering; partially observed).\n\nThe content summaries match the abstracts."
+  },
+  {
+   "finding_id": "literature-kernelsynth-finite-mixture",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "corrected_severity": "low",
+   "reasoning": "Static reading (I fetched kernel-synth.py) plus numeric checks (s5).\n\nThe 'finite mixture of zero-mean Gaussians' part is correct. Two corrections:\n\n(1) The code bank has exactly 33 entries, and only 31 are distinct (ExpSineSquared(periodicity = 4/LENGTH) appears 3 times). The ordered-program bound is therefore 635,799,615 (B = 33), or 465,575,701 with duplicates merged. The B = 34 figure (737,817,034) and the summary's 'roughly 7e8' have no support in the code.\n\n(2) The components are mostly degenerate:\n- 31 of the 33 base kernels have numerically singular 1024x1024 covariances (rtol 1e-10): ExpSineSquared rank 21, DotProduct 1-2, RBF 3-26, RationalQuadratic 7-17, Constant 1. Only the two WhiteKernels are full rank.\n- Of 400 random KernelSynth programs, 68.2% +- 2.3% are singular on a 64-point window and 82.5% +- 1.9% on the full grid.\n\nThe document's standing assumption 'C_k positive definite' (line 262) therefore fails for most components, and the Lebesgue densities in section 4's w_k do not exist for them. 'Part 2's chain applies exactly in principle' needs either a degenerate-Gaussian (support-aware) posterior or an added nugget, which changes the prior."
+  },
+  {
+   "finding_id": "literature-conclusion-novelty",
+   "outcome": "modified",
+   "reproduced": true,
+   "reasoning": "Three problems:\n\n(1) Factual error about the document. 'GMR, CWM, MMAE, QDA, BMA, PFN and ICL-as-Bayes are never named' is false for BMA: line 687 names Bayesian model averaging, mixture-of-experts and linear projection theory as existing theory. Line 7 also disclaims GP conditioning and MoE. What is missing is the specific names GMR, QDA, MMAE, CWM, PFN and ICL-as-Bayes, plus citations.\n\n(2) The novelty search missed directly overlapping 2026 work (missed_issues):\n- Simulacrum (arXiv 2606.27711): trains networks on simulations of a specified generative model to approximate the optimal decision rule.\n- 'Diagnosing Data Needs in Synthetic-Prior Time-Series Foundation Models' (NeurIPS 2026): the explicit synthetic prior is used as the reference to diagnose under-training versus missing structure.\n- SynForecast (arXiv 2611.02802).\nThese weaken 'plausibly novel' item (a) and the lever-based rules in (b). Item (a) should be narrowed to an exact Bayes-gap decomposition per mechanism pair.\n\n(3) The '~7e8' component count should be at most 6.36e8, as in the previous entry.\n\nThe must-engage list should add Simulacrum and Diagnosing Data Needs."
+  },
+  {
+   "finding_id": "literature-S01-chronos-kernelsynth",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static reading: I fetched kernel-synth.py from amazon-science/chronos-forecasting. It contains:\n- KERNEL_BANK: 21 ExpSineSquared, 3 DotProduct, 3 RBF, 3 RationalQuadratic, 2 WhiteKernel and 1 ConstantKernel (33 entries);\n- the number of kernels drawn by randint(1, max_kernels + 1) with max_kernels = 5, sampled with replacement;\n- random + or * combined by functools.reduce;\n- X = linspace(0, 1, 1024);\n- zero-mean prior sampling by an unfitted GaussianProcessRegressor.sample_y.\n\nThe description is accurate. Nits: the bank has 33 entries (not '33-34'), 3 of them duplicates. The document misspells the kernel as 'ExpSinSquared' (line 278)."
+  },
+  {
+   "finding_id": "literature-S02-forecastpfn",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static reading: I fetched abacusai/ForecastPFN generate_series_components.py.\n- values = trend * seasonal.\n- The trend is base + linear, then multiplied by scale.exp^offset.\n- Seasonal factors are 1 + scale * frequency component.\n- noise = 1 + scale * (weibull - median), returned as a separate column.\n\nThis matches the verifier. I did not re-check the k ~ U(1,5) range."
+  },
+  {
+   "finding_id": "literature-S03-timesfm",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Literature: secondary sources confirm the four TimesFM generator classes:\n- ARMA(p,q) with 1 <= p,q <= 8;\n- sine/cosine seasonality;\n- linear or exponential trends with change points (piecewise linear, 2-8 segments);\n- step functions;\n- each series is 2048 points long, combined with random weights.\n\nThe document's line-196 summary omits the step functions and change points. The 3M count is secondary-only."
+  },
+  {
+   "finding_id": "literature-S04-freqsynth",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Literature: search confirms the authors (Nochumsohn, Moshkovitz, Avner, Di Castro, Azencot) and the date (24 Nov 2024). The method needs only the target's sampling rate. The synthetic set uses sine groups at harmonics 1, 2 and 3 of the target's fundamental frequency. The description and the verifier's caveat (specific to the target dataset) are correct."
+  },
+  {
+   "finding_id": "literature-S05-timepfn",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static reading: I fetched TimePFN synthetic_data_generation/LMC_Synth.py.\n- latent_num = rint(weibull * scale + 1), clipped to [max(2, C//20), C];\n- latents are sample_from_gp_prior_efficient draws over KernelSynth kernels;\n- weights = Dirichlet(U(dmin, dmax) * 1), one vector per channel;\n- ts = weights @ latents.\n\nThis matches the verifier exactly."
+  },
+  {
+   "finding_id": "literature-S06-cauker",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Literature: the classification-target caveat stands. Two small corrections:\n- ICLR 2026 (oral and poster) is confirmed; the verifier had marked it unverified.\n- The document's title, without 'Only', matches the ICLR 2026 version; the v1/v2 titles end in 'only'.\n- The ICLR author list (Xie, Feofanov, Zhang, Palpanas, Redko) differs from the verifier's earlier-version list."
+  },
+  {
+   "finding_id": "literature-S07-tempopfn",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static reading of the automl/TempoPFN README confirms:\n- adapted priors: ForecastPFN, KernelSynth, GP, CauKer;\n- novel priors: SDE (regime-switching OU), Sawtooth, StepFunction, Anomaly, Spikes, SineWave, and audio-inspired generators.\n\nSearch also shows only v1-v4 (latest 5 Feb 2026). The cited v5 is unconfirmed, but not disproven."
+  },
+  {
+   "finding_id": "literature-S08-chronos2",
+   "outcome": "modified",
+   "reproduced": true,
+   "reasoning": "The main description is consistent with secondary sources (arXiv 2510.15821, 17 Oct 2025). The side claim 'A second arXiv entry, 2610.41956, reuses the name' is unsupported: two searches, including the exact-ID query \"2610.41956\", returned no such record, and arXiv is unreachable. Drop it or mark it unverified."
+  },
+  {
+   "finding_id": "literature-S09-timestral",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Literature:\n- alphaxiv shows 'Submitted 27 Oct 2026'.\n- Core contributors are led by Adrien Petralia.\n- Sizes are 5M/28M/123M/209M.\n- Pretraining is purely synthetic at context 8192; post-training mixes real and synthetic data at a 4x longer context.\n- Mistral's launch post is dated 15 Oct 2026 and names no individual authors. Its FR/IT versions list 4M/20M/108M/209M, a minor inconsistency.\n\nThe borowiecki.dev mirror is a personal domain, as stated."
+  },
+  {
+   "finding_id": "literature-S10-simons",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static reading:\n- TRAINING.md: '17 generator families; never-repeating series of 8,704 steps'; stage 1 trains on synthetic series only; the stage2 key, used by stages 2-4, trains on real data plus 40% synthetic series. The verifier's per-stage split is slightly loose; the conclusion is unaffected.\n- DATA.md: 63.08% public / 36.92% private; 70 public families; 111 private sources.\n\nSimons is not synthetic-only."
+  },
+  {
+   "finding_id": "literature-S11-timesynth",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static reading of the README:\n- signals: harmonic; GP (constant, squared exponential, exponential, RQ, linear, Matern, periodic); pseudoperiodic; AR(p); CAR; NARMA;\n- noise: white and red;\n- citation: Maat, Malali & Protopapas 2017.\n\nThis matches."
+  },
+  {
+   "finding_id": "literature-S-pointers-unverifiable",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "arxiv.org (and neurips.cc and research.google) are also unreachable from my session. A search snippet confirms only that Chronos Algorithm 2 is the KernelSynth pseudocode and that Section 4 covers augmentation and synthetic generation. The 'unverifiable' status is correct. Checking the pointers needs arxiv.org allowed in the session's network settings."
+  },
+  {
+   "finding_id": "literature-A8-ou-ar1",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "info",
+   "reasoning": "Proof: exp(-theta|k Delta|) = phi^|k| with phi = exp(-theta Delta), which lies in (0,1).\n\nLine 206 reads 'OU, its discretely sampled Gaussian AR(1), and the exponential-covariance GP'. That AR(1) is by construction the sampled OU, so its coefficient is automatically positive and the line is correct as written. The suggested fix at line 206 is unnecessary.\n\nThe document also labels the mechanisms correctly at line 543: '正 AR/采样 OU' (positive AR / sampled OU) versus '负 AR' (negative AR); the code names them AR_positive_OU and AR_negative. At most, the generic section 2.1 row 'AR/采样 OU' (line 272) is a labelling nit."
+  },
+  {
+   "finding_id": "new-proposition-1-kernelsynth-mixture",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "reasoning": "The finite-mixture statement holds, but with two caveats (see literature-kernelsynth-finite-mixture):\n- The bound should use B = 33 (635,799,615), or 31 distinct kernels (465,575,701).\n- Most components have singular covariance: 31/33 base kernels, and 68-83% of random programs. Their Bayes predictor is therefore not the section 5 GMR formula, which requires C_k > 0, unless a nugget is added.\n\nImportance sampling over programs also requires densities that are undefined for the singular components."
+  },
+  {
+   "finding_id": "new-proposition-2-kalman-bank",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Confirmed with different state-space realisations (s2, all errors <= 1.1e-13). The O(K L d^3) cost remark is correct for d <= 2."
+  },
+  {
+   "finding_id": "new-proposition-3-identity",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof plus an exact symbolic instance (s3): the difference is identically 0 for a symbolic predictor on a non-Gaussian law. This is the classical identity (random-design excess risk)."
+  },
+  {
+   "finding_id": "new-proposition-4-qda-gate",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Reproduced on an independent test set: 0.004194 to 0.002776, a 33.8% reduction.\n\nIt generalises to 4 new training sets retrained with the document's own procedure: 29-38% reductions, paired differences +0.00116 to +0.00152 (each about 25-35 SE).\n\nIt is not explained by optimisation (Newton-converged gate 0.004199) or by the ridge (1e-9 gives 0.004426).\n\nThe QDA gate reaches within 0.0003 of the true-posterior-gate floor (0.002476) with the same OLS experts."
+  }
+ ],
+ "missed_issues": [
+  {
+   "claim_ref": "literature-kernelsynth-finite-mixture; new_propositions[0]; summary 'finite mixture of roughly 7e8 zero-mean Gaussians'; document line 262 ('assume C_k positive definite')",
+   "issue": "KernelSynth's mixture components are mostly degenerate (singular) Gaussians, so Part 2's chain does not apply 'exactly in principle' as written. Section 4's w_k uses Lebesgue densities that do not exist for these components. The component bound also rests on an unsupported B=34.",
+   "severity": "medium",
+   "evidence": "adv_checks.log s5, numeric with sklearn kernels on linspace(0,1,1024):\n- 31/33 base kernels are numerically singular (rtol 1e-10). Ranks: ExpSineSquared 21, DotProduct 1-2, RBF 3-26, RationalQuadratic 7-17, Constant 1; only WhiteKernel(0.1) and WhiteKernel(1) are full rank.\n- Random KernelSynth programs (n=400, seed 777202617): 68.2% +- 2.3% singular on a 64-point window, 82.5% +- 1.9% on the full grid.\n- The bank has 33 entries and 31 distinct Gram matrices, so the ordered-program bound is 635,799,615 (465,575,701 with duplicates merged), not 7.4e8."
+  },
+  {
+   "claim_ref": "literature-conclusion-novelty (plausibly novel items a and b; must-engage list); literature-sec11-design-claims",
+   "issue": "The verifier's novelty assessment missed directly overlapping 2026 work. These papers weaken the 'plausibly novel' claim that TSFMs can be measured against their own explicit synthetic prior. They should be on the must-engage list.",
+   "severity": "medium",
+   "evidence": "WebSearch, abstract level only:\n- Montero-Manso & Scharth, 'The Simulacrum: Decision-Theoretic Pretraining for Near-Optimal Time-Series Forecasting and Inference' (arXiv 2606.27711, 26 Jun 2026). Networks are trained on simulations of a specified generative model to approximate the optimal decision rule; they beat MLE/AICc selection on the same model classes; the paper treats the forecast-combination puzzle.\n- 'Diagnosing Data Needs in Synthetic-Prior Time-Series Foundation Models' (NeurIPS 2026 listing 175093). It uses the explicit synthetic prior as the reference to diagnose under-training versus missing generative structure, with an A-score and a B-score.\n- SynForecast (arXiv 2611.02802, Nixtla): 32 generators for controlled perturbation experiments.\n- Related: 'Does Synthetic Data Help? Empirical Evidence from Deep Learning Time Series Forecasters' (arXiv 2605.06032, NeurIPS 2026)."
+  },
+  {
+   "claim_ref": "literature-R01-core-chain; literature-sec5-gmr-cwm-mmae; literature-sec2.2-switching (prior-art map)",
+   "issue": "The prior-art map omits the forecasting-literature ancestor of sections 4-5 and of section 2.2/R09: Bayesian multi-process models. These use a finite set of dynamic models, posterior model probabilities from predictive likelihoods, and a mixture forecast. The map also omits that section 4's w_k is GP Bayesian model selection by marginal likelihood.",
+   "severity": "low",
+   "evidence": "Literature:\n- Harrison & Stevens (1976), 'Bayesian Forecasting', JRSS-B 38(3), DOI 10.1111/j.2517-6161.1976.tb01586.x. The Scilit record and abstract mention multi-process models with uncertainty about the model itself.\n- West & Harrison (1997, 2nd ed.), Ch. 12 'Multi-Process Models'; the chapter title is confirmed from the Duke table of contents. The class I/II terminology is from memory and not confirmed.\n- Rasmussen & Williams (2006) §5.2, Bayesian model selection; from memory."
+  },
+  {
+   "claim_ref": "literature-conclusion-novelty ('GMR, CWM, MMAE, QDA, BMA, PFN and ICL-as-Bayes are never named'); summary 'Missing citations: ... BMA'",
+   "issue": "Factual error about the document: BMA is named. The document also explicitly flags MoE, GP conditioning and linear projection as standard. What is missing is specific citations and the more specific names.",
+   "severity": "low",
+   "evidence": "grep of the document:\n- line 687 (B4 item 8): '识别哪些部分是既有 GP、Bayesian model averaging、mixture-of-experts 和线性投影理论' (identify which parts are existing GP, Bayesian model averaging, mixture-of-experts and linear-projection theory).\n- line 7: '本文不把标准概率论、GP 条件推断和 mixture-of-experts 结构包装成学术首创' (this document does not present standard probability theory, GP conditioning or the mixture-of-experts structure as academic firsts)."
+  },
+  {
+   "claim_ref": "literature-S08-chronos2 ('A second arXiv entry, 2610.41956, reuses the name')",
+   "issue": "An unsupported bibliographic claim is presented as fact.",
+   "severity": "low",
+   "evidence": "WebSearch for 'arXiv 2610.41956 Chronos-2' and the exact string \"2610.41956\" returned no such record; arxiv.org is unreachable from the session."
+  },
+  {
+   "claim_ref": "literature-sec8-gate-generative; new_propositions[3] ('as Efron (1975) predicts')",
+   "issue": "The verifier attributed the gap to generative efficiency without excluding optimiser or ridge effects. It also did not separate gate error from expert error. Once both are checked, the attribution holds, but most of the remaining approximation term is expert estimation error. This matters for R03/R04.",
+   "severity": "low",
+   "evidence": "adv_gate_g2.log and adv_gate_g3.log, n_test = 100,000:\n- Newton-converged gate (|grad| 4.7e-12): 0.004199 vs 0.004194; ridge 1e-9: 0.004426.\n- True posterior gate + OLS experts: 0.002476 (59% of the student's 0.004194).\n- Logistic gate + true experts: 0.001753.\n- QDA gate + true experts: 0.000308.\n- 4 new training seeds: QDA/logistic ratio 0.62-0.71."
+  },
+  {
+   "claim_ref": "literature-A3-A7-classical (Szego-Kolmogorov formula)",
+   "issue": "The verifier states the formula without the spectral normalisation it depends on.",
+   "severity": "info",
+   "evidence": "adv_checks.log s7, AR(1) with a = 0.7, q = 1: exp(mean log f) = 0.159155 (= q/2pi) when gamma(h) = int e^{ih lam} f, and 1.000000 when gamma(h) = (1/2pi) int e^{ih lam} f."
+  },
+  {
+   "claim_ref": "document §2.1 line 278; literature-S01-chronos-kernelsynth ('§2.1's remark that KernelSynth uses ExpSineSquared is correct')",
+   "issue": "The document misspells the KernelSynth/scikit-learn kernel as 'ExpSinSquared'; the correct name is ExpSineSquared. The verifier called the remark correct without flagging it.",
+   "severity": "info",
+   "evidence": "Line 278: '也不冒充 KernelSynth 的 ExpSinSquared 核' (nor does it imitate KernelSynth's ExpSinSquared kernel). The fetched kernel-synth.py uses ExpSineSquared(periodicity=...)."
+  }
+ ]
+}

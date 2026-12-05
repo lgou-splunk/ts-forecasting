@@ -1,0 +1,323 @@
+{
+ "dimension": "code_stats",
+ "summary": "SCOPE. Covers the prototype in Appendix C1 (original/closed_form_pipeline.py, imported but never modified) and the empirical claims in Part 2 §8 to §10 (lines 500-600), R11/R12 (lines 653-654) and B3.6 (line 668). I did not write a Markdown report: this harness blocks report .md files from subagents. The long-form content is in this summary and in the findings. Machine-generated tables are in logs/tables.log, the per-run JSON is in results/*.json, and the figure is results/learning_curves.png. All scripts use fixed seeds and print every number cited here; run_all.sh re-runs everything.\n\nWHERE THE COMPUTATION RAN (the user's question): everything ran inside this session's cloud Linux container — 4 vCPU (Intel Xeon @ 2.10 GHz), 16 GB RAM, no GPU. numpy 2.3.5 / scipy 1.17.0 ran on the CPU with OpenBLAS limited to 2 threads (1 for light jobs), because the machine was shared with another agent (load average 4-10). Peak memory was about 1.5 GB. One 24k-sample training took 10-45 s; one 96k training took about 100 s. Nothing was sent to external services.\n\nMETHODS. A common test set of 250,000 trajectories (SeedSequence(271828182845, spawn_key=(0,))) is used for every predictor, so all comparisons are paired. Training sets use spawn_key=(1, n, replicate). Training calls the prototype's own sample/fit_linear/quadratic_features/train_gate(max_iter=800) in main()'s order. Re-training on the document's own stream reproduces original/artifacts/trained_model.npz bit-for-bit. Checks are labelled static, proof, numeric (with n, seed and SE) or mutation (an injected bug, then the prototype's own assertions re-run on the document's streams).\n\n1. STATIC AUDIT (task 1).\n- No functional bug and no leakage. Each predictor reads only test histories. Test labels are used only by the labelled oracle row. Gate scaling uses training data only. Train, test and control streams are independent SeedSequence children.\n- Independent checks agree: posterior vs scipy logpdf to 3.6e-14; quadratic-gate identity on all 20k rows to 1e-12 in log space; the §7.1 identity is algebraically exact (−2e-16).\n- Standard errors are calibrated: across 40 independent 20k test sets, SD/reported SE = 1.19, 0.99 and 0.96 (expected 1 ± 0.11).\n- All 25 numbers in the §10 table and text match the JSON after rounding. C1 equals the shipped file apart from one trailing newline.\n- The weak points are the assertions:\n  - The 6-SE tolerances (0.028-0.041) are larger than the effects they certify. These injected bugs pass every assertion: oracle row replaced by the Bayes mean; §7.1 penalty dropped, multiplied by 20, or computed with the wrong metric; data generated with noise variance 0.12 while the model assumes 0.10.\n  - The excess-risk identity holds for any predictor g, so it tests the Bayes mean, not the students. A uniform gate (MSE 0.901), shifted gate columns (1.146) and shifted experts (1.230) all pass.\n  - The white-only control is vacuous: B_white = 0, so its output is 0 for any input and any posterior code.\n  - The posterior check shares precision/logdet with the code it checks (a dropped log-determinant passes it).\n  - The gradient check misses a missing regulariser gradient.\n  - The tables give only marginal SEs. On the document's own test set the gated-minus-Bayes gap is 0.003809 ± 0.000507 with a paired SE (7.5 SE), yet the marginal 95% bars overlap.\n  - The \"reload difference = 0\" line is not produced by C1, though it is true (0.0).\n\n2. MULTI-SEED (task 2, R11), 20 replicates at 24k on the common test set (mean ± sd across replicates):\n- Bayes MSE 0.60804 ± 0.00134 (SE); E trV/M 0.60807 ± 0.00069.\n- Gated minus Bayes 0.00405 ± 0.00020 (paired SE per replicate about 0.00014). Approximation term 0.00404 ± 0.00019.\n- Gate excess cross-entropy E KL(w‖q) 0.0205 ± 0.0010 nats, against the asymptotic value d/(2n) = 0.0191.\n- Error split by swapping in true components: expert error 0.00233 ± 0.00017, gate error 0.00169 ± 0.00010.\n- Linear §7.1 penalty 0.000629 ± 0.000100; sandwich theory gives 0.000677.\n- Optimizer: L-BFGS stops on ftol after 613 ± 27 iterations in every replicate. Continuing to max|grad| of 3e-9 changes the approximation term by at most 7e-6.\n- The document's model is typical: excess 0.00404 (z = −0.04, rank 11/20), approximation term 0.00421 (z = +0.95).\n\n3. LEARNING CURVES (task 3), n = 3k to 96k, 5 replicates each (20 at 24k):\n- Approximation term: 0.0435, 0.0188, 0.0087, 0.00404, 0.00196, 0.00097. Log-log slope −1.10 ± 0.01 overall, −1.05 for n ≥ 12k; about 95/n for n ≥ 24k.\n- Gate KL: 0.475 → 0.0048. It is 3.1 times d/(2n) at 3k and matches d/(2n) from 48k on.\n- Gate error dominates at 3k; expert error dominates from 12k on.\n- The exactly computed expert error with oracle routing matches the Gaussian-OLS expectation within 1-6%.\n- Linear penalty slope −1.00 ± 0.03, matching sandwich theory 16.25/n at every n.\n- At n ≤ 6k the prototype stops at max_iter, but continuing to convergence changes the result by only 0.1%.\n\n4. HARD VS SOFT GATING (task 4):\n- MAP plug-in minus Bayes = 0.0077 ± 0.0002, against an identification cost R_Bayes − R_oracle of 0.0209 ± 0.0003. MAP accuracy is 86%.\n- The identification cost is only 3.4% of R_Bayes. 66% of it sits in RBF, local periodic and AR+, through the confusions AR+↔RBF and periodic↔local periodic. This supports R05: mechanism identification is not necessary for good prediction.\n- Argmax routing of the student costs 0.0129 vs 0.0040 for soft weights.\n\n5. BASELINES (task 5, R12) on the common test set:\n- Best simple baseline: local AR(2) without intercept, 0.881. Seasonal naive 1.252, last value 1.674. Choosing the best simple baseline per mechanism using the true label still gives 0.728.\n- GP with marginal-likelihood selection among the 7 kernels is identical to MAP: 0.6158. Bayes is 0.6080; the analytic best linear map is 0.7736.\n- So the Bayes advantage comes from knowing the exact kernel bank. This is a home advantage inside the prior, not evidence about data outside it.\n\n6. HALLUCINATION ON WHITE NOISE (task 6, B3.6), 200k white-only trajectories:\n- Bayes mean E‖m‖²/M = 0.00931 ± 0.00013. By a short proof this equals the excess MSE over the zero predictor, measured at 0.00948 ± 0.00021.\n- The cause is posterior leakage to AR± (8% of posterior mass; KL from white is 13.2 nats for AR±, 38-54 nats for the others). 86% of the excess comes from the 7% of trajectories with w_white < 0.5.\n- The gated student is at 0.0157, mostly because its white expert is a noisy 17-parameter OLS fit. The analytic best linear map is at 0.186.",
+ "findings": [
+  {
+   "id": "code_stats-01",
+   "claim_ref": "Part 2 §10 table (lines 557-564) and text (lines 568-587); App. C1, C3",
+   "claim": "The §10 numbers are those of the C3 run, produced by the C1 source with seed 20261204.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "static + numeric: C1 code block regex-extracted and compared with original/closed_form_pipeline.py; C3 JSON parsed and compared; 25 table/inline numbers checked for correct rounding; document training stream re-trained through the imported prototype functions (2 BLAS threads).",
+   "evidence": "25/25 numbers round correctly from the JSON (0 mismatches). C1 == shipped file modulo one trailing newline. C3 JSON == reported_results_C3.json. Re-training on SeedSequence(20261204).spawn(3)[0] reproduces trained_model.npz bit-for-bit (gate, experts, linear max|Δ| = 0; 624 iterations; gmax 6.34e-5).",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/static_audit.py",
+    "/home/user/ts-forecasting/verification/code_stats/logs/static_audit.log",
+    "/home/user/ts-forecasting/verification/code_stats/logs/train_n24000_part1.log"
+   ]
+  },
+  {
+   "id": "code_stats-02",
+   "claim_ref": "§8.1 lines 509-511; §8.3 lines 528-531; code main() lines 188-223",
+   "claim": "Train and test use independent streams and trajectories; no predictor reads Z, future values or window/future statistics at test time.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "static (every prediction path in main() and predict_from_saved) + numeric (a replica of main()'s checks reproduces all JSON test MSEs to 1e-12).",
+   "evidence": "All predictors read only Xtest[:, :16]. test_labels are used only by the oracle row (labelled as such) and by per-mechanism reporting. Gate feature scaling uses the training-feature std. Experts and the linear map are fitted on training rows only. There is no normalisation at all. The analytic Bayes/linear/oracle predictors use the true prior by design; that is prior knowledge, not test-set information. Mechanism IDs are used only in training (privileged supervision, R03), which is not leakage.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/mutation_tests.py",
+    "/home/user/ts-forecasting/verification/code_stats/logs/mutation_tests.log"
+   ]
+  },
+  {
+   "id": "code_stats-03",
+   "claim_ref": "code line 188 (SeedSequence(args.seed).spawn(3)); §8.1 line 509",
+   "claim": "Training, test and control use independent random streams.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "static + numeric",
+   "evidence": "spawn() yields children with spawn keys (0), (1), (2) of the same entropy; their first states differ. 200k normals per stream give max |corr| = 0.0018 (1/sqrt(n) = 0.0022). The gradient-check RNG default_rng(91) touches no data.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/static_audit.json"
+   ]
+  },
+  {
+   "id": "code_stats-04",
+   "claim_ref": "App. C1 (posterior, bayes_prediction, exact_gate_coefficients, linear risk); §5, §7, §7.1 as implemented; §10 line 568",
+   "claim": "The code implements the posterior, the Bayes mean/variance, the best linear map, the oracle and the §7.1 risk correctly, and its SEs are correct.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "numeric with independent implementations, plus exact algebra; SE calibration over 40 independent 20k test sets (seeds spawn_key (3, j)).",
+   "evidence": "Posterior vs scipy.stats.multivariate_normal: max|Δw| = 3.6e-14 and max|Δlog w| = 2.8e-12 on 5,000 rows. Quadratic-gate identity on all 20k document test rows: |Δlog w| ≤ 1.0e-12. §7.1: direct population risk of the fitted affine map minus (R_lin + penalty) = −2.0e-16. SD across 40 test sets divided by mean reported SE: 1.19 (gated MSE), 0.99 (paired gated−Bayes), 0.96 (Bayes history integral); expected 1 ± 0.11. On the 250k common set, Bayes test MSE is 0.60804 ± 0.00134 and E[trV/M] is 0.60807 ± 0.00069, consistent with the document's 0.602353 ± 0.0047 and 0.609905 ± 0.002452.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/static_audit.py",
+    "/home/user/ts-forecasting/verification/code_stats/se_calibration.py",
+    "/home/user/ts-forecasting/verification/code_stats/logs/se_calibration.log"
+   ]
+  },
+  {
+   "id": "code_stats-05",
+   "claim_ref": "§10 line 578 (6-SE agreement) and line 579 (variance identity); code lines 246-260",
+   "claim": "The test risks of the zero-mean, best-linear, oracle and fitted-linear predictors agree with their analytic values within 6 Monte Carlo SE, and the Bayes predictor satisfies E[squared error] = conditional variance.",
+   "verdict": "verified_with_caveat",
+   "severity": "medium",
+   "method": "mutation: a replica of main()'s checks on the document's own streams (seed 20261204, 24k/20k/4k), 15 injected bugs or misspecifications; err/tol = |error| / (6 SE).",
+   "evidence": "The statements are true (M0 err/tol 0.06-0.31). But the tolerances (0.041 R0, 0.032 R_lin, 0.028 oracle, 0.032 trained linear) exceed the effects they are cited for: identification cost ≈ 0.021, §7.1 penalty 0.00069. These bugs pass every assertion: M1 oracle row = Bayes mean (err/tol 0.50); M2 §7.1 penalty dropped (0.08); M2b penalty ×20 (0.51); M2c penalty with ||ΔA||_F² instead of tr(ΔA C ΔAᵀ) (0.12); M7 data noise variance 0.12 vs model 0.10 (all ratios ≤ 0.71). The variance-identity check also passes when the posterior is replaced by the prior (M4: err/tol 0.50, Bayes MSE 0.896); that bug is caught only by the gap-identity check. The document admits the check is loose (line 585) but does not say it cannot distinguish the oracle from Bayes or detect a missing §7.1 penalty.",
+   "fix": "Certify identities with exact computations where they exist (the direct-risk algebra agrees to 2e-16). Use paired comparisons on ≥ 250k trajectories: the paired SE of MSE(trained linear) − MSE(best linear) is 1.8e-4 at 20k and 4e-5 at 250k, enough to test the 6.9e-4 penalty. Scale tolerances to the effect being certified.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/mutation_tests.py",
+    "/home/user/ts-forecasting/verification/code_stats/results/mutation_tests.json",
+    "/home/user/ts-forecasting/verification/code_stats/logs/mutation_tests.log"
+   ]
+  },
+  {
+   "id": "code_stats-06",
+   "claim_ref": "§10 line 580; code lines 261-271",
+   "claim": "The excess-risk identity was checked for both students.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "proof + mutation",
+   "evidence": "Proof: for any test-independent g, E[‖y−g‖² − ‖y−m‖² − ‖g−m‖²] = 2E[(m−g)ᵀ(E[y|x] − m)], which vanishes for every g iff m = E[y|x]. The check therefore validates the Bayes mean, not the students. It catches Bayes-mean bugs M3/M4/M5/M11 (err/tol 1.5-14.9). It passes for broken students: M8 uniform gate (gated MSE 0.901 vs 0.606), M9 gate columns shifted (1.146) and M10 experts shifted (1.230) all pass every assertion (gap err/tol 0.06/0.01/0.01). No assertion bounds the gated student's excess risk.",
+   "fix": "Describe the check as a test of m(x). Add an assertion on the student's approximation term, e.g. ≤ 0.01 with a paired SE.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/mutation_tests.json"
+   ]
+  },
+  {
+   "id": "code_stats-07",
+   "claim_ref": "§10 line 583; code lines 272-276; B3.6 line 668; §11 item 4 line 596",
+   "claim": "In the independent white-only negative control, the Bayes mean is exactly 0 and the reference MSE is 1.1.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "proof + static + numeric",
+   "evidence": "Σ_white = (1.1 + 1e-10)I, so B_white = 0 exactly and A_white = 0. With a single-mechanism bank the predictor is therefore identically 0 for ANY input: periodic, constant (10) and ramp (±50) histories give max|m| = 0.0. The result does not depend on the posterior code (K = 1 ⇒ w ≡ 1), and S_white = 1.1·I makes the variance assertion equally trivial. The control cannot test whether the 7-mechanism predictor invents structure, which is what §11 item 4 asks; code_stats-19 measures that.",
+   "fix": "Replace it with the white-noise evaluation of the full mixture predictor and the students (code_stats-19).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/static_audit.json"
+   ]
+  },
+  {
+   "id": "code_stats-08",
+   "claim_ref": "§10 line 581; code lines 200-204",
+   "claim": "The quadratic-gate expansion and the direct Gaussian-likelihood posterior agree to a maximum weight error of 5.55e-15.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "numeric + mutation",
+   "evidence": "True on all 20k rows (|Δlog w| ≤ 1.0e-12) and against scipy (3.6e-14), so checking only 256 rows hid nothing. However, both code paths read precision/logdet from the same bank: M5 (log|C_k| dropped in the bank) passes this check. Comparing max|Δw| also hides logit errors for classes with underflowing weights (71% of rows have some w_k < 1e-12). The 'direct likelihood' path is therefore not independent.",
+   "fix": "Compare log-weights against an independent logpdf implementation on all rows.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/static_audit.json"
+   ]
+  },
+  {
+   "id": "code_stats-09",
+   "claim_ref": "§10 line 587",
+   "claim": "Predictions of the reloaded saved model differ from the saved predictions by at most 0.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "static + numeric",
+   "evidence": "predict_from_saved is never called in main() and no JSON field records this check, so C1/C3 do not support the line. Re-checked here: predict_from_saved(trained_model.npz) on the 7 saved example histories reproduces forecast_examples.npz['trained'] with max|Δ| = 0.0.",
+   "fix": "Add the reload check to main() and write it to results.json.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/logs/static_audit.log"
+   ]
+  },
+  {
+   "id": "code_stats-10",
+   "claim_ref": "§10 table column '测试标准误' (lines 557-564) and line 585; risk_comparison.png error bars",
+   "claim": "Per-predictor test SEs and 95% bars describe the comparisons in the table.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "numeric: paired SEs on the document's own 20k test set using the artifact model",
+   "evidence": "The SEs are correct but marginal. Paired results: gated − Bayes = 0.003809 ± 0.000507 (7.5 SE), although the marginal SEs are 0.0048 and the 95% bars overlap. Bayes − oracle = 0.01987 ± 0.00109. Trained − best linear = 0.000609 ± 0.000176 vs the §7.1 penalty 0.000688 (z = −0.45).",
+   "fix": "Report paired differences with paired SEs for every comparison.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/static_audit.json"
+   ]
+  },
+  {
+   "id": "code_stats-11",
+   "claim_ref": "§10 line 582; code lines 121-131",
+   "claim": "The gate cross-entropy gradient passes a directional-derivative check.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "mutation: the prototype's check replicated verbatim (rng 91, |W| ~ 0.005, one direction, threshold 1e-7) with corrupted gradients, at its own point and at the trained optimum",
+   "evidence": "The gradient is correct (error 1.1e-11 at the check point, 7e-15 at the optimum). The check catches CE-gradient bugs: uniform probabilities in the gradient give 6.8e-4; one coordinate off by 1e-3 gives 2.2e-7. It misses a missing regulariser gradient (7.2e-8 < 1e-7), a bias-row penalty mismatch (6.4e-10) and a 1e-5 single-coordinate error; a 0.1% gradient scaling is missed at the optimum. Impact is low because λ = 1e-5.",
+   "fix": "Check several directions at several points, including a trained one, with a relative tolerance.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/gradcheck_power.py",
+    "/home/user/ts-forecasting/verification/code_stats/logs/gradcheck_power.log"
+   ]
+  },
+  {
+   "id": "code_stats-12",
+   "claim_ref": "§10 line 582 (optimizer stops normally on the relative-change threshold, 624 iterations); §8.3 line 539",
+   "claim": "The gate optimizer converged.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "numeric: warm-started continuation of the identical objective with ftol = 1e-15, gtol = 1e-9, maxiter = 4000",
+   "evidence": "All 20 replicates at 24k stop on ftol after 613 ± 27 iterations (533-652), with max|grad| between 1.2e-5 and 6.4e-5 (above gtol = 1e-5). Continuing for 817-928 more iterations reaches max|grad| ≈ 3e-9; the objective drops by ≤ 3.1e-6 and the approximation term changes by ≤ +7e-6 (0.2%; paired SE 1e-6). At n = 3k the prototype stops at max_iter = 800 in 5/5 replicates (6k: 2/5); continuing to convergence changes the approximation term by −5e-5 (0.1%).",
+   "fix": "None. Optionally note that the stop is on ftol, not gtol.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/convergence_check.py",
+    "/home/user/ts-forecasting/verification/code_stats/results/convergence_check.json"
+   ]
+  },
+  {
+   "id": "code_stats-13",
+   "claim_ref": "Overview table line 24; §10 table rows 'Bayes'/'gated' and line 574 (approximation term 0.004081); R11 line 653",
+   "claim": "The 2023-parameter gated student comes close to the Bayes reference; this rests on a single training seed.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "numeric: 20 independent 24k replicates plus the document artifact, trained exactly as the prototype and evaluated on one 250k common test set (paired)",
+   "evidence": "Mean ± sd across replicates: gated − Bayes 0.00405 ± 0.00020 (range 0.00375-0.00451; per-replicate paired SE ≈ 0.00014); approximation term 0.00404 ± 0.00019; gate KL 0.0205 ± 0.0010 nats; §7.1 penalty 0.000629 ± 0.000100. The student closes about 97.6% of the R_lin→R_Bayes gap. The document's model scores 0.00404 ± 0.00015 (z = −0.04, rank 11/20), approximation term 0.00421 (z = +0.95), KL 0.0195 (z = −1.0), penalty 0.000688 (z = +0.59), 624 iterations (z = +0.39). The single-seed numbers are typical. Variability from retraining (sd 0.0002) is about 25 times smaller than the marginal test SE quoted in §10.",
+   "fix": "Report the replicate mean ± sd with paired SEs. The external/out-of-prior part of R11 remains untested.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/students_eval.json",
+    "/home/user/ts-forecasting/verification/code_stats/results/summary.json",
+    "/home/user/ts-forecasting/verification/code_stats/logs/summarize.log",
+    "/home/user/ts-forecasting/verification/code_stats/logs/tables.log"
+   ]
+  },
+  {
+   "id": "code_stats-14",
+   "claim_ref": "§7.1 boxed identity (line ~490); §8.2; §10 line 570 (0.774608281, 0.000687962, 26.1809%)",
+   "claim": "The population risk of the fitted linear model equals R_lin plus the §7.1 penalty, computable without a test set.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "exact algebra + numeric (20 replicates, paired test) + standard misspecified-OLS asymptotics (White 1980 sandwich)",
+   "evidence": "The identity is exact for the fitted weights (−2.0e-16). Each replicate's paired test estimate agrees with the formula (z mean +0.52, sd 1.29; the z's are correlated through the common test set). Penalty learning curve: 0.00564 (3k) to 0.000169 (96k), slope −1.002 ± 0.027. The first-order sandwich value (1/(nM)) Σ_h tr(Σ_z⁻¹ E[zzᵀe_h²]) = 16.25/n matches at every n (0.000169 vs 0.000169 at 96k). A homoscedastic formula, 17·R_lin/n = 13.16/n, would under-predict by 19%.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/summary.json"
+   ]
+  },
+  {
+   "id": "code_stats-15",
+   "claim_ref": "§8.3 lines 535-539 (in the population limit the gate recovers the posterior); §11 item 3; R04",
+   "claim": "With enough data, the ID-supervised gated student converges to the Bayes predictor; no finite-sample rate is given.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "numeric: n ∈ {3k, 6k, 12k, 24k, 48k, 96k}, 5 replicates each (20 at 24k), common 250k test set, OLS on log-log replicate-level points; swaps with the true gate or true experts",
+   "evidence": "Approximation term: 0.0435, 0.0188, 0.0087, 0.00404, 0.00196, 0.00097. Slope −1.098 ± 0.010 overall and −1.05 for n ≥ 12k, i.e. about 95/n for n ≥ 24k. Gate KL falls from 0.475 to 0.0048 nats with slope −1.35; it is 3.1 times d/(2n) (d = 918) at 3k and equals d/(2n) from 48k on (0.00943 vs 0.00956; 0.00481 vs 0.00478). Expert error (true gate swapped in) has slope −1.015; gate error (true experts swapped in) −1.16. Gate error dominates at 3k (0.0218 vs 0.0194); expert error dominates from 12k (96k: 0.00056 vs 0.00041). The two add up to the total. The exact expert error with oracle routing matches the Gaussian-OLS expectation within 1-6%.",
+   "fix": "When saying 'close to Bayes', state the in-prior rate (≈ 95/n) and the small-n gate-overfitting regime.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/learning_curves.png",
+    "/home/user/ts-forecasting/verification/code_stats/logs/summarize.log",
+    "/home/user/ts-forecasting/verification/code_stats/logs/tables.log"
+   ]
+  },
+  {
+   "id": "code_stats-16",
+   "claim_ref": "§5 (soft mixture m(x)) vs hard routing; §4 line ~340 (knowing the most likely mechanism is not knowing the mechanism)",
+   "claim": "Soft posterior weighting, not hard mechanism selection, gives the optimal forecast.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "numeric (common test set, paired) + proof that MAP − Bayes = E‖m_k̂ − m‖²/M",
+   "evidence": "MAP plug-in − Bayes = 0.00771 ± 0.00021 (identity estimate 0.00787 ± 0.00006). The identification cost R_Bayes − R_oracle is 0.02090 ± 0.00031 (§5 formula 0.02030 ± 0.00009), so hard routing adds about 37%. MAP accuracy is 86.2%, and only 27% of histories have max_k w_k > 0.99. The student with argmax routing is 0.0129 ± 0.0004 above Bayes at 24k (soft: 0.0040) and 0.0092 at 96k, approaching the MAP floor of 0.0077. GP/Kalman selection of the kernel by marginal likelihood among the 7 kernels picks the MAP mechanism on 250,000/250,000 histories.",
+   "fix": "None. This supports the soft-weight design.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/reference_analysis.json",
+    "/home/user/ts-forecasting/verification/code_stats/logs/reference_analysis.log"
+   ]
+  },
+  {
+   "id": "code_stats-17",
+   "claim_ref": "§5 R_Bayes = R_oracle + E[Σ_k w_k‖m_k − m‖²]/M; R05 line 647",
+   "claim": "R_Bayes − R_oracle is the cost of identifying the mechanism from finite history.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "proof (y − m_k ⟂ x given Z = k ⇒ per-mechanism cost = E[‖m_k − m‖²|Z = k]/M) + numeric",
+   "evidence": "Per-mechanism cost and share: RBF 0.0364 (25.4%), local periodic 0.0317 (22.1%), AR+ 0.0262 (18.3%), linear trend 0.0178 (12.4%), periodic 0.0165 (11.5%), white 0.0100 (7.0%), AR− 0.0048 (3.3%). Dominant MAP confusions: AR+→RBF 18.4%, RBF→AR+ 13.1%, local periodic→periodic 19.0%. The total cost is only 3.4% of R_Bayes despite 13.8% misidentification, which supports R05: identification is not necessary for good prediction. The student's own excess is largest on white (0.0070) and AR+ (0.0061), mostly from expert estimation error (exact white-expert error 0.0054).",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/logs/tables.log"
+   ]
+  },
+  {
+   "id": "code_stats-18",
+   "claim_ref": "R12 line 654; §7 R0 − R_lin certificate; §10 table (only a zero-mean baseline)",
+   "claim": "Improving on the mean baseline is not proof of a general advantage; the strongest practical baselines have not been compared.",
+   "verdict": "verified",
+   "severity": "medium",
+   "method": "numeric: common 250k test set, paired SEs, per-mechanism breakdown",
+   "evidence": "MSE (paired difference to Bayes): local AR(2) without intercept 0.8813 (+0.273, best simple baseline); local AR(1) 1.0010; zero mean 1.0509; seasonal naive (period 8) 1.2522; last value 1.6737; drift 2.256. Local AR(3) is heavy-tailed (7-9% explosive fits). Best single-kernel GP: 0.9346. Best simple baseline chosen per mechanism with the TRUE label: 0.7284. GP with marginal-likelihood selection over the true bank (= MAP): 0.6158 (+0.0077). Bayes 0.6080; analytic best linear 0.7736. The advantage comes from exact knowledge of the kernels and noise level; for example, seasonal naive scores 0.200 on periodic vs the oracle's 0.112 because differencing doubles the noise. Because the test distribution is the prior, this is a home advantage. The persistence baseline (1.689) is in the JSON but not in the table.",
+   "fix": "Add these baselines to §10, and test outside the prior (misspecified kernels/noise, real data) before claiming an advantage.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/reference_analysis.py",
+    "/home/user/ts-forecasting/verification/code_stats/logs/tables.log"
+   ]
+  },
+  {
+   "id": "code_stats-19",
+   "claim_ref": "B3.6 line 668; §11 item 4 line 596",
+   "claim": "A mixture-prior predictor need not output zero on every true white-noise trajectory.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "numeric (extra 200k white-only set, spawn_key (2,)) + proof (under white, y ⟂ x and E y = 0, so the excess MSE over 0 equals E‖g(x)‖²/M)",
+   "evidence": "Bayes: E‖m‖²/M = 0.00931 ± 0.00013 and MSE(m) − MSE(0) = 0.00948 ± 0.00021 (0.86% of the noise floor 1.1); max|m_h| > 0.1 on 10.4% of white histories. Mechanism: E[w_white | white] = 0.916, with the leaked mass going to AR+ (3.9%) and AR− (4.1%) because KL(white‖AR±) = 13.2 nats vs 38-54 nats for the others. MAP ≠ white on 6.9% of trajectories, and 86% of the excess comes from the 7.1% with w_white < 0.5. The document's gated student is at 0.0157 ± 0.0003 (0.0062 above Bayes), mostly because its white expert is a noisy 17-parameter OLS fit. The analytic best linear map is at 0.186 (exact).",
+   "fix": "Report this measurement in place of the vacuous control.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/reference_analysis.json"
+   ]
+  },
+  {
+   "id": "code_stats-20",
+   "claim_ref": "§8.3 lines 523-526 (153/1071/952/2023 parameters); R06",
+   "claim": "The gated model has 2023 parameters.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "static",
+   "evidence": "The counts are correct. The softmax shift invariance leaves (K−1)·153 = 918 identifiable gate parameters. For this zero-mean bank the exact solution has zero linear gate terms and zero expert intercepts, so only 822 + 896 = 1718 parameters are non-zero.",
+   "fix": "Mention the redundancy when discussing minimality (R06).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/code_stats/results/static_audit.json"
+   ]
+  },
+  {
+   "id": "code_stats-21",
+   "claim_ref": "§4 posterior with μ_k (line ~330) vs code posterior()/exact_gate_coefficients() lines 66-99",
+   "claim": "The implemented gate and posterior follow §4.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "static",
+   "evidence": "The code drops all μ_k terms (no linear gate terms, no b_k), which is correct only because every mechanism is zero-mean. Adding a mechanism with a non-zero mean would silently give wrong posteriors and experts.",
+   "fix": "Assert zero means in pattern_bank, or implement the μ terms.",
+   "artifacts": [
+    "/home/user/ts-forecasting/original/closed_form_pipeline.py"
+   ]
+  }
+ ],
+ "new_propositions": [
+  {
+   "statement": "For any predictor g fixed independently of the test data, E[‖y−g(x)‖² − ‖y−m(x)‖²]/M − E‖g(x)−m(x)‖²/M = (2/M)·E[(m−g)ᵀ(E[y|x] − m)], so the prototype's gap-identity check vanishes for every g iff m = E[y|x]. It therefore validates the Bayes mean, not the student.",
+   "proof_status": "proved (one-line conditional-expectation argument)",
+   "notes": "Confirmed by mutation: it is caught for wrong m (M3/M4/M5/M11) and passes for broken students (M8-M10)."
+  },
+  {
+   "statement": "Under Z = white (y ⟂ x, E y = 0), every history-only predictor g satisfies E[‖y−g(x)‖² − ‖y‖² | white]/M = E[‖g(x)‖² | white]/M. For the best linear map this equals tr(A C_white Aᵀ)/M.",
+   "proof_status": "proved",
+   "notes": "Values: Bayes 0.00931, document student 0.0156, best linear 0.186."
+  },
+  {
+   "statement": "Expert error under oracle routing is exact: E[‖h_k(x) − m_k(x)‖² | Z=k] = ‖b̂_k‖² + tr(ΔA_k C_k ΔA_kᵀ), and E‖Σ_k w_k(h_k − m_k)‖² ≤ Σ_k π_k E[‖h_k − m_k‖² | Z=k] (Jensen plus E[w_k f(x)] = π_k E[f | Z=k]). For Gaussian-design OLS with intercept, the expectation is tr(S_k)·[1/n_k + (1 + 1/n_k)·L/(n_k − L − 2)].",
+   "proof_status": "proved (inverse-Wishart mean E[W⁻¹] = C⁻¹/(n−L−2))",
+   "notes": "Measured 0.00287 vs predicted 0.00294 at n = 24k; agreement within 1-6% from 3k to 96k."
+  },
+  {
+   "statement": "In-prior learning rate of the ID-supervised quadratic-gate student: E‖g−m‖²/M ≈ c/n with c ≈ 95 for n ≥ 24k. Its gate excess cross-entropy approaches d/(2n), d = (K−1)(1 + L + L(L+1)/2) = 918, once n/d ≳ 25. For n/d ≲ 7 the gate overfits; KL reaches 3.1·d/(2n) at n = 3k.",
+   "proof_status": "numerically supported (5-20 replicates per n, 250k paired test set); the KL asymptote is standard well-specified-MLE theory",
+   "notes": "Expert error dominates from n ≥ 12k; gate error dominates at 3k."
+  },
+  {
+   "statement": "The expected §7.1 penalty of the OLS linear student is ≈ (1/(nM)) Σ_h tr(Σ_z⁻¹ E[z zᵀ e_h²]), z = [1, x], e = y − A x (sandwich form). Here this is 16.25/n, not the homoscedastic 13.16/n.",
+   "proof_status": "standard first-order asymptotics (White 1980); numerically matched for n = 3k to 96k",
+   "notes": "Measured slope −1.002 ± 0.027."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/verification/code_stats/logs/tables.log"
+}

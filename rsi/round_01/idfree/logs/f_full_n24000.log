@@ -1,0 +1,9 @@
+06:55:57 (f) full init=gmm n=24000 s=0: NLL=6.34687 test approx=0.00626 excess=0.00608+-0.00020 train approx=0.00583 nit=1000 98.1s
+06:57:35 (f) full init=rand0 n=24000 s=0: NLL=6.52025 test approx=0.01779 excess=0.01810+-0.00029 train approx=0.01692 nit=1000 97.1s
+06:59:12 (f) full init=rand1 n=24000 s=0: NLL=6.50522 test approx=0.01655 excess=0.01639+-0.00028 train approx=0.01536 nit=1000 95.6s
+07:00:53 (f) full init=gmm n=24000 s=1: NLL=6.41633 test approx=0.01008 excess=0.01032+-0.00025 train approx=0.00903 nit=1000 99.3s
+07:02:30 (f) full init=rand0 n=24000 s=1: NLL=6.55712 test approx=0.01905 excess=0.01946+-0.00030 train approx=0.01702 nit=1000 95.6s
+07:04:08 (f) full init=rand1 n=24000 s=1: NLL=6.76737 test approx=0.02635 excess=0.02649+-0.00037 train approx=0.02440 nit=1000 96.4s
+07:05:46 (f) full init=gmm n=24000 s=2: NLL=6.36386 test approx=0.00570 excess=0.00579+-0.00019 train approx=0.00518 nit=1000 96.4s
+07:07:20 (f) full init=rand0 n=24000 s=2: NLL=6.53390 test approx=0.01773 excess=0.01799+-0.00029 train approx=0.01652 nit=1000 93.0s
+07:08:55 (f) full init=rand1 n=24000 s=2: NLL=6.52321 test approx=0.01806 excess=0.01818+-0.00030 train approx=0.01629 nit=1000 94.0s

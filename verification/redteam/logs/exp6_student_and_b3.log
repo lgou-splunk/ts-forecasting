@@ -1,0 +1,31 @@
+(1) B3.2 zero pooled cross-covariance, positive Bayes gain
+  max|B_bar| = 0.0e+00  ->  R_lin = R_0 = 1.7600 (exact)
+  R_Bayes (MC) = 1.3454 ± 0.0041;  MC zero-predictor MSE 1.7589;  Bayes - zero (paired) = -0.4135 ± 0.0034  (z = -122.1)
+  R_oracle = 1.3150 (exact); gate MAP accuracy 0.982; relative Bayes gain over R_lin 23.6%
+
+(2) B3.8 trained 2023-parameter student (saved model) on the Exp 1 test windows
+  case                                   student bankBayes      student-bank E||g-m||^2/M     student - best naive
+  inbank_mixture                   0.6180±0.0048   0.6139   +0.0042±0.0005       0.0042   -0.4330±0.0061 [zero]
+  inbank_white                     1.1154±0.0040   1.1085   +0.0069±0.0005       0.0063   +0.0154±0.0008 [zero]
+  AR(0.5)                          1.1244±0.0049   1.1212   +0.0032±0.0008       0.0109   +0.0252±0.0023 [zero]
+  AR(0.95)                         0.6047±0.0043   0.6088   -0.0042±0.0007       0.0063   +0.0013±0.0046 [last]
+  RW q=0.1                         1.2658±0.0114   1.2992   -0.0334±0.0016       0.0114   +0.6186±0.0109 [last]
+  RW q=1                           9.6637±0.0865   9.5428   +0.1209±0.0058       0.0215   +4.9673±0.0789 [last]
+  periodic P=7                     0.2988±0.0015   0.3040   -0.0053±0.0002       0.0023   +0.0977±0.0015 [SNtrue]
+  periodic P=12                    1.0307±0.0067   1.0408   -0.0101±0.0007       0.0104   +0.8295±0.0068 [SNtrue]
+  chirp 8->7                       0.3719±0.0020   0.3732   -0.0013±0.0003       0.0023   +0.0944±0.0022 [SNtrue]
+  trend x10 slope                  0.5920±0.0073   0.5662   +0.0258±0.0007       0.0039   +0.4417±0.0073 [drift]
+  trend+season (sum)               0.6137±0.0045   0.6106   +0.0030±0.0009       0.0116   +0.3555±0.0044 [SN8]
+  random level sd3 + AR+           2.6408±0.0228   2.7064   -0.0655±0.0062       0.0634   +1.4584±0.0229 [last]
+  mult. seasonal (growing amp)     0.5209±0.0031   0.5179   +0.0029±0.0003       0.0024   +0.0385±0.0015 [SN8]
+  level shift                      1.8902±0.0210   1.8938   -0.0035±0.0021       0.0071   +0.9120±0.0157 [last]
+  AR+ t3 innovations               0.8617±0.0177   0.8594   +0.0023±0.0021       0.0096   -0.2214±0.0134 [zero]
+  AR+ t3 obs noise                 0.8575±0.0066   0.8515   +0.0060±0.0007       0.0057   -0.2499±0.0051 [zero]
+  logistic map r=4                 1.1148±0.0025   1.1076   +0.0071±0.0005       0.0060   +0.0128±0.0007 [zero]
+  SETAR                            0.9617±0.0059   0.9541   +0.0076±0.0008       0.0080   -0.1385±0.0052 [zero]
+  AR+ x5                          23.1924±0.1470  23.1627   +0.0297±0.0301       0.4012   -4.0739±0.1075 [zero]
+  periodic x5                      8.8215±0.0527   8.7976   +0.0239±0.0300       0.7925   +3.8180±0.0510 [SN8]
+  RBF x5                          23.9466±0.1702  23.9491   -0.0025±0.0312       0.3665   -3.5712±0.1154 [zero]
+  -> student worse than the best naive baseline (z>5) in 14/21 cases: ['inbank_white', 'AR(0.5)', 'RW q=0.1', 'RW q=1', 'periodic P=7', 'periodic P=12', 'chirp 8->7', 'trend x10 slope', 'trend+season (sum)', 'random level sd3 + AR+', 'mult. seasonal (growing amp)', 'level shift', 'logistic map r=4', 'periodic x5']
+  -> approximation gap > 10x its in-prior value in 4/21 cases
+wrote /home/user/ts-forecasting/verification/redteam/results/exp6_student_and_b3.json

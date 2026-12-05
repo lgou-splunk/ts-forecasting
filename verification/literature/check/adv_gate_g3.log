@@ -1,0 +1,9 @@
+==============================================================================
+Gate re-test, part g3
+==============================================================================
+  seed 777202712: L-BFGS its= 553  logistic 0.004130  QDA 0.002664  true-gate 0.002339  diff +0.001467 +- 0.000048  QDA/logistic 0.645  [8s]
+  seed 777202713: L-BFGS its= 579  logistic 0.004299  QDA 0.002941  true-gate 0.002612  diff +0.001358 +- 0.000038  QDA/logistic 0.684  [9s]
+  seed 777202714: L-BFGS its= 623  logistic 0.003990  QDA 0.002473  true-gate 0.002143  diff +0.001517 +- 0.000045  QDA/logistic 0.620  [24s]
+  seed 777202715: L-BFGS its= 593  logistic 0.003965  QDA 0.002807  true-gate 0.002432  diff +0.001157 +- 0.000036  QDA/logistic 0.708  [9s]
+  across 4 new training seeds: mean diff +0.001375 (between-seed SE 0.000080); QDA/logistic ratio range 0.620-0.708
+wrote /home/user/ts-forecasting/verification/literature/check/adv_gate_g3_results.json

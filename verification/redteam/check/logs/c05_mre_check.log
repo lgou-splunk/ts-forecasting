@@ -1,0 +1,12 @@
+(a) quadrature vs closed forms (3 windows; max abs difference over the 8 horizons)
+   |MRE_quad - tilted closed form| = 2.52e-06 ; |postmean_quad - P3 closed form| = 3.56e-05 ; the two rules differ by 1.152e-01
+   |MRE_quad - tilted closed form| = 9.77e-12 ; |postmean_quad - P3 closed form| = 3.21e-10 ; the two rules differ by 4.757e-03
+   |MRE_quad - tilted closed form| = 2.89e-12 ; |postmean_quad - P3 closed form| = 1.00e-10 ; the two rules differ by 2.938e-04
+
+(b) Monte Carlo with random level/scale (P3 design), normalised loss, 4 x 50000 windows
+   posterior-mean rule (P3, exponent (L-1)/2): 0.70568±0.00185
+   1/Q-tilted rule (exponent (L+1)/2)        : 0.69590±0.00178
+   paired tilted - P3 = -0.00977 ± 0.00029  (z = -34.1)
+
+(c) RevIN representation of the tilted rule: yhat(x) = xbar + sd(x) * yhat(x_norm)
+   max |tilted(x) - [xbar + sd * tilted(x_norm)]| = 1.9e-12

@@ -1,0 +1,6 @@
+5 instances to re-test
+[16s] {'index': 233, 'family': 'generic', 'K': 5, 'L': 8, 'M': 3}: main min z 35.81 -> retest min z 115.50 (IS vs MC z -0.05)
+[23s] {'index': 183, 'family': 'generic', 'K': 5, 'L': 4, 'M': 1}: main min z 36.48 -> retest min z 110.94 (IS vs MC z -0.20)
+[27s] {'index': 57, 'family': 'generic', 'K': 2, 'L': 8, 'M': 1}: main min z 32.33 -> retest min z 100.71 (IS vs MC z 1.05)
+[50s] {'index': 284, 'family': 'generic', 'K': 8, 'L': 4, 'M': 3}: main min z 1.51 -> retest min z 16.21 (IS vs MC z 0.16)
+[64s] {'index': 238, 'family': 'generic', 'K': 8, 'L': 2, 'M': 1}: main min z -3.14 -> retest min z 2.32 (IS vs MC z -0.38)

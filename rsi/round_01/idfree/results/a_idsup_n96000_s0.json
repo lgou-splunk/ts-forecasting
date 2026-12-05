@@ -1,0 +1,95 @@
+{
+  "method": "a_idsup",
+  "n_train": 96000,
+  "seed": 0,
+  "results": {
+    "full": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6091312255856773,
+        "mse_se": 0.001503991429045835,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.000953077951617375,
+        "excess_se": 7.954118016042627e-05,
+        "approx": 0.0010215691686621307,
+        "approx_se": 9.385114203271877e-06,
+        "approx_by_mechanism": {
+          "white": 0.0015758686601390177,
+          "AR_positive_OU": 0.001576522295454829,
+          "AR_negative": 0.0010736019204990763,
+          "periodic": 0.0003236155874670852,
+          "local_periodic": 0.0008845459739979118,
+          "RBF": 0.0012480804072200196,
+          "linear_trend": 0.0004736906950117856
+        }
+      },
+      "n_params": 2023,
+      "gate_optimizer": {
+        "success": true,
+        "iterations": 539,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "loss": 0.34352352965953126,
+        "gradient_max_abs": 3.412688101799818e-05,
+        "gradient_direction_error": 1.08191450590156e-11
+      },
+      "P2_expert_term": 0.0005961062893712014,
+      "P2_gate_term": 0.00042239397732525617,
+      "dCE_KL_w_q": 0.004843512419179234,
+      "ce_gate_true_experts": {
+        "n": 200000,
+        "mse": 0.6085944995577822,
+        "mse_se": 0.0015023795620347025,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.00041635192372230603,
+        "excess_se": 5.5278881708213156e-05,
+        "approx": 0.0004223939773252551,
+        "approx_se": 9.128941663084758e-06
+      },
+      "seconds": 98.0
+    },
+    "reduced": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6089998278112015,
+        "mse_se": 0.0015034600443770603,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.0008216801771415629,
+        "excess_se": 7.323332083685953e-05,
+        "approx": 0.0008941973822510329,
+        "approx_se": 8.877794019606523e-06,
+        "approx_by_mechanism": {
+          "white": 0.0014267880529335263,
+          "AR_positive_OU": 0.0012505669616415078,
+          "AR_negative": 0.0010148176070800747,
+          "periodic": 0.0002965586125476709,
+          "local_periodic": 0.0008266774247630474,
+          "RBF": 0.0010254315068155097,
+          "linear_trend": 0.0004237478287704405
+        }
+      },
+      "n_params": 1718,
+      "gate_optimizer": {
+        "success": true,
+        "iterations": 510,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "loss": 0.34398923002504783,
+        "gradient_max_abs": 3.2331211691884304e-05,
+        "gradient_direction_error": 2.2580728953336404e-11
+      },
+      "P2_expert_term": 0.000504936665629471,
+      "P2_gate_term": 0.00038648076146418747,
+      "dCE_KL_w_q": 0.004362368493015986,
+      "ce_gate_true_experts": {
+        "n": 200000,
+        "mse": 0.608562594745031,
+        "mse_se": 0.001502330450741715,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.00038444711097114547,
+        "excess_se": 5.316434745535996e-05,
+        "approx": 0.00038648076146418633,
+        "approx_se": 8.712853379671059e-06
+      },
+      "seconds": 92.7
+    }
+  }
+}

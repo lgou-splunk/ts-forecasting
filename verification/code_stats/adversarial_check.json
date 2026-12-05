@@ -1,0 +1,158 @@
+{
+ "dimension": "code_stats",
+ "checks": [
+  {
+   "finding_id": "code_stats-01",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static + numeric, with my own code. My own C1 extraction differs from original/closed_form_pipeline.py by one extra trailing blank line (17526 vs 17525 chars) and is identical after rstrip. I compared every number by string formatting: all 25 §10 table and inline numbers equal the C3 JSON after rounding to the printed digits. I re-trained independently on the document stream SeedSequence(20261204).spawn(3)[0] (check/train_one.py doc). Gate, experts and linear weights all have max|Δ| = 0 against original/artifacts/trained_model.npz, with 624 iterations and gmax 6.34e-5. The persistence row (1.6895) is in the JSON but not in the table. Logs: check/logs/check_static.log (S1, S2), check/logs/train.log."
+  },
+  {
+   "finding_id": "code_stats-02",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static re-read of main() (lines 188-223) and predict_from_saved. Every prediction uses Xtest[:, :16]; persistence uses only x_0. test_labels are used only in the labelled oracle row and in by_component. train_gate takes its scale from the training features, and the experts and linear map are fitted on training rows. Nothing is normalised with window or future statistics. I found nothing to refute."
+  },
+  {
+   "finding_id": "code_stats-03",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static. The three SeedSequence(seed).spawn(3) children share the same entropy with spawn keys (0), (1), (2), so numpy gives independent streams by construction. default_rng(91) only builds the gradient-check point and direction. The verifier's correlation test is weak evidence, but the claim does not depend on it."
+  },
+  {
+   "finding_id": "code_stats-04",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric, using independent code paths. My Cholesky-based log-posterior does not use bank['precision'] or bank['logdet']. On all 20k document test rows it matches posterior() to max|Δw| = 9.4e-15 and |Δlog w| = 8.0e-13 (finite entries), and the quadratic gate to 5.7e-13. I re-ran SE calibration on 120 independent 20k test sets, streams (CHECK_ROOT, (14, j)). The ratio SD across sets / mean reported SE was 0.964 for gated MSE, 0.966 for Bayes MSE, 0.943 for the paired difference and 1.032 for the history integral (bootstrap SE about 0.055). The verifier's 1.19 from 40 sets was therefore a +1.7σ fluctuation, and the SEs are calibrated. On an independent 200k test set, Bayes MSE is 0.60841 ± 0.00150 and E trV/M is 0.60837 ± 0.00077. These agree with the verifier (0.60804 / 0.60807) and the document (0.609905 ± 0.00245). Logs: check/logs/check_se_calibration.log, check/logs/check_static.log (S9), check/logs/check_reference.log."
+  },
+  {
+   "finding_id": "code_stats-05",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "I replaced the single-seed mutation results with analytic detection probabilities, P(|δ + SE·Z| > 6 SE), using the document's own SEs (check/logs/check_reference.log, R2). Oracle row silently set to the Bayes mean: δ = R_Bayes − R_oracle = 0.0201, which is 0.71 of the tolerance, so P(detect) = 0.040. §7.1 penalty dropped: P = 2.6e-9. Penalty ×20: P = 1.8e-4. Frobenius metric: P = 2.6e-9. So 'cannot distinguish oracle from Bayes or detect a missing penalty' holds in expectation, not just for one seed. One nuance: for data noise 0.12 vs model 0.10, the zero-mean row detects it with P = 0.001, but the oracle row's exact shift is 0.0258, 0.94 of the tolerance, giving P = 0.35. Its passing on the document's streams was partly luck (the oracle-row fluctuation there was −0.0058). Noise 0.13 is detected with P = 0.99. Minor: the fix quotes a paired SE of 4e-5 at 250k, but for the document model it is 5.0e-5 (verifier's own evaluate log); that is still enough to test the 6.9e-4 penalty. The verdict and severity stand."
+  },
+  {
+   "finding_id": "code_stats-06",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof, re-derived. ‖y−g‖² = ‖y−m‖² + ‖m−g‖² + 2(y−m)ᵀ(m−g). For g = g(x) fixed independently of the test data, the expected residual is 2E[(E[y|x]−m)ᵀ(m−g)]. This vanishes for every g iff m = E[y|x] a.s. The assertion therefore tests m, not the students. That is consistent with mutations M8–M10 passing while M3–M5 and M11 fail."
+  },
+  {
+   "finding_id": "code_stats-07",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "corrected_severity": "low",
+   "reasoning": "Static + numeric (check_static.py S4). The mean assertion is vacuous, as the verifier says. B_white has 0 non-zero entries, so m ≡ 0 for ramp (±50), constant (7) and 30·sin inputs. But the claim that S_white = 1.1·I makes the variance assertion 'equally trivial' is wrong. That assertion fails if S_k omits the future measurement noise (S − 0.1I gives 1.0), and the verifier's own M6 fails A6. It also fails if the bank's noise variance changes (0.12 gives 1.12). So it is a narrow but real unit test of S_k and noise handling. Also, the document already states the limitation itself in B3.6. The valuable part is the measurement in code_stats-19."
+  },
+  {
+   "finding_id": "code_stats-08",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static. posterior() and exact_gate_coefficients() both read item['precision'] and item['logdet'], so a bug in the shared bank cannot be detected; M5 passes A1 in the verifier's mutation log. My independent Cholesky log-posterior agrees on all 20k rows to 5.7e-13 in log space, so checking only 256 rows hid no actual error. On those rows, 71.03% have min w < 1e-12 and 0.035% have a weight that underflows to exactly 0, so a max|Δw| criterion cannot see errors there."
+  },
+  {
+   "finding_id": "code_stats-09",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static: main() never calls predict_from_saved, and results.json has no reload field. I extended the numeric check from the verifier's 7 rows to all 20,000 document test histories. predict_from_saved(trained_model.npz) reproduces main()'s gated mixture and linear predictions with max|Δ| = 0.0. The line in the document is true, but C1 and C3 do not support it."
+  },
+  {
+   "finding_id": "code_stats-10",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Recomputed with my own code on the document test stream. Paired differences: gated−Bayes 0.003809 ± 0.000507, Bayes−oracle 0.019872 ± 0.001092, trained−best linear 0.000609 ± 0.000176. The marginal 95% intervals for Bayes [0.5931, 0.6116] and gated [0.5968, 0.6155] overlap. Low severity is appropriate because the document says the bars cover only test sampling."
+  },
+  {
+   "finding_id": "code_stats-11",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Analytic. With the regulariser gradient missing, the directional-derivative error is λ·⟨W_nonbias, d_nonbias⟩. This can be computed from rng(91) alone, without data: 7.19e-8, which is below the 1e-7 threshold; the verifier's finite-difference value is 7.19e-8. The bias-row mismatch is 6.30e-10; the verifier's 6.41e-10 also includes finite-difference truncation error. Impact is low (λ = 1e-5), as stated."
+  },
+  {
+   "finding_id": "code_stats-12",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric, on an independent replicate (rep0, stream (CHECK_ROOT, (13, 0))). I continued the identical objective from the prototype's stopping point with ftol 1e-15 and gtol 1e-9. After 1017 more iterations gmax is 1.0e-8 and the objective falls by 1.9e-6. On the independent 200k test set, the approximation term changes by −8.8e-7 ± 5.1e-7 (0.02%). A restart from zero with the tight tolerances reaches the same optimum (Δapprox −8.7e-10, max|ΔW| 8e-6 in scaled units), as expected for a convex objective. All 6 of my 24k replicates stop on ftol after 563–638 iterations with gmax 2.6e-5–6.7e-5 (check/logs/check_convergence.log, train.log)."
+  },
+  {
+   "finding_id": "code_stats-13",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Numeric. I trained 6 independent 24k replicates (streams (13, r)) with the prototype functions and evaluated them on an independent 200k test set. Mean ± sd: gated−Bayes 0.00418 ± 0.00024; approximation term 0.00421 ± 0.00020; KL(w‖q) 0.0203 ± 0.0005 nats; expert error 0.00237; gate error 0.00180; hard routing 0.0131; §7.1 penalty 0.000678 ± 0.000097; 602 ± 30 iterations. Welch z against the verifier's 20 replicates ranges from −0.8 to +2.0 over 8 correlated metrics. On the independent set the document model's approximation term is 0.00424 ± 0.00004, which is typical. The conclusion that the single-seed numbers are typical holds (check/logs/check_students.log)."
+  },
+  {
+   "finding_id": "code_stats-14",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Exact (Isserlis) and numeric. The sandwich constant is c = (1/M)Σ_h[E e_h² + tr(C̄⁻¹E[xxᵀe_h²])], with E[xxᵀe_h²] = Σ_k π_k(C_k E_k,hh + 2F_k,h F_k,hᵀ). It equals 16.216; the verifier's Monte Carlo estimate was 16.253. The homoscedastic constant 13.157 is 18.9% lower. I ran 200 OLS replicates for each n from 3k to 96k. Mean penalty / (c/n) = 0.998, 1.016, 1.005, 1.005, 0.992, 1.011, all with |z| ≤ 1.4. The verifier's 20-replicate mean at 24k (0.000629, z = −2.1 against c/n) was a low draw; 200 replicates give 0.000679 ± 0.000007 against 0.000676. The §7.1 identity itself is exact algebra (check/logs/check_ols_theory.log, check_static.log S7)."
+  },
+  {
+   "finding_id": "code_stats-15",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Re-derived the expert expectation from the inverse-Wishart mean and the independence of x̄ and W: E tr(Σ_z(ZᵀZ)⁻¹) = 1/n + (1+1/n)p/(n−p−2). With 200 OLS-only replicates per n, the ratio of expert oracle-routing excess to this expectation is 1.002, 1.013, 0.996, 1.006, 1.006, 0.998, with |z| ≤ 2.1. The verifier's 5–20-replicate means were below theory at all 6 n (ratios 0.94–0.98; Stouffer z ≈ −3.7; sign test 1/64), which is what its 'within 1–6%' summary reflects. That pattern is small-sample noise, not a real shortfall. For the gate, my independent 24k replicates give KL 0.0203 against d/(2n) = 0.0191, the same ~7% excess the verifier found. I did not re-train gates at other n."
+  },
+  {
+   "finding_id": "code_stats-16",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "On the independent 200k set: MAP−Bayes 0.00778 ± 0.00024 (identity estimate 0.00788 ± 0.00006). Bayes−oracle 0.02029 ± 0.00035 (§5 identity 0.02038 ± 0.00010), a ratio of 0.38. MAP accuracy 0.863; P(max w > 0.99) = 0.270. Hard-routed student: 0.0131 ± 0.0003 over 6 replicates. Note: 'ML-II among the 7 kernels picks MAP on 250,000/250,000' is true by definition under uniform π, so it is a tautology, not evidence."
+  },
+  {
+   "finding_id": "code_stats-17",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof checked (y − m_k ⟂ x given Z = k). On the independent set the shares of the identification cost are RBF 25.7%, local periodic 22.6%, AR+ 17.5% (together 65.9%), linear trend 12.1%, periodic 11.7%, white 7.3%, AR− 3.1%. Confusions: AR+→RBF 18.0%, RBF→AR+ 12.9%, local periodic→periodic 19.1%. Cost/R_Bayes = 3.3%."
+  },
+  {
+   "finding_id": "code_stats-18",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "medium",
+   "reasoning": "The verdict stands: R12 is open. The quantitative evidence is wrong. OLS-fitted local AR is not the best simple baseline, because OLS fits on 13–15 points are often explosive and heavy-tailed. A per-series Yule–Walker AR(p) uses biased autocovariances, so it is always stationary. My implementation equals statsmodels yule_walker to 2e-15. On an independent 200k set: AR(4) 0.7255 ± 0.0017 (+0.1171 ± 0.0008 over Bayes), AR(3) 0.7269, AIC-selected 0.7418; OLS AR(2) gives 0.8968 here (the verifier's 0.8813). YW-AR(4) uses no training and no prior. It beats the verifier's label-oracle choice (0.7284), the document's analytic best linear map (0.7739) and the trained 136-parameter linear model (0.7746). The closed-form advantage over the best simple baseline is therefore about 0.12, not 0.27. Per-series ML-II GPs with generic kernels (RBF and Matérn-3/2 grids, not the true bank) score 0.948 and 0.970; they fail on periodic and AR−. That supports the 'home advantage' reading. An ID-free MLP trained on 24k in-prior samples reaches 0.656. Logs: check/logs/check_reference.log, yw_crosscheck.log, check_mlp_n24000.log."
+  },
+  {
+   "finding_id": "code_stats-19",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Independent 200k white-only set (stream (11,)): E‖m‖²/M = 0.00940 ± 0.00013 and MSE(m)−MSE(0) = 0.00958 ± 0.00021. Mean posterior w_white = 0.915; AR+ gets 3.97% and AR− 4.17%. P(MAP ≠ white) = 0.070; P(max|m| > 0.1) = 0.106. 86.6% of the excess comes from the 7.2% of trajectories with w_white < 0.5. KL(white‖AR±) is exactly 13.199 nats; the others are 38.35–54.35. The document's student scores 0.01563, i.e. 0.0062 above Bayes. Its white expert's exact mean-square output under white is 0.00459, about 74% of that excess (the 0.0054 in code_stats-17 is the 24k replicate mean). With the true posterior in place of q the student scores 0.01364. Best linear: 0.18642. The proof (y ⟂ x and E y = 0 under white) is correct."
+  },
+  {
+   "finding_id": "code_stats-20",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "corrected_severity": "low",
+   "reasoning": "Exact count from the bank. A_white ≡ 0, so 128 slopes are zero; the verifier itself notes A_white = 0 in code_stats-07. A_periodic = V_f V_hᵀ/(8+σ²) has 32 structural zeros at lags ≡ 2 mod 4. Non-zero expert slopes are therefore 736, not 896. Exact gate non-zeros: 807 as returned by exact_gate_coefficients, 790 with white as the reference class (the periodic precision has 32 zeros, |P| ≤ 1.3e-14) and 959 centred across classes. The minimum is 749, with AR+ or AR− as reference: P_AR− = D P_AR+ D cancels the bias, the diagonal and 56 even-lag entries. The exact solution thus has 1526 non-zero parameters (white reference) or 1485 (minimum), not 1718. The redundancy caveat for R06 is correct and in fact stronger than stated. There is also an exact symmetry A_AR− = D_f A_AR+ D_h (check/logs/check_static.log S3)."
+  },
+  {
+   "finding_id": "code_stats-21",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Static. posterior() and exact_gate_coefficients() contain no μ terms, bayes_prediction() uses X @ A.T with no b_k, and pattern_bank() takes no mean argument. This is correct only because every mechanism is zero-mean. I confirmed that the exact gate's linear rows are identically 0."
+  },
+  {
+   "finding_id": "summary-compute-location",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "This answers the user's question about where the computation ran (static system check, check/logs/summary.log). All Python computation, by the verifier and by me, ran inside this session's cloud sandbox. That sandbox is a Firecracker microVM under KVM: kernel 6.18.44-fc, firecracker-init on the kernel command line, CPU flag 'hypervisor'. It has 4 vCPUs (Intel Xeon @ 2.10 GHz, AVX-512) and MemTotal 16,473,424 kB (about 15.7 GiB), with no GPU device. numpy/scipy ran on those vCPUs through OpenBLAS with 1–2 threads per job, and data stayed in the VM's RAM and disk. The verifier's logs match this machine: 24k training took 9–45 s and 96k took 94–119 s. Its scripts contain no network code. The VM is shared with other agents' jobs, which kept load average at 5–10 during my runs; that slows the runs but cannot change the seeded results. The language model's own reasoning does not run in this VM: the Claude Code CLI here sends requests to Anthropic's model servers, and only the tool commands execute locally. The verifier's 'peak memory about 1.5 GB' cannot be checked after the fact. Note: the harness forbids report .md files, so this long-form reasoning is here, and report_path points to the script-generated side-by-side log."
+  }
+ ],
+ "missed_issues": [
+  {
+   "claim_ref": "R12 (line 654); §10 table (lines 557-564); §8.2 136-parameter linear baseline; code_stats-18 and the summary's 'best simple baseline 0.881 / Bayes advantage +0.273'",
+   "issue": "The strongest simple baseline is understated by more than 2×. A training-free, prior-free Yule–Walker AR(4) fitted to each 16-point history scores 0.7255, against OLS AR(2) at 0.88–0.90. It beats the document's trained 136-parameter linear model (0.7746) and the analytic best linear map (0.7739). Per-series adaptivity alone closes about 74% of the zero→Bayes gap, against 63% for the global linear map. The closed-form Bayes advantage over simple practical baselines is therefore about 0.12, not 0.27. The verifier's fix ('add these baselines to §10') would add the weak OLS version.",
+   "severity": "medium",
+   "evidence": "check/check_reference.py R3 on an independent 200k set (CHECK_ROOT 314159265358979, spawn_key (10,)). Results: YW_AR4 0.7255 ± 0.0017 (Bayes +0.1171 ± 0.0008); YW_AR3 0.7269; YW-AIC(0..4) 0.7418; OLS_AR2 0.8968 ± 0.0156; linear formula 0.7739; Bayes 0.6084. YW_AR4 per mechanism: white 1.165, AR+ 0.931, AR− 0.937, periodic 0.305, local periodic 0.489, RBF 0.958, trend 0.295. The YW code equals statsmodels yule_walker(method='mle', demean=False) to 2e-15 and all companion roots are < 1 (check/logs/yw_crosscheck.log)."
+  },
+  {
+   "claim_ref": "code_stats-18 conclusion ('the Bayes advantage comes from knowing the exact kernel bank'); R03; R12",
+   "issue": "The verifier attributed the advantage to exact kernel knowledge without testing a learned in-prior baseline that has neither mechanism IDs nor kernel knowledge. A generic ID-free MLP trained on 24k in-prior trajectories closes about 89% of the zero→Bayes gap. Per-series GPs with generic kernels (ML-II) close only about 23–26%. Much of the advantage is therefore open to any learner trained on the prior: it is a home advantage of the training distribution. The remaining 0.048 for the MLP, against 0.004 for the ID-supervised student, measures privileged ID supervision plus the matched function class (R03).",
+   "severity": "low",
+   "evidence": "check/check_mlp.py, stream (15, 24000), 2×128 ReLU MLP with 19,720 parameters, early stopping after 35 epochs: MSE 0.6561 ± 0.0016, Bayes +0.0477 ± 0.0005, approximation term 0.0478 (check/logs/check_mlp_n24000.log). GP ML-II grids that exclude the true bank: RBF 0.9478 and Matérn-3/2 0.9696; on periodic 1.095/1.221 and AR− 1.109/1.109 (check/logs/check_reference.log). This is a single untuned MLP configuration and seed, so it is indicative only."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/verification/code_stats/check/logs/summary.log"
+}

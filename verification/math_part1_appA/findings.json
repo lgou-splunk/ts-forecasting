@@ -1,0 +1,289 @@
+{
+ "dimension": "math_part1_appA",
+ "summary": "No mathematical error was found in Part 1 (A2–A7) or Appendix A. Every boxed formula was re-derived independently and checked. Methods: written proofs, sympy, exact rational arithmetic and log-determinants, scipy/mpmath quadrature, and Monte Carlo with fixed seeds from SeedSequence(20261205) and reported SEs.\n\nWhat the findings are:\n- **Missing regularity conditions (low severity).**\n  - A3: a *measurable* predictor needs standard-Borel structure (Blackwell + Doob–Dynkin), and 'hidden state' must include the unknown parameters θ.\n  - A5: needs finite second moments, R_0>0, γ<1, and an explicit definition of Skill. The assumption E[ε|H_t]=0 is load-bearing: a counterexample has E[ε|Z_t]=0 but Bayes MSE 1.00 vs σ²=1.49.\n  - A6: needs innovations independent of the past. Skill_h=a^{2h} needs a stationary start (non-stationary example: 0.094 vs 0.273).\n  - A2: the nesting must be read as σ(G)⊆σ(H); a non-nested counterexample gives −3 against the formula's 5.\n- **Clarifications.**\n  - A6's 2^h X_t is the *linear* expanding map. The chaotic mod-1 doubling map follows 4^hδ² only until about h=7, then saturates at 1/12.\n  - A7's Gaussian criterion needs its own short proof. It holds even for singular C, and in fact B=0 ⇔ independence.\n- **Stronger statements available.**\n  - A7: the odd feature x³ certifies an exact gain of 135/1516 ≈ 0.0891, about 52% of the Bayes gain 0.170859. That gain does not depend on σ² (relative gain 23.57% at σ²=0.1, 10.51% at σ²=1).\n  - Appendix A.2: r²X_{n−1} is the best *linear* predictor from the entire history for every n≥1 (R_lin=1−r⁴). So all further gain is nonlinear.\n- **Appendix A.4 is correct.**\n  - The constants are confirmed: C_n, A_n=√q(1+r²)^{−(n−1)/2} (sympy for n=1,2,3; log-det for n≤256 to 1e−12), the endpoint variance q, HM≤GM, and 0≤R*_n−q≤r²q^{3/2}(1+r²)^{−(n−1)/2}.\n  - Exact one-line representation: R*_n−q = B_n·E_t[(X_n²/q)·sech(rQ_n/q)], under independent Gaussian coordinates.\n  - The per-step rate (1+r²)^{−1/2} is the **true** exponential rate. Chernoff information equals the Bhattacharyya distance, because x_j↦(−1)^j x_j maps one path law to the other, forcing s*=½.\n  - The bound is loose only by Θ(n^{−1/2}). Proved explicit two-sided bounds; √n·ratio tends to √(π/2)(1+r²)/r (2.509 at n=1024 vs 2.521 for r=0.9).\n  - Monte Carlo of R*_n−q with ≥1e6 paths per cell, for r∈{0.3,0.6,0.9} and n∈{1,…,64} (extended to 1024), gives ratio_n from 0.91 down to 0.29. Direct MC under the true law is a rare-event estimator: at r=0.9, n=64 it has ESS 1 and returns 6e−15 against a true 1.5e−10, so the tilted-law estimator is needed.\n\nThe Markdown report was **not written**: the harness blocks report-file writes by subagents, so long-form derivations are in each finding's evidence field. All scripts, logs and the results JSON are in /home/user/ts-forecasting/verification/math_part1_appA (re-run with `python run_all.py`).\n\nWhere the computation ran, which answers the user's question: everything ran locally in this session's cloud container. That is 4 vCPUs (Intel Xeon @ 2.10 GHz) and 15.7 GiB RAM, with no GPU and BLAS capped at 2 threads. The full re-run took 159 s wall time with peak RSS 1.4 GB, recorded in run_summary.txt.",
+ "report_path": "/home/user/ts-forecasting/verification/math_part1_appA",
+ "findings": [
+  {
+   "id": "math_part1_appA-01",
+   "claim_ref": "Part 1 A2, lines 49-67",
+   "claim": "E[(Y-g(H))^2] = E[Var(Y|H)] + E[(g(H)-m(H))^2]; R*_H = E[Var(Y|H)]; R_0 - R*_H = Var(E[Y|H]); strict gain iff E[Y|H] is not a.s. constant; perfect prediction iff Var(Y|H)=0 a.s.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "proof + exact (rational arithmetic on 300 random finite joint laws, seed 20261205)",
+   "evidence": "**Own derivation.** Let Y∈L² and m=E[Y|H]. For a Borel g with g(H)∈L², the cross term (Y−m)(m−g) is integrable by Cauchy–Schwarz, and E[(Y−m)(m−g)] = E[(m−g)·E[Y−m|H]] = 0. If E g(H)²=∞, both sides equal +∞ (because Y∈L²), so the identity holds in [0,∞] for every measurable g; m attains the infimum. Taking g≡EY gives the law of total variance, R_0 = Var Y = E Var(Y|H) + Var E[Y|H]. R*_H=0 iff Y=E[Y|H] a.s.\n\n**Check.** All identities hold *exactly* (Fraction arithmetic) on 300/300 random rational laws (check_A2_A3.py; logs_A2_A3.txt).\n\n**Literature.** Standard: Williams, Probability with Martingales §9; Brockwell & Davis §2.7 (L² projection).",
+   "fix": "Cite this as the L² projection / law of total variance. State that g is Borel (so g(H) is σ(H)-measurable) and that the identity holds in [0,∞] even when E g(H)²=∞. For vector Y with loss (1/M)‖·‖², R* = (1/M) E tr Cov(Y|H).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A2_A3.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_A2_A3.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-02",
+   "claim_ref": "Part 1 A2, lines 69-71",
+   "claim": "For a baseline reading partial information G⊆H: R*_G − R*_H = E[(E[Y|H]−E[Y|G])²].",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "proof + exact rational check + exact counterexample",
+   "evidence": "**Proof.** If σ(G)⊆σ(H), then E[Y|G] is σ(H)-measurable. Applying the A2 decomposition with g=E[Y|G] gives R*_G − R*_H = E(E[Y|H]−E[Y|G])² = Var E[Y|H] − Var E[Y|G].\n\n**Exact check.** Holds on 300/300 random rational laws with G=φ(H) a random coarsening.\n\n**Nesting is necessary.** Take Y=U+V, with U∈{±1} and V∈{±2} independent, H=U and G=V. Then R*_G − R*_H = 1 − 4 = −3, while the formula gives E(U−V)² = 5 (exact).",
+   "fix": "State the hypothesis as σ(G)⊆σ(H), i.e. the baseline's input is computable from H; 'G uses part of the information' is ambiguous for non-nested covariates. Optionally add the Pythagorean form Var E[Y|H] − Var E[Y|G].",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A2_A3.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_A2_A3.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-03",
+   "claim_ref": "Part 1 A3, lines 81-89",
+   "claim": "A predictor correct for all admissible mechanisms exists iff H(ω1)=H(ω2) ⇒ Y(ω1)=Y(ω2); zero random risk only needs the a.s. version; recovering all hidden states is sufficient but not necessary.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "proof (Doob–Dynkin, Blackwell's theorem) + finite exact illustration",
+   "evidence": "**(i) Set-theoretic version, as stated: correct.** If the fibre condition holds, {(H(ω),Y(ω))} is the graph of a function on H(Ω); extend it arbitrarily (no choice needed). Necessity is trivial.\n\n**(ii) Measurable version (needed for a forecaster/estimator).** Suppose ω lies in a standard Borel space (Polish initial states × parameters) and H, Y are Borel. σ(H) is countably generated with the fibres of H as atoms, so by Blackwell's theorem the fibre condition implies Y is σ(H)-measurable. Doob–Dynkin then gives a Borel g with Y=g(H) everywhere.\n\nWithout that structure it fails. Take Ω=[0,1], F=σ(Borel∪{N}) with N non-Borel, H=id into ([0,1],Borel) and Y=1_N. The fibre condition holds, yet no Borel g satisfies Y=g(H).\n\n**(iii) Almost-sure version.** Zero Bayes risk ⇔ Var(Y|H)=0 a.s. ⇔ Y=E[Y|H] a.s. ⇔ (standard Borel) the fibre condition holds off a P-null set. Finite illustration (exact): P=(½,½,0), H constant, Y=(0,0,1). The fibre condition fails, yet g≡0 has risk 0.\n\n**(iv) 'Recover all hidden states' must include parameters.** Counterexample: Z_{t+1}=θZ_t, X_t=Z_t, θ∈{1,2} unknown. X_t reveals Z_t, but X_{t+1} is not determined.",
+   "fix": "Add: 'with ω in a standard Borel space and H, Y Borel, the predictor can be taken Borel (Doob–Dynkin + Blackwell)'. Replace 'hidden states' by '(Z_t, θ), or the part of it that drives the target future'.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A2_A3.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_A2_A3.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-04",
+   "claim_ref": "Part 1 A4, lines 93-117",
+   "claim": "Degree ≤ d is determined by d+1 distinct noiseless points; X_{t+1}=2X_t−X_{t−1} for linear trends; q(t)=p(t)+c∏_{i=0}^n(t−i) matches the history and q(n+1)−p(n+1)=c(n+1)!; for a fixed known ω, X_{t+1}=2cosω X_t − X_{t−1}.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "symbolic (sympy) + proof",
+   "evidence": "**Symbolic checks (all pass; check_A4_A5_A6_symbolic.py, logs_symbolic_A4_A5_A6.txt):**\n- q(i)=p(i) for i=0..n and q(n+1)−p(n+1)=c(n+1)!, for n=0..10.\n- Vandermonde det = ∏_{i<j}(t_j−t_i), for d=1..5.\n- Linear trends satisfy the recursion; more generally the annihilator Σ_k(−1)^k C(d+1,k)X_{t+1−k}=0 holds for degree ≤ d (d=0..6).\n- A cos ωt + B sin ωt satisfies X_{t+1}+X_{t−1}=2cosω X_t, with characteristic roots e^{±iω}.\n\n**Notes.**\n- The counterexample q has degree n+1, one above what the data pin down.\n- For ω∈πℤ the recursion holds but B is unidentifiable (harmless for forecasting).\n- The symbol q is overloaded: the polynomial here, the innovation variance in A6, and 1−r² in Appendix A.\n\n**Literature.** Standard: Lagrange interpolation, finite differences, linear recurrences.",
+   "fix": "Optional: add the general annihilator Δ^{d+1}X=0, and rename the polynomial q(t) (e.g. p̃) to avoid the clash with q in A6 and Appendix A.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A4_A5_A6_symbolic.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_symbolic_A4_A5_A6.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-05",
+   "claim_ref": "Part 1 A5, lines 121-143",
+   "claim": "With Z_t determined by history, f known, X_{t+1}=f(Z_t)+ε, E[ε|H_t]=0, σ²=E ε² (heteroscedastic allowed): E[X_{t+1}|H_t]=f(Z_t), R*=σ², Var X_{t+1}=Var f+σ², Skill=Var f/(Var f+σ²); Skill≥γ ⇔ Var f ≥ γσ²/(1−γ).",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "proof + symbolic exact (finite heteroscedastic law) + numeric MC (N=4e6, seed 20261205) + counterexample",
+   "evidence": "**Exact assumptions.**\n- (a) Z_t is σ(H_t)-measurable and f is Borel.\n- (b) E[ε|H_t]=0.\n- (c) E X_{t+1}²<∞ and E ε²<∞; together these imply f(Z_t)∈L².\n\n**Derivation.** Given (a)–(c):\n- E[X|H_t]=f(Z_t) and R*=E ε² (=E Var(ε|H_t), so heteroscedasticity is fine).\n- Cov(f,ε)=E[f·E[ε|H_t]]=0, so Var X = Var f + σ².\n- Skill := 1−R*/R_0 requires R_0=Var X_{t+1}>0.\n- The γ-inequality is equivalent only for γ∈[0,1); γ=1 iff σ²=0.\n\n**Checks.**\n- Exact (sympy): Var X = Var f + σ² = 1757/200, and Skill = 216/251 by both routes.\n- Symbolic: (Skill−γ)(V+s²)/(1−γ) ≡ V − γs²/(1−γ).\n- MC with X~N(0,1), f=0.8 sin2x+0.3x, noise sd 0.3+0.4|x|:\n  - MSE[f] = 0.441828±0.000444 vs σ²=0.441492 (quadrature).\n  - Skill = 0.549534±0.000355 vs 0.550098 (z=−1.6).\n  - An independent degree-11 polynomial regression does not beat f: Δ = +0.000197±0.000139.\n\n**(b) is load-bearing.** Take H_t=(X_t,U_t) with U_t observed and ε=η+0.7U_t. Then E[ε|X_t]=0, yet MSE[f(X_t)] = 1.4896±0.0010 (=σ²=1.49) while the Bayes MSE is 0.9990±0.0007. The document correctly conditions on H_t.",
+   "fix": "Define Skill := 1−R*/R_0 with R_0=Var X_{t+1}>0. Add E X_{t+1}²<∞ (equivalently f(Z_t), ε ∈ L²) and restrict γ∈[0,1). Optionally add a remark that E[ε|Z_t]=0 alone is not enough.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A4_A5_A6_symbolic.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A5_A6_numeric.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_numeric_A5_A6.txt",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_symbolic_A4_A5_A6.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-06",
+   "claim_ref": "Part 1 A5, line 145",
+   "claim": "For noisy nonlinear systems the multi-step conditional mean is generally not the iterated f, because E f(X) ≠ f(E X).",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "symbolic + numeric MC (N=4e6)",
+   "evidence": "**Symbolic.** For ε~N(0,σ²), E[sin(α+ε)] = sin(α)e^{−σ²/2}. With f(x)=x², E[f(f(z)+ε)] = z⁴+σ² ≠ f(f(z)).\n\n**MC.** f=sin, z0=1.1, σ²=0.5: E[X_{t+2}|X_t] = 0.60542±0.00022, vs exact 0.60578, vs iterated f 0.77783. Equality holds for affine f.",
+   "fix": "Optionally include the closed-form example: the iterated-f forecast is biased by the factor e^{−σ²/2} for f=sin.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A5_A6_numeric.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_numeric_A5_A6.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-07",
+   "claim_ref": "Part 1 A6, lines 149-157",
+   "claim": "Stationary AR(1), known parameters and state: X̂_{t+h}=a^h X_t, R*_h=q(1−a^{2h})/(1−a²), Skill_h=a^{2h}.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "proof + symbolic + numeric MC (N=1e6 paths per a)",
+   "evidence": "**Derivation.** X_{t+h} = a^h X_t + Σ_{j<h} a^j ε_{t+h−j}. If E[ε_{t+k}|H_t]=0 for k≥1 and innovations are uncorrelated with variance q (e.g. iid and independent of the past), then E[X_{t+h}|H_t]=a^h X_t and R*_h = qΣa^{2j} = q(1−a^{2h})/(1−a²). Skill_h = 1 − R*_h/(q/(1−a²)) = a^{2h} uses the *stationary* baseline.\n\n**Checks.**\n- Sympy: the geometric sum (|a|<1 branch of sympy's Piecewise, plus an induction check) and Skill_h=a^{2h}.\n- MC for a∈{0.85,−0.85,0.5}, h∈{1,2,4,8}: all within 2.2 SE. Example: a=−0.85, h=4 gives MSE 2.6202±0.0035 vs 2.6217 and skill 0.2728±0.0007 vs 0.2725.\n- OLS on three lags gives (0.8504, −0.0019, 0.0010).\n\n**Caveat (stationarity).** With a non-stationary start (Var X0=1, a=0.85, q=1, h=4), Skill = 0.0942, not 0.2725.\n\n**Literature.** Box–Jenkins; Brockwell & Davis §5.",
+   "fix": "Add 'innovations independent of (or martingale differences w.r.t.) the past, with common variance q', and 'X_t stationary' for Skill_h=a^{2h}.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A5_A6_numeric.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_numeric_A5_A6.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-08",
+   "claim_ref": "Part 1 A6, line 159",
+   "claim": "If X_{t+h}=2^h X_t and Var(X_t|obs)=δ², the minimal conditional MSE is 4^h δ²; for an absolute RMSE tolerance ε, h ≤ log(ε/δ)/log 2.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "proof + symbolic + numeric",
+   "evidence": "**Exact for the linear map.** Var(2^h X|obs) = 4^h δ², and 2^h δ ≤ ε ⇔ h ≤ log₂(ε/δ), which requires ε≥δ. MC ratio 0.9992 for h=0..14.\n\n**Contrast with the chaotic mod-1 doubling map** (x↦2x mod 1, δ=1e−3, error measured as circular deviation from the propagated centre):\n- E d² tracks 4^h δ² up to h≈7 (1.636e−2 vs 1.638e−2).\n- It then saturates at 1/12: 0.0827–0.0834 for h≥9.\n\nSo the law and the horizon formula hold for genuinely chaotic maps only while 2^h δ ≪ 1.",
+   "fix": "Call it the 'linear expanding map'. If the doubling map is meant, add 'valid until 2^h δ ≈ O(1); the error then saturates at the attractor variance'.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A5_A6_numeric.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_numeric_A5_A6.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-09",
+   "claim_ref": "Part 1 A7, lines 167-184",
+   "claim": "Two-class mixture (x~N(0,1), y=x+ε | x~N(0,4), y=−x/4+ε): Cov(x,y)=0, so the best linear predictor is 0, yet E[y|x]=x(5/4 w1(x)−1/4) is not a.s. zero, giving a strict Bayes gain.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "proof + quadrature (scipy and mpmath 30 dps) + numeric MC (N=4e6 per σ², plus 2e7 pooled; seed 20261205)",
+   "evidence": "**Proof.**\n- E[xy] = ½·1 + ½·(−¼·4) = 0 and the means are zero, so the best affine predictor is 0 and R_lin = R_0 = Var y = 5/8+σ².\n- N(x;0,4)/N(x;0,1) = ½e^{3x²/8}, so w1 = 1/(1+½e^{3x²/8}) and E[y|x] = x(5w1/4−1/4) as claimed.\n- Gain G = Var E[y|x] = E m(x)², which is **independent of σ²**. R_Bayes = σ²+J with J = E[w1(1−w1)(5x/4)²].\n\n**Quadrature.**\n- G = 0.170858702311 (scipy and mpmath agree to 12 digits); J = 0.454141297689; G+J = 0.625000000000.\n- Relative gain over the zero linear predictor: 23.567% (σ²=0.1) and 10.514% (σ²=1).\n\n**MC, σ²=0.1.**\n- E[xy] = −0.00023±0.00090.\n- R_0 = 0.72496±0.00061.\n- R_Bayes = 0.55399±0.00058 vs 0.55414.\n- Gain: paired 0.17097±0.00032, Rao-Blackwell 0.17090±0.00012.\n\n**MC, σ²=1.**\n- E[xy] = 0.00246±0.00117.\n- R_0 = 1.62656±0.00120.\n- R_Bayes = 1.45502±0.00112 vs 1.45414.\n- Gain: paired 0.17154±0.00051, Rao-Blackwell 0.17057±0.00012 (z=−2.4). A pooled fresh-stream estimate with N=2e7 gives 0.170812±0.000054 (z=−0.86).\n\n**Binned residual check (40 quantile bins).** E[y−m(x)|bin] gives χ²=34.6 and 45.7 on 40 df (p=0.71, 0.25). The same bins reject the zero predictor with |z| up to 550.",
+   "fix": "Optionally report the numbers: G=0.17086 (σ²-free), i.e. 23.6% / 10.5% relative gain at σ²=0.1 / 1.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A7.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_A7.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-10",
+   "claim_ref": "Part 1 A7, line 186",
+   "claim": "For a fixed joint Gaussian, nonzero cross-covariance is the complete criterion for a point-prediction gain; for Gaussian mixtures it is only a linear-gain certificate.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "proof + numeric (2000 random rank-deficient covariances; singular-C MC with N=1e6)",
+   "evidence": "**Proof, including singular C.** For v∈ker C, Var(vᵀx)=0, so vᵀx is a.s. constant and Bv = Cov(y,vᵀx) = 0. Hence ker C ⊆ ker B: rows of B lie in range C (equivalently CC⁺Bᵀ=Bᵀ).\n- E[y|x] = μ_y + BC⁺(x−μ_x) a.s.\n- Gain = tr(BC⁺Bᵀ) ≥ ‖B‖_F²/‖C‖₂, which is >0 iff B≠0.\n- Stronger: for a joint Gaussian, B=0 ⇔ x⫫y, so there is no probabilistic gain either.\n\n**Numeric.**\n- Max ‖CC⁺Bᵀ−Bᵀ‖ = 6.7e−11; min gain·‖C‖₂/‖B‖_F² = 1.0000 over 2000 cases.\n- Singular example x=(u,u,v), y=0.5u−0.3v+0.2e: tr(BC⁺Bᵀ)=0.34; MC residual 0.04003±0.00006 vs 0.04.\n\n**Wording (static).** '这个反例说明：固定联合高斯下…是完整判据' — the counterexample itself demonstrates only the mixture half. The Gaussian half needs the separate standard argument above.",
+   "fix": "Add the two-line proof (with pseudo-inverse for singular C) and the stronger 'B=0 ⇔ independence'. Rephrase so the counterexample is cited only for the mixture statement.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A7.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_A7.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-11",
+   "claim_ref": "Part 1 A7 (and Part 2 §7 linear certificate)",
+   "claim": "Zero covariance only removes the linear certificate; a stronger, still closed-form certificate is available.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "proof + exact rational + numeric (held-out OLS)",
+   "evidence": "**Exact moments for the A7 mixture.** E x² = 5/2, E x⁴ = 51/2, E x⁶ = 975/2, E[xy] = 0, E[x³y] = ½·3 + ½·(−¼)·48 = −9/2.\n\n**Cubic certificate.** The best predictor in span{x, x³} has exact population gain c_φᵀΣ_φ⁻¹c_φ = **135/1516 ≈ 0.08905**, i.e. 52.1% of the Bayes gain 0.17086. Held-out OLS gives 0.08923±0.00036 (σ²=0.1) and 0.08941±0.00051 (σ²=1).\n\n**General principle.** R_0 − R_Bayes ≥ c_φᵀΣ_φ⁻¹c_φ for any square-integrable feature map φ(H) (projection onto span φ). For finite Gaussian mixtures these polynomial-feature moments are closed-form, so a 'nonlinear certificate' needing no training or history integral exists.",
+   "fix": "In A7 / Part 2 §7, add that polynomial-feature (e.g. odd-moment) certificates are closed-form for Gaussian mixtures and give computable lower bounds on R_0 − R_Bayes, tighter than the linear one. This is relevant to open problem R08.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_A7.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_A7.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-12",
+   "claim_ref": "Part 1 A8, line 206",
+   "claim": "OU, its discretely sampled Gaussian AR(1), and the exponential-covariance GP can describe the same process.",
+   "verdict": "verified_with_caveat",
+   "severity": "info",
+   "method": "proof / literature",
+   "evidence": "A stationary OU process has covariance σ²e^{−θ|t−s|}. Sampling at spacing Δ gives an AR(1) with a = e^{−θΔ} ∈ (0,1). Conversely, a stationary Gaussian AR(1) with a∈(0,1) is a sampled OU. An AR(1) with a≤0, such as the prototype's AR −0.85, is not a sampled OU. Part 2 §9 already separates '正 AR/采样 OU' from '负 AR'.",
+   "fix": "Add 'for a = e^{−θΔ} ∈ (0,1), stationary Gaussian initialisation'.",
+   "artifacts": []
+  },
+  {
+   "id": "math_part1_appA-13",
+   "claim_ref": "Appendix A.1, lines 722-728",
+   "claim": "Observing only X_t: E[J|X_t]=0, E[X_{t+1}|X_t]=0, and E(X_{t+1}−g(X_t))² = 1+E g(X_t)² ≥ 1.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "proof + numeric MC (N=1e6 per r)",
+   "evidence": "**Proof.** X_t ~ N(0,1) under both J (stationary with unit variance since r²+q=1), so X_t ⫫ J. Hence E[X_{t+1}|X_t] = rX_t·E J + 0 = 0, and the cross term vanishes, giving 1 + E g².\n\n**MC.** MSE of the zero predictor = 1.0000±0.0014 (all r, n).",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_mc.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_mc.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-14",
+   "claim_ref": "Appendix A.2, lines 730-740",
+   "claim": "X_{t+1} = r²X_{t−1} + √q(Jrε_t+ε_{t+1}); the predictor r²X_{t−1} has risk q(1+r²) = 1−r⁴ < 1 without recovering J.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "proof + symbolic (sympy n=4) + exact linear algebra (n≤64) + numeric MC",
+   "evidence": "**Verification.** The identity follows from J²=1; the noise terms are uncorrelated, so the risk is q(1+r²). MC: MSE(r²X_{n−1}) = 0.34436±0.00049 vs 0.3439 (r=0.9, n=8), 0.87076±0.00123 vs 0.87040 (r=0.6, n=4), and so on (Table 2 of the log).\n\n**Stronger statement (proved).** Cov(X_a,X_b) = r^{|a−b|}·E J^{|a−b|} = r^{|a−b|}·1{|a−b| even} (X_a ⫫ J). Therefore the **best linear predictor of X_{n+1} from the entire history D_n is r²X_{n−1}, with R_lin = 1−r⁴ for every n≥1**. Checked by sympy for n=4 (coefficients [0,0,0,r²,0]) and numerically for n≤64 (coefficient error ≤2.6e−15).\n\nConsequences:\n- The 'two-point' gain uses only the lag-2 value; X_t is unused.\n- All gain from 1−r⁴ down to R*_n→q is nonlinear mechanism identification. This is a clean in-family example of the R_lin vs R_Bayes gap of Part 2 §7.",
+   "fix": "Add: 'r²X_{t−1} is in fact the optimal linear predictor given any history length; the further improvement to R*_n is purely nonlinear (posterior over J).' Optionally say 'the lag-2 value alone suffices' instead of 'two points'.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_symbolic.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_symbolic.txt",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_mc.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-15",
+   "claim_ref": "Appendix A.3, lines 742-757",
+   "claim": "log P(J=+1|D_n)/P(J=−1|D_n) = 2rQ_n/q; m_n = rX_n tanh(rQ_n/q); R*_n = q + r²E[X_n² sech²(rQ_n/q)].",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "symbolic (sympy) + numeric (direct likelihood; brute-force MSE with N=1e6 per r; orthogonality tests)",
+   "evidence": "**Symbolic.**\n- log p₊ − log p₋ = Σ[(x_{j+1}+rx_j)² − (x_{j+1}−rx_j)²]/(2q) = 2rQ_n/q (exact polynomial identity, n=1..6).\n- P₊−P₋ = tanh(L/2), and Var(J|D) = 1−tanh² = sech² = 4P₊P₋.\n\n**Numeric.**\n- n=8, 18,000 paths: max |scipy log-likelihood ratio − 2rQ/q| = 3.4e−13; max |m_n(direct posterior) − formula| = 1.5e−15.\n- Brute-force MSE(m_n)−q matches r²E[X_n²sech²] in all 12 (r, n≤8) cells, e.g. 0.01847±0.00032 vs 0.01814 (r=0.9, n=4) and 0.13976±0.00115 vs 0.14031 (r=0.6, n=1).\n- Residual orthogonality to 7 test functions: |z| ≤ 1.5. The wrong predictor rX_n·sign(Q_n) is rejected with |z| up to 142.",
+   "fix": "State the index range Q_n = Σ_{j=0}^{n−1} X_jX_{j+1} and the equal-prior assumption used in the log-odds.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_symbolic.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_mc.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_mc.txt"
+   ]
+  },
+  {
+   "id": "math_part1_appA-16",
+   "claim_ref": "Appendix A.4, lines 759-794",
+   "claim": "√(p₊p₋) = C_n exp[−(x0²+x_n²+(1+r²)Σ_{1≤j<n}x_j²)/(2q)], C_n = (2π)^{−(n+1)/2}q^{−n/2}; A_n = √q(1+r²)^{−(n−1)/2}; ∫x_n²√(p₊p₋) = qA_n; HM≤GM; 0 ≤ R*_n−q ≤ r²q^{3/2}(1+r²)^{−(n−1)/2}.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "symbolic (sympy integration n=1,2,3; exponent identity n=1..8) + exact log-det (n≤256) + quadrature (n=1) + numeric MC (33 cells)",
+   "evidence": "**Exponent and C_n (symbolic, n=1..8).** Verified. The x0 coefficient ½+r²/(2q) equals 1/(2q) only because q+r²=1, i.e. it uses the stationary start, as the document's caveat says.\n\n**A_n by symbolic integration.** n=1: √(1−r²); n=2: √(1−r²)/√(1+r²); n=3: √(1−r²)/(1+r²). All equal √q(1+r²)^{−(n−1)/2}.\n\n**Log-det check.** For r∈{0.1,0.3,0.6,0.9,0.99} and n≤256, using A_n = (det P₊ det P₋)^{1/4}·det(P̄)^{−1/2}: max |Δ log A_n| = 1.05e−12, and P̄ is exactly diagonal.\n\n**Endpoint second moment.** ∫x_n²√(p₊p₋) = qA_n: symbolic for n=1,2,3; relative error ≤2.2e−16 up to n=256.\n\n**Identities (symbolic).**\n- (p₊+p₋)/2·sech²(½log(p₊/p₋)) = 2p₊p₋/(p₊+p₋).\n- √(ab) − 2ab/(a+b) = √(ab)(√a−√b)²/(a+b) ≥ 0.\n\n**Hence the final bound is proved.**\n\n**n=1 by 2-D quadrature.** Δ₁ = 0.07066589 / 0.14046673 / 0.04324198 for r=0.3 / 0.6 / 0.9, below the bound 0.07812762 / 0.18432 / 0.06708345 (ratios 0.904 / 0.762 / 0.645). The Rao-Blackwell MC agrees within 1.7 SE. ratio_n < 1 in all 33 MC cells.",
+   "fix": "None required. Optionally replace the HM≤GM step by the exact identity in math_part1_appA-17, from which the bound follows by sech ≤ 1.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_symbolic.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_symbolic.txt",
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_mc.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_mc.txt",
+    "/home/user/ts-forecasting/verification/math_part1_appA/results_appA_mc.json"
+   ]
+  },
+  {
+   "id": "math_part1_appA-17",
+   "claim_ref": "Appendix A.4 bound rate (1+r²)^{−(n−1)/2}; review request '请审阅者独立复核该界'",
+   "claim": "Is the per-step rate (1+r²)^{−1/2} of the bound the true asymptotic rate of R*_n − q, or loose?",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "proof (exact representation, symmetry/convexity, two-sided bounds) + exact log-det Chernoff curve + numeric MC (Rao-Blackwellised importance sampling, 1e6 paths per cell for n≤64 and 2e5 for n=128..1024; direct MC with 1e6 paths per r; SeedSequence(20261205))",
+   "evidence": "**(1) Exact representation.** Using 2ab/(a+b) = √(ab)·sech(½log(a/b)):\n\nR*_n − q = B_n·E_t[(X_n²/q)·sech(rQ_n/q)],\n\nwhere B_n is the document's bound and P_t = √(p₊p₋)/A_n has independent coordinates X0, X_n ~ N(0,q) and X_j ~ N(0, q/(1+r²)). The document's bound is exactly sech ≤ 1.\n\n**(2) The rate is exact.** c_n(s) = log∫p₊^s p₋^{1−s} is convex, and symmetric under the measure-preserving involution x_j ↦ (−1)^j x_j, which maps p₊ to p₋. So s* = ½ and the Chernoff information equals the Bhattacharyya distance, ½log(1+r²) per step. Log-det check: argmin s = 0.500 and |c(s)−c(1−s)| ≤ 2e−13 for n=16, 64, 256. For contrast, the KL rate is 2r²/q (8.53 for r=0.9).\n\n**(3) The bound is loose by Θ(n^{−1/2}).** Conditioning on the coordinates with n−j even, W = rQ_n/q is N(0,S_n²). Hence ratio_n = E'[ψ(S_n)], with ψ(s) = E sech(sZ). Two inequalities on ψ, both verified on a 3001-point grid: 0.41898/max(1,s) ≤ ψ(s) ≤ min(1, √(π/2)/s). They give the proved two-sided bound\n\n0.41898/(1+√E''[S_n²]) ≤ ratio_n ≤ min{1, √(π/2)(1+r²)/(2r)·Γ((m−1)/2)/Γ(m/2)},\n\nwith E''[S_n²] = n r²/(1+r²)² + O(1) in closed form (checked exactly against sympy.stats) and m = ⌈⌊(n−2)/2⌋/2⌉. So R*_n − q = Θ(n^{−1/2}(1+r²)^{−n/2}). There are 0 violations in 33 cells.\n\n**MC ratio_n = (R*_n−q)/B_n, n = 1,2,4,8,16,32,64** (SE ≤ 0.0012):\n- r=0.3: 0.9065, 0.8945, 0.8570, 0.7961, 0.7085, 0.5977, 0.4755.\n- r=0.6: 0.7612, 0.7887, 0.7263, 0.6473, 0.5449, 0.4311, 0.3273.\n- r=0.9: 0.6445, 0.7245, 0.6585, 0.5818, 0.4880, 0.3861, 0.2922.\n\n**R*_64 − q (RB):** 2.4607e−3±3.4e−6 (r=0.3); 3.7502e−6±5.2e−9 (r=0.6); 1.4977e−10±2.1e−13 (r=0.9).\n\n**At n=1024**, √n·ratio = 4.494 / 2.845 / 2.509, against the heuristic local-CLT limit √(π/2)(1+r²)/r = 4.554 / 2.841 / 2.521.\n\n**Local log-slopes** (512→1024): −0.043736 / −0.154383 / −0.297337. The bound rate is −0.043089 / −0.153742 / −0.296663, and the √n-corrected prediction is −0.043766 / −0.154419 / −0.297340. Earlier slopes are steeper, e.g. −0.3054 (32→64) for r=0.9.\n\n**Bayes error for J.** P_e(n) = ½A_n·E_t[erfcx(S_n/√2)]; its ratio to ½A_n also decays like n^{−1/2} (0.050 at r=0.9, n=1024).\n\n**Methodological warning.** Direct MC under the true law is a rare-event estimator. Where its ESS > 1000 it agrees with RB within |z| ≤ 1.92. But at r=0.6, n=64 the ESS is 10, at r=0.9, n=32 it is 9, and at r=0.9, n=64 it is 1, returning 6.0e−15 against a true 1.50e−10.",
+   "fix": "State that the exponential rate is exact (Chernoff = Bhattacharyya by the reflection symmetry). Add the exact representation and the two-sided Θ(n^{−1/2}) refinement: the bound is nearly tight for small n·r² (ratio 0.91 at r=0.3, n=1) but overstates the identification cost by about √n·r/(1.25(1+r²)) for long histories. Use tilted-law importance sampling for any numeric check at large n·r².",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_mc.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_mc.txt",
+    "/home/user/ts-forecasting/verification/math_part1_appA/results_appA_mc.json",
+    "/home/user/ts-forecasting/verification/math_part1_appA/check_appA_symbolic.py",
+    "/home/user/ts-forecasting/verification/math_part1_appA/logs_appA_symbolic.txt"
+   ]
+  }
+ ],
+ "new_propositions": [
+  {
+   "statement": "(Exact tilted representation) For the hidden-sign AR(1) of Appendix A, with W_n = rQ_n/q: R*_n − q = r²q^{3/2}(1+r²)^{−(n−1)/2} · E_t[(X_n²/q)·sech(W_n)]. Under P_t = √(p₊p₋)/A_n the coordinates are independent, with X_0, X_n ~ N(0,q) and X_j ~ N(0, q/(1+r²)) for 1≤j<n.",
+   "proof_status": "proved",
+   "notes": "Follows from 2ab/(a+b) = √(ab)·sech(½log(a/b)) and the diagonal geometric-mean exponent; verified symbolically (sympy) and numerically (n=1 quadrature to 8 digits; IS vs direct MC). The document's bound is the special case sech ≤ 1."
+  },
+  {
+   "statement": "(Exact rate, polynomial looseness) For all n ≥ 1 and 0<r<1, let ratio_n := (R*_n − q)/B_n. Then 0.41898/(1+√(E''[S_n²])) ≤ ratio_n ≤ min{1, √(π/2)·(1+r²)/(2r)·Γ((m_n−1)/2)/Γ(m_n/2)}. Here S_n² = (r/q)²Σ_{n−j odd}Var_t(x_j)(x_{j−1}+x_{j+1})², E''[S_n²] = n·r²/(1+r²)² + O(1) in closed form, and m_n = ⌈⌊(n−2)/2⌋/2⌉. Hence R*_n − q = Θ(n^{−1/2}(1+r²)^{−n/2}) and lim (1/n)·log(R*_n − q) = −½log(1+r²).",
+   "proof_status": "proved",
+   "notes": "Proof: condition on the parity class containing n, so that W | rest ~ N(0, S_n²). Then use 0.41898/max(1,s) ≤ ψ(s) = E sech(sZ) ≤ min(1, √(π/2)/s), Jensen for the lower bound, and a χ²_m lower bound on S_n² for the upper bound. Numerically no violation in 33 cells (r∈{0.3,0.6,0.9}, n≤1024)."
+  },
+  {
+   "statement": "(Asymptotic constant) √n·(R*_n − q)/B_n → √(π/2)·(1+r²)/r as n→∞.",
+   "proof_status": "heuristic (local CLT for Q_n under the tilted law); numerically supported",
+   "notes": "At n=1024, √n·ratio = 4.494, 2.845, 2.509 for r = 0.3, 0.6, 0.9, against limits 4.554, 2.841, 2.521. Local log-slopes match the √n-corrected rate to 1e−5."
+  },
+  {
+   "statement": "(Chernoff = Bhattacharyya) The two path laws p₊, p₋ satisfy p₋(x) = p₊(Tx) with T: x_j ↦ (−1)^j x_j. So c_n(s) = log∫p₊^s p₋^{1−s} is symmetric about ½ and minimised at s* = ½. The Chernoff information equals −log A_n = −½log q + ((n−1)/2)log(1+r²). The Bayes error for J satisfies P_e(n) = ½A_n·E_t[erfcx(S_n/√2)] = Θ(A_n/√n).",
+   "proof_status": "proved (symmetry + convexity); P_e order numerically supported",
+   "notes": "Log-det check: argmin s = 0.500, |c(s)−c(1−s)| ≤ 2e−13 for n = 16, 64, 256."
+  },
+  {
+   "statement": "(Full-history linear predictor) In the hidden-sign AR(1), Cov(X_a, X_b) = r^{|a−b|}·1{|a−b| even}. The best linear predictor of X_{n+1} from (X_0,…,X_n) is r²X_{n−1}, with R_lin = 1−r⁴ for every n ≥ 1. So R_lin − R*_n → r²q, which is entirely the nonlinear identification gain.",
+   "proof_status": "proved",
+   "notes": "Verified with sympy (n=4) and exact linear algebra (n ≤ 64, error ≤ 2.6e−15)."
+  },
+  {
+   "statement": "(Feature-map certificate) For any square-integrable feature vector φ(H), R_0 − R_Bayes ≥ c_φᵀΣ_φ⁻¹c_φ, with c_φ = Cov(φ, Y) and Σ_φ = Cov(φ). In the A7 mixture, φ = (x, x³) gives exactly 135/1516 ≈ 0.08905, i.e. 52% of the Bayes gain 0.170859, although Cov(x,y) = 0. For finite Gaussian mixtures these polynomial moments are closed-form.",
+   "proof_status": "proved",
+   "notes": "Held-out OLS confirms 0.08923±0.00036 (σ²=0.1). This gives closed-form, training-free nonlinear-gain certificates tighter than the linear one (relevant to R08)."
+  },
+  {
+   "statement": "(Fixed Gaussian criterion, singular C allowed) If (x,y) is jointly Gaussian with Cov(x) = C (possibly singular) and Cov(y,x) = B, then range(Bᵀ) ⊆ range(C). The point-prediction gain is tr(BC⁺Bᵀ) ≥ ‖B‖_F²/‖C‖₂, and B = 0 ⇔ x ⫫ y (no point or probabilistic gain).",
+   "proof_status": "proved",
+   "notes": "Checked on 2000 random rank-deficient covariances (CC⁺Bᵀ = Bᵀ to 6.7e−11) and on an explicit singular example with MC."
+  }
+ ]
+}

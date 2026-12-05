@@ -1,0 +1,24 @@
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n24000_s0: 26.8s it=626 success=True gmax=1.31e-05 loss=0.338035 trainCE_student=0.33198 trainCE_bayes=0.35289 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s1: 40.3s it=611 success=True gmax=2.20e-05 loss=0.333583 trainCE_student=0.32715 trainCE_bayes=0.34691 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s2: 43.9s it=652 success=True gmax=2.94e-05 loss=0.336832 trainCE_student=0.33044 trainCE_bayes=0.34861 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s3: 41.9s it=596 success=True gmax=4.91e-05 loss=0.323619 trainCE_student=0.31681 trainCE_bayes=0.33578 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s4: 44.9s it=648 success=True gmax=1.70e-05 loss=0.335151 trainCE_student=0.32910 trainCE_bayes=0.34725 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s5: 42.7s it=637 success=True gmax=1.93e-05 loss=0.332029 trainCE_student=0.32552 trainCE_bayes=0.34430 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s6: 21.5s it=626 success=True gmax=1.24e-05 loss=0.329248 trainCE_student=0.32276 trainCE_bayes=0.34313 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s7: 19.5s it=623 success=True gmax=4.13e-05 loss=0.328123 trainCE_student=0.32145 trainCE_bayes=0.34122 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s8: 17.8s it=582 success=True gmax=3.70e-05 loss=0.331655 trainCE_student=0.32531 trainCE_bayes=0.34532 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n24000_s9: 20.0s it=631 success=True gmax=1.18e-05 loss=0.337469 trainCE_student=0.33146 trainCE_bayes=0.34919 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+doc_retrain_n24000: 19.3s it=624 success=True gmax=6.34e-05 loss=0.338018 trainCE_student=0.33169 trainCE_bayes=0.35012 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n24000_s0: exists, skipped
+n24000_s1: exists, skipped
+n24000_s2: exists, skipped
+n24000_s3: exists, skipped
+n24000_s4: exists, skipped
+n24000_s5: exists, skipped
+n24000_s6: exists, skipped
+n24000_s7: exists, skipped
+n24000_s8: exists, skipped
+n24000_s9: exists, skipped
+doc_retrain_n24000: exists, skipped

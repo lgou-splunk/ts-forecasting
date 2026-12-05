@@ -1,0 +1,83 @@
+{
+  "2k": {
+    "hidden": [
+      80
+    ],
+    "n_params": 2008,
+    "grid": [
+      {
+        "activation": "relu",
+        "solver": "adam",
+        "val_mse": 0.6798939258946731,
+        "n_iter": 178,
+        "seconds": 13.3
+      },
+      {
+        "activation": "relu",
+        "solver": "lbfgs",
+        "val_mse": 0.6786518091521889,
+        "n_iter": 2793,
+        "seconds": 198.9
+      },
+      {
+        "activation": "tanh",
+        "solver": "adam",
+        "val_mse": 0.6662363586226867,
+        "n_iter": 169,
+        "seconds": 20.2
+      },
+      {
+        "activation": "tanh",
+        "solver": "lbfgs",
+        "val_mse": 0.6725155391348607,
+        "n_iter": 3000,
+        "seconds": 311.8
+      }
+    ],
+    "chosen": {
+      "activation": "tanh",
+      "solver": "adam"
+    }
+  },
+  "20k": {
+    "hidden": [
+      128,
+      128
+    ],
+    "n_params": 19720,
+    "grid": [
+      {
+        "activation": "relu",
+        "solver": "adam",
+        "val_mse": 0.6571930122670043,
+        "n_iter": 44,
+        "seconds": 15.8
+      },
+      {
+        "activation": "relu",
+        "solver": "lbfgs",
+        "val_mse": 1.0162402395766899,
+        "n_iter": 3000,
+        "seconds": 808.4
+      },
+      {
+        "activation": "tanh",
+        "solver": "adam",
+        "val_mse": 0.6655393984152762,
+        "n_iter": 42,
+        "seconds": 9.6
+      },
+      {
+        "activation": "tanh",
+        "solver": "lbfgs",
+        "val_mse": 1.0634862106729996,
+        "n_iter": 3000,
+        "seconds": 585.5
+      }
+    ],
+    "chosen": {
+      "activation": "relu",
+      "solver": "adam"
+    }
+  }
+}

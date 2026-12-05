@@ -1,0 +1,15 @@
+05:33:54 (c) K=4 n=24000 s=0 r=0: trainLL=-22.5459 (true -21.7731) it=13 approx=0.03631 ARIz=0.523
+05:33:56 (c) K=4 n=24000 s=0 r=1: trainLL=-22.5459 (true -21.7731) it=10 approx=0.03631 ARIz=0.523
+05:33:57 (c) K=4 n=24000 s=0 r=2: trainLL=-22.5459 (true -21.7731) it=16 approx=0.03631 ARIz=0.523
+05:34:00 (c) K=4 n=24000 s=0 r=3: trainLL=-22.6301 (true -21.7731) it=31 approx=0.02438 ARIz=0.605
+05:34:01 (c) K=4 n=24000 s=0 r=4: trainLL=-22.9072 (true -21.7731) it=19 approx=0.04005 ARIz=0.507
+05:34:03 (c) K=4 n=24000 s=1 r=0: trainLL=-22.9944 (true -21.8549) it=18 approx=0.03995 ARIz=0.506
+05:34:05 (c) K=4 n=24000 s=1 r=1: trainLL=-22.7093 (true -21.8549) it=22 approx=0.02423 ARIz=0.605
+05:34:07 (c) K=4 n=24000 s=1 r=2: trainLL=-22.6201 (true -21.8549) it=12 approx=0.03612 ARIz=0.523
+05:34:10 (c) K=4 n=24000 s=1 r=3: trainLL=-22.6201 (true -21.8549) it=41 approx=0.03612 ARIz=0.523
+05:34:11 (c) K=4 n=24000 s=1 r=4: trainLL=-22.7093 (true -21.8549) it=15 approx=0.02423 ARIz=0.605
+05:34:14 (c) K=4 n=24000 s=2 r=0: trainLL=-22.9810 (true -21.8437) it=19 approx=0.03983 ARIz=0.507
+05:34:16 (c) K=4 n=24000 s=2 r=1: trainLL=-22.5883 (true -21.8437) it=21 approx=0.03606 ARIz=0.523
+05:34:17 (c) K=4 n=24000 s=2 r=2: trainLL=-22.5883 (true -21.8437) it=12 approx=0.03605 ARIz=0.523
+05:34:19 (c) K=4 n=24000 s=2 r=3: trainLL=-22.5883 (true -21.8437) it=12 approx=0.03606 ARIz=0.523
+05:34:21 (c) K=4 n=24000 s=2 r=4: trainLL=-22.7110 (true -21.8437) it=22 approx=0.02416 ARIz=0.605

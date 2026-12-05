@@ -1,0 +1,327 @@
+{
+ "dimension": "redteam",
+ "summary": "The harness blocked writing REPORT.md: subagents may not write report .md files. The full report is therefore carried in this summary, in findings and in new_propositions. report_path points to the artifact directory: scripts, logs/, results/, results/fig_redteam.png and run_all.sh. Every number is printed by a script with a fixed seed. Re-running gives byte-identical results JSON (exp1_misspec.json sha256 46bf8ea5...4b93). Nothing outside verification/redteam was modified, and nothing was committed.\n\n**1. Where the computation ran (user's question: 你在哪里搞的这个计算？CPU、memory 在哪里？)**\n- All numbers were computed by Python scripts running in this session's cloud sandbox, a Linux container attached to the Claude Code session.\n- It did not run on the user's computer, and it is not the model's mental arithmetic. The model runs on separate inference servers: it writes a script, launches it through a shell tool, and reads back the printed output, which is saved in logs/.\n- Container:\n  - 4 logical CPUs (Intel Xeon @ 2.10 GHz), 16 GB RAM, no GPU, Linux 6.18.\n  - Python 3.13.18, NumPy 2.3.5, SciPy 1.17.0.\n  - BLAS capped at 2 threads.\n- Cost (logs/resources.log):\n  - All experiments together: 54 s.\n  - Heaviest script: exp1_misspec.py, 20.8 s and 747 MB peak RSS. Every other script ≤ 7.1 s and ≤ 369 MB.\n  - Full run_all.sh: 147 s.\n- Network: the only download was ETTh1.csv from the public ETDataset GitHub repository (sha256 f18de3ad...e066). It is read only with `python -I`.\n- 中文：所有计算都在本会话的云端 Linux 容器里由 Python 脚本完成。容器有 4 个 vCPU（Intel Xeon 2.1 GHz）、16 GB 内存，没有 GPU。全部实验约 54 秒，峰值内存 747 MB。计算不在你的电脑上，也不是模型\"心算\"。\n\n**2. Verdict**\n\nThe formulas are correct and reproduce in-prior. The research-value claims do not survive misspecification.\n\n- **Exp 1** (21 out-of-bank processes; N=20000 each; seeds 20261205 and 31415926; paired SE)\n  - The exact 7-mechanism Bayes mixture is worse than the best naive baseline in 14 of 21 cases, with z > 5 under both seeds. Examples: period 12 +0.8396±0.0068 vs seasonal naive; random walk q=1 +4.8464±0.0775 vs last value; level shift +0.9155±0.0159.\n  - It beats naive in only 6 near-bank cases.\n  - It is worse than its own linear predictor in 2 cases (trend+season +0.3327±0.0040; periodic×5 +3.3858±0.0514), which reverses the §7 ordering under Q.\n  - Realised/predicted variance is 1.0 in-prior and up to 25 off-prior.\n  - The saved 2023-parameter student fails in the same 14 cases.\n- **Exp 1b** (amplitude mismatch; the experts are exactly right, only the gate can fail; N=10000 per cell)\n  - At c=5: MAP accuracy 0.347, mean max weight 0.992, 61.8% of windows confidently wrong, variance 20× too small.\n  - At c=0.2: white noise gets 70% trend weight, costing +22.9% MSE.\n  - Cause: the Occam term is scale-free while the data-fit term scales with c².\n- **Exp 1c** (37 grid points over AR φ, period P and RBF ℓ)\n  - 17 of 32 off-grid points lose to naive.\n  - In 3–16, every integer period other than 8 loses to seasonal naive.\n- **Exp 3** (ETTh1: OT, HUFL, LULL; standard splits; weekly-block SE)\n  - The §7.1 identity holds on real windows to ≤3.6e-15. It is distribution-free; the doc says only that it also holds for Gaussian mixtures, which understates it.\n  - The prior's certified 26.25% gain becomes +74.5%, −9.5% and +47.5%.\n  - Certificates built from moments of earlier splits miss the test MSE by factors of 0.17 to 5.0, although their rankings survive.\n  - An OLS with the same 136 parameters, fitted on real data, beats every bank variant by 7.4%, 33.0% and 10.3%.\n  - The equivariant bank only ties or slightly beats naive baselines.\n  - Lag-1 autocorrelation is 0.42 in the prior vs 0.87–0.98 on the data, and L=16 cannot see the 24-hour cycle.\n  - RevIN breaks the closed form: it drops the term (x̄/s)(A_k1−1), its loss is heavy-tailed, and it puts 12–39% of the posterior on white noise.\n- **R05** (identification is not necessary)\n  - Proved, using a coarsest-predictive-partition proposition.\n  - Scale twins: ID accuracy 0.9986 with identification cost exactly 0.\n  - Observational twins: ID accuracy exactly 1/2, identification cost from 0 to 0.2781.\n  - Canonical reduction is exact (5.3e-15).\n  - Nuance: inside the doc's 7-mechanism bank, Spearman(ID error, identification cost) = 0.910.\n- **R02**\n  - Transfer identity, Jensen bound and a weight-only χ² bound, all proved and numerically checked.\n  - Distance between history laws (TV) is neither necessary for transfer (TV 0.997 with zero excess) nor sufficient (TV 0 with excess 0.278).\n- **Side note:** the seed P3 claim in rsi/seed is incorrect. The minimum-risk equivariant (MRE) rule tilts the gate by 1/Q_k (exponent (L+1)/2), and the tilted rule wins with z = −33.7.\n\n**3. (a) Strongest surviving value proposition**\n\nFor any conditionally Gaussian synthetic prior, the chain gives exact and cheap targets:\n- the Bayes predictor;\n- the split of its risk into oracle risk plus between-block identification cost;\n- distribution-free affine certificates.\n\nThese targets turn three things into exact measurements:\n1. a learner's excess risk;\n2. the mismatch between prior and deployment (moments, gate calibration, expert misfit, gate misallocation);\n3. de-duplication of synthetic mechanisms, via the coarsest predictive partition.\n\nSo its value is as an evaluation and debugging instrument for synthetic-prior (PFN/TSFM) pipelines. It is not a forecaster, and there is no evidence yet for the design claim in §11.\n\n**4. (b) Falsifiers** (F2 and F3 already fail)\n\n| ID | Test | Falsified if | Current status |\n|---|---|---|---|\n| F1 | Train one student on ≥8 candidate priors, ≥3 seeds; evaluate zero-shot on ≥5 real datasets with block SEs | The chain's diagnostics do not rank-predict real MSE, or the chain-guided prior beats a generic generator by less than 2 block SE | not run |\n| F2 | Compare with a real-trained OLS of equal size | The prior-trained model is worse | fails on ETTh1 |\n| F3 | The out-of-bank panel of Exp 1 | Any case is worse than naive with z > 5 | fails: 14/21 |\n| F4 | Train with ID cross-entropy vs block-label cross-entropy vs MSE/NLL, on banks that contain twins | ID cross-entropy is significantly better | not run |\n| F5 | Location-scale-equivariant bank vs RevIN | The equivariant bank is not flat in amplitude, or does not beat RevIN | passes |\n| F6 | Accuracy of plug-in certificates | They miss the test MSE by more than a pre-set factor | fails in absolute terms, passes on rankings |",
+ "findings": [
+  {
+   "id": "redteam-01",
+   "claim_ref": "R01; 给审阅者的核心问题; §11; top table rows 5-6",
+   "claim": "The tractable closed-form chain has research value beyond restating the Bayes solution of a known prior, in particular for forecasting.",
+   "verdict": "overclaimed",
+   "severity": "high",
+   "method": "Numeric and literature. Exp 1: 21 processes, N=20000 test windows each, seeds 20261205 and 31415926, paired SE. Exp 3: ETTh1, 2849 test windows per column, weekly-block SE. Literature cited from memory.",
+   "evidence": "Prior art: the closed form is Gaussian mixture regression, mixture of experts, and class-I multi-process DLM with Bayesian model averaging. Off-prior: the exact bank Bayes mixture is worse than the best naive baseline in 14 of 21 processes (z>5 under both seeds). Examples: period 12 +0.8396±0.0068; random walk q=1 +4.8464±0.0775; level shift +0.9155±0.0159. Real data (ETTh1): an OLS with the same 136 parameters, fitted on real train windows, beats the best bank variant by 7.4% / 33.0% / 10.3% (OT/HUFL/LULL). Tilted equivariant bank minus OLS: +0.0014±0.0005, +0.5486±0.1063, +0.0074±0.0025 (block SE). What survives is the use of exact targets as a measurement instrument (see summary).",
+   "fix": "Reposition the work as an exact evaluation and diagnostic instrument for synthetic-prior (PFN/TSFM) pipelines. Remove claims of forecasting value. Run falsifiers F1-F3 before claiming design value.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/make_summary.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp1_misspec.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp3_etth1.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp5_equivariant_note.log"
+   ]
+  },
+  {
+   "id": "redteam-02",
+   "claim_ref": "B3.5; §5 最优性的证明; §12 bullet 4",
+   "claim": "The mixture is Bayes-optimal when the prior is correct; under prior mismatch it is merely no longer optimal.",
+   "verdict": "verified_with_caveat",
+   "severity": "high",
+   "method": "Numeric. Exp 1: N=20000 per case, two independent seeds, paired SE, significance threshold z>5 under both seeds. Derived numbers in make_summary.py.",
+   "evidence": "The caveat is true but understated. Bank-Bayes is significantly worse than the best naive baseline in 14 of 21 cases: in-bank white +0.0085±0.0006; AR(0.5) +0.0220±0.0022; RW q=0.1 +0.6520±0.0112; RW q=1 +4.8464±0.0775; period 7 +0.1029±0.0016; period 12 +0.8396±0.0068; chirp +0.0957±0.0022; trend slope x10 +0.4158±0.0070; trend+season +0.3524±0.0045; random level +1.5239±0.0235; multiplicative seasonal +0.0356±0.0014; level shift +0.9155±0.0159; logistic map +0.0057±0.0005; periodic x5 +3.7941±0.0493. In all 17 Gaussian or exact-mixture cases, the excess over the oracle equals E||m_bank−m*||²/M (e.g. period 12: 0.9276 vs 0.9266), so the excess is a wrong conditional mean, not noise. Realised/predicted variance is 0.89-1.11 near the bank and up to 25.3 off-prior.",
+   "fix": "Make B3.5 quantitative. Report bank vs best naive (paired SE) and variance calibration on a pre-registered out-of-bank panel. State that off-prior the mixture can lose to trivial predictors.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp1_misspec.py",
+    "/home/user/ts-forecasting/verification/redteam/results/exp1_misspec.json",
+    "/home/user/ts-forecasting/verification/redteam/results/exp1_misspec_seed31415926.json"
+   ]
+  },
+  {
+   "id": "redteam-03",
+   "claim_ref": "R09; §12 bullet 2",
+   "claim": "Continuous hyperparameters, unknown frequency and mechanism switching are not yet covered by the discrete 7-mechanism bank.",
+   "verdict": "verified",
+   "severity": "high",
+   "method": "Numeric. Exp 1c: 37 grid points, N=10000 each, seed 20261207, paired SE, threshold z>3. Exp 1 level-shift case.",
+   "evidence": "The risk is real and large. Bank-Bayes loses to the best naive baseline at 18 of 37 grid points: 17 of 32 off-grid points, plus φ=0, which is in-bank white noise. Losing points: AR φ ±0.3 and ±0.5 (φ=0.5: +0.0201±0.0032); every integer period from 3 to 16 except 8 (P=6: +1.1279±0.0107; P=7: +0.1057±0.0022; P=9: +0.0566±0.0018); RBF ℓ = 1, 8, 12. Skill capture is 0.98-0.99 at the bank's own values and negative for |φ|≤0.5 and P≤6. Mechanism switching (level shift, exact oracle 0.9060): bank 1.8938 vs last value 0.9783. Rough estimate: covering periods 3-24 at this tolerance needs about 20 period mechanisms, with gate cost growing like K·L² (R07).",
+   "fix": "Use continuous-parameter priors with marginalisation (hyperpriors on period, lengthscale and φ, or spectral mixtures), or report the bank's approximation error with parameter sweeps (capture ratio). Add change-point mechanisms explicitly.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp1c_param_sweep.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp1c_param_sweep.log",
+    "/home/user/ts-forecasting/verification/redteam/results/fig_redteam.png"
+   ]
+  },
+  {
+   "id": "redteam-04",
+   "claim_ref": "§4 ('后验权重保留这种歧义'); §5 conditional variance V(x); R02",
+   "claim": "The gate posterior w_k(x) keeps the identification ambiguity, and V(x) quantifies the remaining predictive uncertainty.",
+   "verdict": "verified_with_caveat",
+   "severity": "high",
+   "method": "Numeric. Exp 1b: 7 mechanisms × c ∈ {0.2, 0.5, 1, 2, 5}, N=10000 per cell, seed 20261206. posterior_mechanics.py: seed 4242, 20000 windows.",
+   "evidence": "True only under the prior. In this test the windows are in-bank windows scaled by c, so the experts are exactly right and only the gate can fail. Pooled MAP accuracy / mean max weight: 0.861 / 0.862 at c=1, but 0.347 / 0.992 at c=5. At c=5, 61.8% of windows are confidently wrong (max weight > 0.99 with the wrong mechanism). Realised/predicted variance is 20.05 at c=5 and 0.26 at c=0.2. Cause: the Occam term −½log|C_j| does not depend on scale (trend +15.91, per8 +14.79 nats vs white), while the data-fit term and its SD scale with c². For AR+ x5, E[l_white − l_AR+] = −6.39 with SD 127.45, so gating is nearly one-hot and random. This caveat is missing from B3.",
+   "fix": "State that gate confidence and V(x) are only meaningful under the prior. Build location-scale invariance into the gate (maximal-invariant posterior; see new_propositions) or put hyperpriors on amplitude and noise. Report calibration ratios off-prior.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp1b_scale.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp1b_scale.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/posterior_mechanics.log"
+   ]
+  },
+  {
+   "id": "redteam-05",
+   "claim_ref": "§7.1 ('这个等式对高斯混合分布也成立'); top table row 4 ('对未知真实部署分布没有同样的现成证书')",
+   "claim": "The fitted-linear risk certificate needs the known generating distribution; no comparable certificate exists for an unknown deployment distribution.",
+   "verdict": "verified_with_caveat",
+   "severity": "medium",
+   "method": "Proof (normal equations, i.e. Pythagoras in L²(Q)) plus numeric checks on ETTh1: test-split moments, and plug-in moments from the train and validation splits.",
+   "evidence": "The identity R(ĝ) = R_lin + (||d||² + tr[(Â−A)C(Â−A)ᵀ])/M uses only first and second moments, so it holds for every law with finite second moments. On real ETTh1 windows it holds to 2.9e-15 / 2.2e-15 / 3.6e-15. The real obstacle is estimating the moments under drift. Certificates built from moments of earlier splits miss the test MSE by factors of 0.17 to 5.01 (OLS on OT: validation certificate 0.0336 vs test 0.0161). Rankings survive: Spearman(validation certificate, test MSE) over 6 predictors is 1.00 / 0.83 / 0.83.",
+   "fix": "Restate §7.1 as distribution-free. Pair each certificate with the uncertainty of its moment estimates (block bootstrap or a drift model). On real data, use certificates for ranking only.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp3_etth1.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp3_etth1.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/make_summary.log"
+   ]
+  },
+  {
+   "id": "redteam-06",
+   "claim_ref": "§7 boxed chain R_oracle ≤ R_Bayes ≤ R_lin ≤ R_0",
+   "claim": "The Bayes mixture is at least as good as the best linear predictor, which is at least as good as the mean baseline.",
+   "verdict": "verified_with_caveat",
+   "severity": "medium",
+   "method": "Numeric. Exp 1: N=20000 per case, two seeds, paired SE. Exp 1b: pooled 70000 windows per c.",
+   "evidence": "The chain holds under the training prior P: in-bank 0.5929 ≤ 0.6139 ≤ 0.7774 ≤ 1.0510. For the same fixed predictors deployed under another law Q it reverses. bankBayes − bankLin = +0.3327±0.0040 for trend+season, +3.3858±0.0514 for periodic x5, and +0.2410±0.0042 for pooled amplitude c=0.2.",
+   "fix": "Qualify the chain as holding under the training prior P. Add the reversal to B3 as missing caveat M1.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/exp1_misspec.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp1b_scale.log"
+   ]
+  },
+  {
+   "id": "redteam-07",
+   "claim_ref": "B3.9; §10 (26.1809%)",
+   "claim": "The ~26.18% analytic improvement holds only for the specified generator and fitted linear parameters; it is not a real-data guarantee.",
+   "verdict": "verified",
+   "severity": "medium",
+   "method": "Numeric. Exp 3: ETTh1 columns OT, HUFL and LULL, standard splits, 2849 test windows, weekly-block SE.",
+   "evidence": "The prior-certified gain of the best linear predictor is 26.2465%; the doc's 26.18% is the trained linear model. Realised on ETTh1 test windows: bank linear vs train mean +74.52% / −9.51% / +47.46%; RevIN + bank linear vs history mean +16.35% / +3.88% / +5.72%. The prior number predicts neither the sign nor the size of the real gain. Mean lag-1 autocorrelation of histories: 0.416 in the prior vs 0.982 / 0.903 / 0.865 on the data.",
+   "fix": "Keep the caveat. Add that the certificate identity transfers (redteam-05) but the number does not. Report moment-mismatch diagnostics such as lag correlations up front.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/exp3_etth1.log",
+    "/home/user/ts-forecasting/verification/redteam/results/exp3_etth1.json"
+   ]
+  },
+  {
+   "id": "redteam-08",
+   "claim_ref": "§11 (为什么这条链路能帮助设计更好的合成数据); top table row 6",
+   "claim": "The closed chain helps design better synthetic data for real forecasting.",
+   "verdict": "unverifiable",
+   "severity": "medium",
+   "method": "Static: no experiment in the doc links chain-guided designs to real performance. Numeric diagnostics on ETTh1.",
+   "evidence": "The doc gives no evidence either way. On the positive side, the chain's cheap diagnostics expose the doc's own prior misspecification before any training. Lag-1 correlation is 0.416 in the prior vs 0.87-0.98 on the data. L=16 misses the 24-hour cycle: a lag-24 seasonal naive is the best predictor on HUFL (0.7514 vs OLS 0.9861). The RevIN gate puts 0.12-0.39 of its mass on white noise. Whether acting on these diagnostics improves zero-shot real MSE is untested.",
+   "fix": "Run falsifier F1: at least 8 candidate priors, the same student, at least 3 seeds, at least 5 real datasets with block SEs. The claim is falsified if the chain's diagnostics do not rank-predict zero-shot MSE, or if the chain-guided prior fails to beat a generic generator by more than 2 block SE.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/exp3_etth1.log"
+   ]
+  },
+  {
+   "id": "redteam-09",
+   "claim_ref": "R05; §4-§5; §8.3 (ID-supervised gate)",
+   "claim": "Correctly identifying the generator ID is not necessary for prediction success.",
+   "verdict": "verified",
+   "severity": "medium",
+   "method": "Proof (coarsest-predictive-partition proposition in new_propositions) plus numeric checks. Exp 2: seed 20261208, 20000-90000 windows.",
+   "evidence": "Scale twins (Σ2 = c²Σ1): the experts are identical (max|A2−A1| ≤ 9.8e-16). ID accuracy rises from 0.7336 to 0.9986, yet the identification cost (IC) is 0 (≤ 4e-32). An anti-gate that picks the wrong ID (accuracy 0.001-0.264) gives the same MSE (differences ≤ 7.1e-15). Observational twins (ρ-family): ID accuracy is exactly 1/2, while IC = (1−ρ)²E||Ax||²/(4M) ranges from 0 to 0.2781 (MC 0.2771). Canonical reduction from 9 mechanisms to 8 history laws to 7 experts is exact (5.3e-15): MSE is identical (0.98981±0.00498) and parameters drop from 1152 to 896. Nuance: within the doc's 7-mechanism bank, Spearman(ID error, IC) = 0.910 over 21 pairs. ID accuracy and IC only decouple for (near-)equivalent mechanisms, which appear once a bank is densified.",
+   "fix": "Define predictive equivalence (observational, mean, distributional) and use the coarsest predictive partition. Train gates on block labels or directly on MSE/NLL instead of cross-entropy on mechanism IDs. Measure pattern diversity (R15) in that partition.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp2_identification.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp2_identification.log"
+   ]
+  },
+  {
+   "id": "redteam-10",
+   "claim_ref": "R02 ('不要对无界 MSE 直接套用无条件 TV 风险界')",
+   "claim": "Unconditional TV bounds should not be applied to unbounded MSE when relating the training prior to the deployment distribution.",
+   "verdict": "verified",
+   "severity": "medium",
+   "method": "Proof (exact chi-square TV for scale twins; a construction with the same history law) plus numeric. Exp 4 part 4: 200000 windows, seed 20261209.",
+   "evidence": "TV between history laws is neither necessary nor sufficient for MSE transfer. Scale twins with c = 1.25 to 3 have TV 0.4672 to 0.9971, yet the excess of the expert Ax is exactly zero. A structural break at the forecast origin has TV = 0 but excess E||Ax||²/M = 0.2781 (MC 0.2763). After RevIN normalisation the loss is heavy-tailed: mean 81-279 vs median 1.1-1.7, with 94-99% coming from the 1% of windows with the smallest SD.",
+   "fix": "Base the adaptation theory on conditional-mean misfit and gate allocation (transfer identity, Jensen bound and weight bound in new_propositions), not on distances between history laws.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp4_b3_checks.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp4_b3_checks.log"
+   ]
+  },
+  {
+   "id": "redteam-11",
+   "claim_ref": "§3-§7 (closed-form gated linear experts, risk split, linear certificate); B4.8",
+   "claim": "The closed form for a finite set of Gaussian mechanisms (quadratic softmax gate times affine experts) and its risk decomposition are contributions of this work.",
+   "verdict": "prior_art",
+   "severity": "medium",
+   "method": "Literature, cited from memory and not re-fetched in this session.",
+   "evidence": "Gaussian mixture regression: Ghahramani & Jordan 1994; Sung 2004. Mixtures of experts: Jacobs, Jordan, Nowlan & Hinton 1991; Jordan & Jacobs 1994. Class-I multi-process dynamic linear models with mixture forecasts: Harrison & Stevens 1976; West & Harrison 1997, ch. 12. Bayesian model averaging: Hoeting et al. 1999. Quadratic discriminant analysis posteriors. §7 is the Wiener-Kolmogorov / normal-equation projection, and the §5 risk split is the law of total variance. Training on a synthetic prior as amortised Bayes: PFN (Müller et al. 2022), ForecastPFN (Dooley et al. 2023), KernelSynth (Ansari et al. 2024).",
+   "fix": "Cite these works. Place the novelty in the measurement and diagnostic uses (predictive partition, transfer diagnostics), not in the closed form."
+  },
+  {
+   "id": "redteam-12",
+   "claim_ref": "rsi/seed/SEED_PROPOSITIONS.md P3 '最优性' (MRE via right Haar, gate exponent (L−1)/2 with E[y|x,k])",
+   "claim": "The location-scale posterior-mean rule (gate exponent (L−1)/2) is the minimum-risk equivariant (MRE) rule for the loss ||y−ŷ||²/s², so RevIN-type rules cannot beat it.",
+   "verdict": "incorrect",
+   "severity": "medium",
+   "method": "Proof (generalised Bayes under right Haar measure for an invariant loss) plus numeric. exp5: N=200000 unit-scale windows, seed 20261210, paired SE; quadrature check.",
+   "evidence": "The equation is wrong. For the loss ||y−ŷ||²/s², the generalised Bayes rule (which equals the MRE rule) is E[y/s² | x] / E[1/s² | x], not E[y | x]. Since E[1/s² | x,k] = (L−1)/Q_k (quadrature 0.218400 = formula 0.218400), the MRE rule weights the experts by w_k/Q_k, i.e. gate exponent (L+1)/2. Numeric counterexample: the tilted rule scores 0.69735±0.00179 vs 0.70697±0.00186 for the posterior-mean rule; paired difference −0.00962±0.00029 (z = −33.7). Both rules are exactly equivariant (error ≤ 6.5e-13), so these numbers are their invariant risks.",
+   "fix": "Replace P3's optimal rule with the 1/Q-tilted rule, and restate the RevIN corollary for the tilted rule. On ETTh1 the tilt barely matters and OLS still wins.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp5_equivariant_note.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp5_equivariant_note.log"
+   ]
+  },
+  {
+   "id": "redteam-13",
+   "claim_ref": "B3 (completeness); §2 zero-mean mechanisms with fixed amplitude",
+   "claim": "B3 lists the conclusions that must be qualified before the prototype is used beyond its prior.",
+   "verdict": "verified_with_caveat",
+   "severity": "medium",
+   "method": "Numeric and algebra. Exp 1, 1b and 3; make_summary (6) checks the RevIN identity to 4.4e-15. Exp 4 part 5: block SEs on ETTh1 OT.",
+   "evidence": "The 10 listed caveats hold, but 7 are missing. M1: the R_Bayes ≤ R_lin ordering reverses off-prior. M2: V(x) calibration ranges from 0.26 to 20 off-prior. M3: at c=5, 61.8% of windows are confidently wrong. M4: the bank is not location-scale invariant, and RevIN does not repair it. RevIN drops the term (x̄/s)(A_k1−1), where A_k1 ranges from 0 for white and per8 to 0.96 for trend. RevIN followed by a linear map is exactly linear in the raw window: A_rv = A + (1−A1)1ᵀ/L. The normalised loss is heavy-tailed, and the RevIN gate puts 0.12-0.39 of its mass on white noise. The equivariant gate beats RevIN at every amplitude (0.70-0.71 vs 0.72-0.73 normalised MSE) and on ETTh1 (OT 0.0174 vs 0.0194; HUFL 1.540 vs 1.788; LULL tie). M5: cross-entropy on mechanism IDs spends capacity on within-block labels and asks for impossible labels. M6: L=16 cannot see the 24-hour cycle. M7: on rolling real windows, iid SEs understate uncertainty by 2.4-4.3× compared with block SEs.",
+   "fix": "Add M1-M7 to B3. Use the location-scale-equivariant (tilted MRE) bank instead of RevIN, and use block or HAC SEs for real-data comparisons.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/make_summary.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp4_b3_checks.log",
+    "/home/user/ts-forecasting/verification/redteam/common.py"
+   ]
+  },
+  {
+   "id": "redteam-14",
+   "claim_ref": "B3.6",
+   "claim": "The white-noise-only negative control outputs zero, but this does not imply that the mixture outputs zero on every true white-noise path.",
+   "verdict": "verified_with_caveat",
+   "severity": "medium",
+   "method": "Numeric. Exp 1: N=20000, two seeds. Exp 1b: N=10000 per scale. Exp 6: the saved student.",
+   "evidence": "At the prior's own scale the cost of hallucinated structure is small: Bayes mixture +0.0085±0.0006 (+0.8%; z = 13.6 and 15.0), saved student +0.0154±0.0008 (+1.4%). Under rescaling it is large: +17.1% at c=0.5 and +22.9% at c=0.2, where white windows receive 70% trend and 25% per8 weight through the Occam term. On the logistic map (zero autocorrelation) the bank is +0.0057±0.0005 worse than predicting zero.",
+   "fix": "Run negative controls across amplitudes and noise levels, and report the hallucination cost rather than only the single-mechanism control. Use an equivariant gate.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/exp1b_scale.log",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp6_student_and_b3.log"
+   ]
+  },
+  {
+   "id": "redteam-15",
+   "claim_ref": "B3.8; §10 (gated student 0.606163, gap 0.004081)",
+   "claim": "A small gated model close to the reference has not necessarily recovered the true dynamics, and may not apply to same-name simulators with other parameter priors.",
+   "verdict": "verified",
+   "severity": "medium",
+   "method": "Numeric. Exp 6(2): original/artifacts/trained_model.npz loaded read-only and evaluated on the same 20000 test windows per case as Exp 1.",
+   "evidence": "In-prior, the gap E||g−m||²/M is 0.0042 (doc: 0.004081). Off-prior the student stays close to the bank reference (gap 0.002-0.063, except 0.37-0.79 at x5 amplitude). As a result it fails in exactly the same 14 of 21 processes (z>5 vs best naive). Examples: period 12 +0.8295±0.0068; random walk q=1 +4.9673±0.0789.",
+   "fix": "Report the student's performance on the out-of-bank panel, not only its distance to the in-prior reference.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/exp6_student_and_b3.py",
+    "/home/user/ts-forecasting/verification/redteam/logs/exp6_student_and_b3.log"
+   ]
+  },
+  {
+   "id": "redteam-16",
+   "claim_ref": "B3.7; R10",
+   "claim": "Being able to sample finite windows does not keep the prior the same process when L changes, because the trend scale is tied to L.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "Numeric. Exp 4 part 1: the same physical trend process at L' ∈ {16, 24, 32, 48, 64}, seed 20261209. ETTh1 for the real-data side.",
+   "evidence": "As L goes from 16 to 64, the bank's implied slope SD per step falls from 0.0422 to 0.0100. The bank-Bayes excess over the oracle stays at 0.0145-0.0184 (11-15% of the oracle risk), while the drift predictor converges to the oracle (0.1080 vs 0.1079 at L=64). The effect is real but modest. On real data, L=16 cannot see the 24-hour cycle of hourly series: a lag-24 seasonal naive gives 0.7514 on HUFL vs 0.9861 for OLS.",
+   "fix": "Define the trend prior in physical time units. Choose L to cover the dominant real periodicities (at least 24 for hourly data).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/exp4_b3_checks.log"
+   ]
+  },
+  {
+   "id": "redteam-17",
+   "claim_ref": "B3.10; §5 R_Bayes = R_oracle + identification cost",
+   "claim": "How risk splits into within-mechanism noise and identification cost depends on what the oracle is allowed to know.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "Proof plus numeric (Exp 2, parts A3 and C).",
+   "evidence": "For observational twins every classifier has ID accuracy exactly 1/2, yet the identification cost varies from 0 to 0.2781 with ρ. This gap cannot be closed by any predictor that sees only the history. Under relabelling, the 9-label ID oracle scores 0.95495 vs Bayes 0.98981. Part of that gap is the unidentifiable split between AR− and AR−brk (label accuracy 0.000).",
+   "fix": "Report identification cost after canonical reduction (merging observational twins), so that the oracle gap contains only learnable parts.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/redteam/logs/exp2_identification.log"
+   ]
+  },
+  {
+   "id": "redteam-18",
+   "claim_ref": "B3.2; A7",
+   "claim": "Zero covariance implies no mean-prediction gain for jointly Gaussian variables, but not for mixtures.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "Numeric. Exp 6(1): n=200000, seed 20261211, with exact R_0, R_lin and R_oracle.",
+   "evidence": "Mixture of AR+ (π=0.8) and the scale-2 law of (x, −y) (π=0.2). The pooled cross-covariance is exactly 0, so R_lin = R_0 = 1.7600. Yet R_Bayes = 1.3454±0.0041 (paired vs zero: −0.4135±0.0034, z = −122), R_oracle = 1.3150, and the gate's MAP accuracy is 0.982. Logistic map (zero autocorrelation): a nonlinear regression reaches 0.9863 vs 1.1020 for the zero predictor.",
+   "fix": "No change needed. This construction can serve as a minimal example."
+  },
+  {
+   "id": "redteam-19",
+   "claim_ref": "B3.3",
+   "claim": "'More information does not raise the Bayes risk' does not imply that a finitely trained model improves when variables are added.",
+   "verdict": "verified",
+   "severity": "low",
+   "method": "Numeric (Exp 1 and Exp 3).",
+   "evidence": "Per-window local AR fits get worse with more lags. ETTh1 OT: AR(1) 0.3504 vs AR(2) 0.6157. LULL: 46.94 vs 2541.8. Exp 1, AR(0.85) with t3 innovations: AR1 3.03, AR2 61.9, AR3 5.7e6.",
+   "fix": "No change needed."
+  },
+  {
+   "id": "redteam-20",
+   "claim_ref": "§12 bullet 4 (先验错配后最优预测器改变); R02",
+   "claim": "Mismatch in the prior changes the optimal predictor and its risk.",
+   "verdict": "verified_with_caveat",
+   "severity": "info",
+   "method": "Proof (Cauchy-Schwarz; see new_propositions) plus numeric. Exp 4 part 3: 70000 windows per weight profile, seed 20261209.",
+   "evidence": "When only the mechanism weights are wrong, the effect is provably small. Excess risk: 0.0034±0.0002, 0.0050±0.0003 and 0.0049±0.0003 for the white-heavy, smooth-heavy and periodic-heavy profiles. These stay within the local χ² bounds 0.0041, 0.0113 and 0.0106. The global (e^Δ−1)² bound is valid but loose (1.6 to 21).",
+   "fix": "In §12 and B3, separate mismatch in mechanism weights (benign and bounded) from mismatch in the mechanism set (unbounded)."
+  },
+  {
+   "id": "redteam-21",
+   "claim_ref": "B3.1; B3.4",
+   "claim": "A closed-form conditional predictor does not mean the Bayes risk has a closed form (B3.1), and a model class that contains the optimum does not guarantee the optimiser finds it (B3.4).",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Static.",
+   "evidence": "B3.1: R_Bayes requires integrating a log-sum-exp gate over a Gaussian mixture, and the doc itself estimates it by Monte Carlo (0.609905±0.002452). B3.4: not challenged here; the saved student reaches an in-prior gap of 0.0042, so optimisation succeeded in this instance.",
+   "fix": "No change needed."
+  }
+ ],
+ "new_propositions": [
+  {
+   "statement": "Transfer identity and Jensen bound. Let Q be any deployment law with E_Q||y||² < ∞, m_Q(x) = E_Q[y|x], and R_Q(g) = E_Q||y − g(x)||²/M. For every g with E_Q||g||² < ∞, R_Q(g) − R_Q(m_Q) = E_Q||g − m_Q||²/M. If g = Σ_k w_k(x) h_k(x) with w(x) in the simplex, then R_Q(g) − R_Q(m_Q) ≤ E_Q[Σ_k w_k ||h_k − m_Q||²]/M, i.e. at most the gate-weighted expert misfit.",
+   "proof_status": "proved (elementary: the cross-term argument of §5 run under Q, then Jensen); numerically checked",
+   "notes": "The equality holds within Monte Carlo error in all 17 Gaussian or mixture cases of Exp 1; for period 12, 0.9276 vs 0.9266. Jensen check: AR+ x5 2.7891 ≤ 2.8142; periodic x5 6.1723 ≤ 6.2302; period 12 0.9333 ≤ 0.9666, where the best single expert misfit is 0.9118. This separates two failure routes: the gate allocates weight wrongly, or no expert fits."
+  },
+  {
+   "statement": "Mismatch in the mechanism weights only. Keep the same mechanisms, with true weights π' (law Q) and assumed weights π (predictor m_P). Let ρ_k = π_k/π'_k, Δ = log(max ρ / min ρ), and IC_Q(x) = Σ_k w_Q,k ||h_k − m_Q||²/M. Then R_Q(m_P) − R_Q(m_Q) ≤ E_Q[χ²(w_P(x) || w_Q(x)) · IC_Q(x)] ≤ (e^Δ − 1)² (R_Q,Bayes − R_Q,oracle).",
+   "proof_status": "proved",
+   "notes": "Proof: write m_P − m_Q = Σ_k w_Q,k (w_P,k/w_Q,k − 1)(h_k − m_Q), apply Cauchy-Schwarz in the weights w_Q, and use w_P,k/w_Q,k ∈ [e^−Δ, e^Δ]. Exp 4 part 3: excess 0.0034, 0.0050 and 0.0049, within local bounds 0.0041, 0.0113 and 0.0106; the global bounds 1.6, 21 and 9.3 are loose."
+  },
+  {
+   "statement": "History-law distance is neither necessary nor sufficient for MSE transfer. (a) For every c ≠ 1 there are laws with TV(P_x, Q_x) arbitrarily close to 1 and zero excess risk: scale twins Σ_Q = c²Σ_P leave A = BC⁻¹ unchanged. (b) There are laws with TV(P_x, Q_x) = 0 and excess E||Ax||²/M > 0: the same history law with a structural break at the forecast origin.",
+   "proof_status": "proved by explicit construction (exact chi-square TV)",
+   "notes": "For c = 1.25 to 3, TV = 0.4672 to 0.9971 with excess exactly 0. In the break case TV = 0 and the excess is 0.2781 (MC 0.2763). This supports the doc's R02 warning against unconditional TV bounds on unbounded MSE."
+  },
+  {
+   "statement": "Coarsest predictive partition. Take a finite bank of Gaussian mechanisms with π_k > 0 and affine experts h_k. First merge each observational class (identical history laws) into one mechanism, with expert Σπ_k h_k / Σπ_k; this is exact. Then a partition Π can represent m(x) = Σ_B W_B(x) H_B(x), with W_B = Σ_{k∈B} w_k and H_B affine, if and only if every block contains only mechanisms with identical experts. Consequences: (i) the coarsest such partition is unique and equals the classes of equal experts; (ii) an oracle told only the block label has the same risk as the full-label oracle; (iii) R_Bayes − R_oracle = E[Σ_B W_B ||H_B − m||²]/M; (iv) the number of distinct experts is the minimal expert count in this representation class.",
+   "proof_status": "proved (sketch)",
+   "notes": "Key lemma: for quadratics q_i whose pairwise differences are non-constant, e^{q_i} are linearly independent over polynomials. Proof: restrict to a generic line, divide by e^{q_n}, differentiate (deg P_n + 1) times, and induct on n. This strengthens Yakowitz & Spragins 1968. Without the merging step the coarsest partition need not be unique: take p1 = p2 ≠ p3 with h1 = h3 ≠ h2. Exp 2 checks: merging is exact to 5.3e-15; the scale-twin identification cost is 0 at ID accuracy 0.9986; the ρ-twin identification cost reaches 0.2781 at ID accuracy 1/2."
+  },
+  {
+   "statement": "Distribution-free linear certificate. Let Q be any law of (x, y) with finite second moments and C_Q ≻ 0, and let ĝ(x) = Âx + b̂ be a fixed affine predictor. Then R_Q(ĝ) = R_lin(Q) + (||d||² + tr[(Â − A_Q) C_Q (Â − A_Q)ᵀ])/M, with A_Q = B_Q C_Q⁻¹ and d = b̂ + Âμ_x − μ_y.",
+   "proof_status": "proved (normal equations; uses first two moments only); numerically checked on real data",
+   "notes": "The identity holds on the ETTh1 empirical test laws to ≤ 3.6e-15. Plug-in versions that use moments from earlier splits miss the test MSE by factors of 0.17 to 5.01, while rankings survive (Spearman 0.83-1.00)."
+  },
+  {
+   "statement": "RevIN algebra. Per-window history standardisation followed by a linear map A, then de-normalisation, is exactly linear in the raw window: A_rv = A + (1_M − A1_L)1_Lᵀ/L. For a Gaussian mechanism k with zero mean, E[ỹ | x, k] = A_k x̃ + (x̄/s)(A_k1 − 1), so RevIN + bank Bayes drops the term (x̄/s)(A_k1 − 1) unless the experts preserve the level (A_k1 = 1).",
+   "proof_status": "proved (algebra); numerically checked",
+   "notes": "The identity is checked to 4.4e-15. A_k1 ranges from 0 (white, per8) to 0.96 (trend). Linearity of A_rv is asserted in exp3_etth1.py, which is why raw-space certificates for RevIN + linear are valid."
+  },
+  {
+   "statement": "The location-scale bank gate is the posterior given the maximal invariant. Consider the affine group (a, s) acting by x → a1 + s x. Then P(k | T(x)) ∝ π_k |C_k|^{-1/2} (1ᵀP_k1)^{-1/2} Q_k(x)^{-(L−1)/2}, where Q_k = xᵀP_k x − (1ᵀP_k x)²/(1ᵀP_k 1). This equals the right-Haar marginal used by bankLS and seed P3.",
+   "proof_status": "proved (sketch, via Wijsman's representation with left Haar measure da ds/s² and Jacobian s^L)",
+   "notes": "The equivariance error is ≤ 6.9e-13. The gate is flat in amplitude (0.70-0.71 normalised MSE for c from 0.2 to 5) and beats RevIN at every c."
+  },
+  {
+   "statement": "Minimum-risk equivariant (MRE) rule for the invariant loss ||y − ŷ||²/s² in the location-scale bank model. Under the right-Haar generalised prior da ds/s, the rule is ŷ = Σ_k w_k Q_k⁻¹ m_k / Σ_k w_k Q_k⁻¹, i.e. gate exponent (L+1)/2. Here m_k = A_k x + â_k(1 − A_k1) and â_k = 1ᵀP_k x / 1ᵀP_k 1. The posterior-mean rule with exponent (L−1)/2 is not MRE.",
+   "proof_status": "proved (sketch) and numerically confirmed",
+   "notes": "The generalised Bayes rule for this loss is E[y/s²|x] / E[1/s²|x]. Use E[1/s²|x,k] = (L−1)/Q_k (Gamma posterior; quadrature 0.218400 = formula) and E[a|x,k,s] = â_k. Numerically, the tilted rule scores 0.69735 vs 0.70697 for the posterior-mean rule; paired −0.00962±0.00029 (z = −33.7, N = 200000). References: Hora & Buehler 1966; Berger 1985 §6; Eaton 1989."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/verification/redteam"
+}

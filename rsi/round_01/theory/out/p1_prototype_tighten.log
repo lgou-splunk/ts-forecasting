@@ -1,0 +1,138 @@
+[10s] upper bounds done
+[64s] regression bounds done
+[66s] lower bounds done
+[93s] reference done
+{
+ "R_oracle": 0.5883205228602485,
+ "R_lin": 0.7739203192753175,
+ "R0": 1.0493333334333332,
+ "seed_lower": 0.5897775854897593,
+ "seed_upper": 0.6319825199655009,
+ "chernoff_upper": 0.6298385683469494,
+ "genchernoff_upper": 0.6252918071291321,
+ "lp_majorant_upper": 0.6255186529960269,
+ "regression": {
+  "reg43": {
+   "n_features": 43,
+   "upper": 0.6217853116093086,
+   "cond": 1317773788.408281,
+   "MC_risk": 0.6215885577090796,
+   "MC_risk_se": 0.0001514260189252644,
+   "MC_excess_over_Bayes": 0.013064253811322651,
+   "MC_excess_se": 6.681024487946692e-05
+  },
+  "reg85": {
+   "n_features": 85,
+   "upper": 0.6145351163555475,
+   "cond": 2744753281.541572,
+   "MC_risk": 0.6143235830353511,
+   "MC_risk_se": 0.00013654942181853463,
+   "MC_excess_over_Bayes": 0.005822446465042348,
+   "MC_excess_se": 3.206896939182667e-05
+  },
+  "reg127": {
+   "n_features": 127,
+   "upper": 0.6132804554730243,
+   "cond": 13756465046.054167,
+   "MC_risk": 0.6130532748639215,
+   "MC_risk_se": 0.00013738940842100735,
+   "MC_excess_over_Bayes": 0.004547218886995456,
+   "MC_excess_se": 2.8438057025236222e-05
+  }
+ },
+ "gcs_lower": 0.600211238028763,
+ "dict_lower": 0.6037282825320268,
+ "ID_IS": 0.020408417803954998,
+ "ID_IS_se": 1.5823117887255314e-05,
+ "R_Bayes_IS": 0.6087289406642035,
+ "two_component_ID_IS": 0.02546520020227782,
+ "two_component_ID_IS_se": 1.8199630518303787e-05,
+ "ID_MC": 0.02040693993919218,
+ "ID_MC_se": 4.519936723798178e-05,
+ "R_Bayes_MC": 0.6087274627994407,
+ "summary": [
+  {
+   "bound": "seed_lower",
+   "value": 0.5897775854897593,
+   "ID_ratio_to_truth": 0.07139517837725144,
+   "slack_in_IS_SE": 1197.700434862365
+  },
+  {
+   "bound": "gcs_lower",
+   "value": 0.600211238028763,
+   "ID_ratio_to_truth": 0.5826377763694227,
+   "slack_in_IS_SE": 538.3074749320475
+  },
+  {
+   "bound": "dict_lower",
+   "value": 0.6037282825320268,
+   "ID_ratio_to_truth": 0.7549708076239213,
+   "slack_in_IS_SE": 316.03494126808243
+  },
+  {
+   "bound": "seed_upper",
+   "value": 0.6319825199655009,
+   "ID_ratio_to_truth": 2.13941117457871,
+   "slack_in_IS_SE": 1469.5952761640585
+  },
+  {
+   "bound": "chernoff_upper",
+   "value": 0.6298385683469494,
+   "ID_ratio_to_truth": 2.0343588555235783,
+   "slack_in_IS_SE": 1334.1003861033355
+  },
+  {
+   "bound": "genchernoff_upper",
+   "value": 0.6252918071291321,
+   "ID_ratio_to_truth": 1.8115703345566982,
+   "slack_in_IS_SE": 1046.751125975567
+  },
+  {
+   "bound": "lp_majorant_upper",
+   "value": 0.6255186529960269,
+   "ID_ratio_to_truth": 1.8226856434000347,
+   "slack_in_IS_SE": 1061.0874829762008
+  },
+  {
+   "bound": "regression_reg43",
+   "value": 0.6217853116093086,
+   "ID_ratio_to_truth": 1.6397541970438732,
+   "slack_in_IS_SE": 825.145274031064
+  },
+  {
+   "bound": "regression_reg85",
+   "value": 0.6145351163555475,
+   "ID_ratio_to_truth": 1.2844990604915383,
+   "slack_in_IS_SE": 366.94257937751615
+  },
+  {
+   "bound": "regression_reg127",
+   "value": 0.6132804554730243,
+   "ID_ratio_to_truth": 1.223021444020947,
+   "slack_in_IS_SE": 287.6496807551977
+  }
+ ],
+ "elapsed_s": 92.86321640014648
+}
+per pair (x1e3, per step): truth | lowers seed gcs dict | uppers seed chern genchern lp
+       periodic-local_periodic   4.676+-0.008 |  0.286  3.736  4.320 |  6.446  6.436  6.436  6.471
+              RBF-linear_trend   3.736+-0.009 |  0.267  2.360  3.157 |  7.799  7.578  7.578  7.627
+            AR_positive_OU-RBF   2.669+-0.005 |  0.394  1.561  2.147 |  3.754  3.751  3.751  3.771
+            local_periodic-RBF   2.465+-0.006 |  0.100  1.361  1.714 |  5.748  5.482  4.844  4.866
+ AR_positive_OU-local_periodic   1.592+-0.004 |  0.071  0.683  0.880 |  4.389  4.106  3.627  3.655
+   AR_positive_OU-linear_trend   1.578+-0.004 |  0.126  0.825  1.185 |  3.822  3.774  2.988  3.008
+             white-AR_negative   1.058+-0.003 |  0.103  0.406  0.601 |  2.087  1.987  1.987  1.998
+          white-AR_positive_OU   1.007+-0.003 |  0.076  0.189  0.418 |  2.087  1.987  1.986  1.998
+                  periodic-RBF   0.283+-0.001 |  0.010  0.159  0.179 |  1.345  1.074  0.607  0.611
+         periodic-linear_trend   0.253+-0.000 |  0.001  0.201  0.219 |  0.596  0.572  0.445  0.449
+   local_periodic-linear_trend   0.238+-0.000 |  0.002  0.166  0.189 |  0.820  0.780  0.496  0.500
+    AR_positive_OU-AR_negative   0.229+-0.001 |  0.004  0.055  0.115 |  0.668  0.668  0.559  0.562
+       AR_positive_OU-periodic   0.166+-0.000 |  0.006  0.064  0.086 |  0.899  0.694  0.399  0.402
+          white-local_periodic   0.160+-0.001 |  0.004  0.028  0.045 |  0.893  0.688  0.514  0.518
+      AR_negative-linear_trend   0.088+-0.000 |  0.001  0.033  0.052 |  0.376  0.314  0.215  0.217
+    AR_negative-local_periodic   0.073+-0.000 |  0.001  0.024  0.037 |  0.410  0.380  0.204  0.206
+                     white-RBF   0.048+-0.000 |  0.004  0.016  0.024 |  0.649  0.548  0.086  0.087
+               AR_negative-RBF   0.033+-0.000 |  0.001  0.011  0.017 |  0.287  0.281  0.097  0.098
+          AR_negative-periodic   0.028+-0.000 |  0.000  0.009  0.014 |  0.145  0.130  0.077  0.077
+                white-periodic   0.015+-0.000 |  0.000  0.002  0.003 |  0.173  0.096  0.050  0.050
+            white-linear_trend   0.012+-0.000 |  0.000  0.004  0.007 |  0.272  0.189  0.027  0.027

@@ -1,0 +1,10 @@
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n96000_s0: 118.7s it=585 success=True gmax=1.71e-05 loss=0.348067 trainCE_student=0.34261 trainCE_bayes=0.34725 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n96000_s1: 94.0s it=476 success=True gmax=6.12e-05 loss=0.347772 trainCE_student=0.34248 trainCE_bayes=0.34694 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n96000_s2: 107.2s it=546 success=True gmax=1.79e-05 loss=0.351094 trainCE_student=0.34593 trainCE_bayes=0.35028 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n96000_s3: 104.0s it=546 success=True gmax=3.52e-05 loss=0.349384 trainCE_student=0.34399 trainCE_bayes=0.34835 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n96000_s4: 106.5s it=537 success=True gmax=3.35e-05 loss=0.345820 trainCE_student=0.34037 trainCE_bayes=0.34494 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH

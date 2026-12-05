@@ -417,6 +417,12 @@ def main():
     print(f"   realized squared error of Bayes mean (stratified) = {E['sqerr_bayes'][0]:.6f} +- {E['sqerr_bayes'][1]:.6f}; "
           f"paired E[sqerr - trV/M] = {E['sqerr_bayes-trV'][0]:+.2e} +- {E['sqerr_bayes-trV'][1]:.2e}")
     print(f"   within part E[sum_k w_k trS_k]/M = {E['within'][0]:.6f} +- {E['within'][1]:.6f} (exact R_oracle {model.R_oracle():.6f})")
+    sd_plain = pse[CI['trV']] * np.sqrt(N_PLAIN)
+    sd_strat = Rb_se * np.sqrt(K * N_PER_MECH)
+    sd_cv = E['ident'][1] * np.sqrt(K * N_PER_MECH)
+    print(f"   per-history SD of the estimators: plain trV/M {sd_plain:.4f}; stratified trV/M {sd_strat:.4f}; "
+          f"stratified control variate (R_oracle + ident) {sd_cv:.4f}  -> variance ratio plain/CV = {(sd_plain / sd_cv) ** 2:.0f}; "
+          f"implied SE at n=20000: {sd_plain / np.sqrt(20000):.5f} / {sd_strat / np.sqrt(20000):.5f} / {sd_cv / np.sqrt(20000):.5f}")
     for lab, val, sev in (("reported history-integral estimate", REPORTED["R_Bayes_integral"], REPORTED["R_Bayes_integral_se"]),
                           ("reported Bayes test MSE", REPORTED["bayes_test_mse"], REPORTED["bayes_test_se"])):
         z = (val - Rb) / np.sqrt(sev ** 2 + Rb_se ** 2)
@@ -445,8 +451,11 @@ def main():
         print(f"     {name:15s} {mean_k[k, CI['trV']]:9.5f} {model.trS[k] / M:9.5f} {mean_k[k, CI['ident']]:8.5f} "
               f"{mean_k[k, CI['sqerr_oracle']]:9.5f} {mean_k[k, CI['sqerr_bayes']]:8.5f} {mean_k[k, CI['sqerr_gated']]:8.5f} "
               f"{mean_k[k, CI['sqerr_lin_an']]:8.5f}   {np.array2string(conf, precision=3, suppress_small=True)}")
-    print("     (columns: E[trV]/M is the posterior-expected loss; 'bayes','gated','lin_an','sqerr_or' are realized MSEs given Z=k;"
-          " SE of each realized entry <= 0.0025)")
+    real_cols = [CI[c] for c in ("sqerr_oracle", "sqerr_bayes", "sqerr_gated", "sqerr_lin_an")]
+    max_se = np.max(np.sqrt(var_k[:, real_cols] / n_k))
+    max_se_trv = np.max(np.sqrt(var_k[:, [CI["trV"], CI["ident"]]] / n_k))
+    print(f"     (E[trV]/M is the posterior-expected loss; 'bayes','gated','lin_an','sqerr_or' are realized MSEs given Z=k; "
+          f"max SE of realized entries {max_se:.4f}, of E[trV]/M and ident entries {max_se_trv:.5f})")
 
     print("\n   other predictors on the same fresh histories (population estimates, stratified):")
     for c, lab, ref in (("sqerr_zero", "zero-mean baseline (R_0)", bl["R_0"]),
@@ -459,6 +468,10 @@ def main():
     v2, s2_ = E["sqerr_gated"]
     print(f"     trained gated student R(g) = R_Bayes + E||g-m||^2/M = {v:.6f} +- {s:.6f};  realized {v2:.6f} +- {s2_:.6f};"
           f"  reported test MSE {REPORTED['gated_test_mse']:.6f} +- {REPORTED['gated_test_se']:.6f}")
+    r_g = cv + E["apx_gated"][0]
+    print(f"     R(gated) via control-variate R_Bayes + approximation term = {r_g:.6f}; share of the gap R_lin - R_Bayes "
+          f"closed by the trained gated student: {(bl['R_lin'] - r_g) / (bl['R_lin'] - cv):.4f}  "
+          f"(R_lin - R_Bayes = {bl['R_lin'] - cv:.6f}; gated excess over Bayes = {E['apx_gated'][0]:.6f})")
     print(f"     approximation term E||g-m||^2/M: gated {E['apx_gated'][0]:.6f} +- {E['apx_gated'][1]:.6f} "
           f"(reported on test set {REPORTED['approx_gated']:.6f}); trained linear {E['apx_lin_tr'][0]:.6f} +- "
           f"{E['apx_lin_tr'][1]:.6f} (reported {REPORTED['approx_linear']:.6f}; closed form R(g_hat) - R_Bayes = "

@@ -1,0 +1,56 @@
+{
+ "periodic-local_periodic": {
+  "closed_form_LB": 0.004319537530899004,
+  "raw_closed_form": 0.004319537562119809,
+  "MC_LB": 0.004316931446209228,
+  "MC_LB_se": 1.0491806549018946e-05,
+  "n_used": 13,
+  "amp_G": 675.9142976806044,
+  "single_gaussian": 0.0037357213830918026
+ },
+ "RBF-linear_trend": {
+  "closed_form_LB": 0.0031573337962826297,
+  "raw_closed_form": 0.003157333812811364,
+  "MC_LB": 0.003157229989979959,
+  "MC_LB_se": 1.3294645692625925e-05,
+  "n_used": 13,
+  "amp_G": 488.11766070573395,
+  "single_gaussian": 0.0023599721042972836
+ },
+ "AR_positive_OU-RBF": {
+  "closed_form_LB": 0.002147438592089366,
+  "raw_closed_form": 0.0021474385975385774,
+  "MC_LB": 0.002149532726987572,
+  "MC_LB_se": 6.606910348633268e-06,
+  "n_used": 13,
+  "amp_G": 229.92698956825535,
+  "single_gaussian": 0.0015607671147251695
+ },
+ "local_periodic-RBF": {
+  "closed_form_LB": 0.001714335573564743,
+  "raw_closed_form": 0.0017143355754902355,
+  "MC_LB": 0.001702736801603734,
+  "MC_LB_se": 1.2422584895969606e-05,
+  "n_used": 13,
+  "amp_G": 95.89865056327457,
+  "single_gaussian": 0.0013606747956806794
+ },
+ "AR_positive_OU-local_periodic": {
+  "closed_form_LB": 0.0008798620751369246,
+  "raw_closed_form": 0.0008798620764530969,
+  "MC_LB": 0.0008846232245123413,
+  "MC_LB_se": 5.942877296212058e-06,
+  "n_used": 12,
+  "amp_G": 131.17408796677736,
+  "single_gaussian": 0.0006826716000576745
+ },
+ "AR_positive_OU-linear_trend": {
+  "closed_form_LB": 0.0011845763379604512,
+  "raw_closed_form": 0.0011845763407712082,
+  "MC_LB": 0.0011835659161303434,
+  "MC_LB_se": 5.603431471386161e-06,
+  "n_used": 12,
+  "amp_G": 216.0134847360038,
+  "single_gaussian": 0.0008248747305584229
+ }
+}

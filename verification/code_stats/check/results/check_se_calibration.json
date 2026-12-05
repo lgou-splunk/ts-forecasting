@@ -1,0 +1,33 @@
+{
+ "J": 120,
+ "n_per_set": 20000,
+ "expected_ratio_se": 0.06482037235521644,
+ "gated_mse": {
+  "sd_across_sets": 0.0046290953522152645,
+  "mean_reported_se": 0.004803617403941215,
+  "ratio": 0.9636686194902282,
+  "ratio_bootstrap_se": 0.05568423755019033,
+  "mean_across_sets": 0.6133839591923294
+ },
+ "bayes_mse": {
+  "sd_across_sets": 0.004604693918772657,
+  "mean_reported_se": 0.004764406103010597,
+  "ratio": 0.9664780497747623,
+  "ratio_bootstrap_se": 0.054654125766560785,
+  "mean_across_sets": 0.6091460401260517
+ },
+ "paired_gated_minus_bayes": {
+  "sd_across_sets": 0.00048776147301890456,
+  "mean_reported_se": 0.0005171823886145566,
+  "ratio": 0.9431130753031525,
+  "ratio_bootstrap_se": 0.05284354904971698,
+  "mean_across_sets": 0.004237919066277564
+ },
+ "bayes_history_integral": {
+  "sd_across_sets": 0.0025296563627631775,
+  "mean_reported_se": 0.002450252652907791,
+  "ratio": 1.03240633563284,
+  "ratio_bootstrap_se": 0.057863486509622676,
+  "mean_across_sets": 0.6085137413334423
+ }
+}

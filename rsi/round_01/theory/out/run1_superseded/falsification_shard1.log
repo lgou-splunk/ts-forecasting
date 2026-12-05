@@ -1,0 +1,14 @@
+[shard 1] 1/128 elapsed 10s
+[shard 1] 11/128 elapsed 138s
+[shard 1] 21/128 elapsed 225s
+[shard 1] 31/128 elapsed 261s
+[shard 1] 41/128 elapsed 388s
+[shard 1] 51/128 elapsed 464s
+[shard 1] 61/128 elapsed 482s
+[shard 1] 71/128 elapsed 516s
+[shard 1] 81/128 elapsed 526s
+[shard 1] 91/128 elapsed 533s
+[shard 1] 101/128 elapsed 539s
+[shard 1] 111/128 elapsed 543s
+[shard 1] 121/128 elapsed 546s
+[shard 1] done 128 in 548s

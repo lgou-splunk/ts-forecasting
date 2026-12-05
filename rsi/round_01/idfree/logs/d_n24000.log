@@ -1,0 +1,12 @@
+05:43:13 (d) true_experts__init_zero n=24000 s=0: excess=0.03047+-0.00052 approx=0.03043 nit=3000 87.3s
+05:44:44 (d) true_experts__init_rand0 n=24000 s=0: excess=0.03245+-0.00055 approx=0.03295 nit=3000 90.5s
+05:46:16 (d) gmm_experts__init_zero n=24000 s=0: excess=0.03320+-0.00053 approx=0.03346 nit=3000 91.0s
+05:47:52 (d) gmm_experts__init_gmr_gate n=24000 s=0: excess=0.03111+-0.00053 approx=0.03150 nit=3000 94.5s
+05:49:22 (d) true_experts__init_zero n=24000 s=1: excess=0.03311+-0.00055 approx=0.03346 nit=3000 89.0s
+05:50:51 (d) true_experts__init_rand0 n=24000 s=1: excess=0.03483+-0.00057 approx=0.03507 nit=3000 87.3s
+05:52:32 (d) gmm_experts__init_zero n=24000 s=1: excess=0.03089+-0.00051 approx=0.03057 nit=3000 100.0s
+05:55:11 (d) gmm_experts__init_gmr_gate n=24000 s=1: excess=0.02964+-0.00048 approx=0.02926 nit=3000 156.9s
+05:57:42 (d) true_experts__init_zero n=24000 s=2: excess=0.02980+-0.00052 approx=0.03055 nit=3000 148.7s
+05:59:42 (d) true_experts__init_rand0 n=24000 s=2: excess=0.03130+-0.00053 approx=0.03166 nit=3000 119.1s
+06:01:28 (d) gmm_experts__init_zero n=24000 s=2: excess=0.03016+-0.00050 approx=0.03007 nit=3000 104.3s
+06:02:57 (d) gmm_experts__init_gmr_gate n=24000 s=2: excess=0.02870+-0.00049 approx=0.02909 nit=3000 87.7s

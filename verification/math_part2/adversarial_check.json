@@ -1,0 +1,136 @@
+{
+ "dimension": "math_part2",
+ "checks": [
+  {
+   "finding_id": "math_part2-01",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Re-derived and recomputed by routes that use none of the prototype's or the verifier's covariance code (check/ck1_closed_forms.py). First, S_k was computed by my own 50-digit Schur complement. Second, it was cross-checked by analytic routes that need no covariance matrix: a Kalman filter for noisy AR(+-0.85) gives 0.82188611779075612166; Bayesian linear regression gives 0.11234567912453894223 for periodic (Phi_h^T Phi_h = 8I over two full periods, so tr S/M = s2 + s2/(s2+8), i.e. 0.1 + 1/81 + O(1e-10)) and 0.14253328686277464123 for trend; white is 1.1 + 1e-10. The two routes agree to <= 2e-51. R_oracle = 0.58832052286024829726, |diff| to reported 2.0e-16. This is standard Gaussian conditioning (prior art). Method: proof plus 50-digit numerics."
+  },
+  {
+   "finding_id": "math_part2-02",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "My posterior (Cholesky-whitening route, check/ck_lib.py) was compared with the prototype's posterior and its quadratic-feature gate on 200k shared histories, including 25k heavy-tailed off-distribution ones. Max |dw| = 2.4e-14 and 3.1e-14 (ck3-a/b). The column means of the confusion matrix equal 1/7 to 3 digits, which confirms E_x[w_k] = pi_k. The formula is the QDA posterior (ESL section 4.3), so prior_art is the right category."
+  },
+  {
+   "finding_id": "math_part2-03",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "corrected_severity": "info",
+   "reasoning": "The caveat holds in principle: the density form N(y; m_k, S_k) in section 5 needs S_k > 0, and C_k > 0 (line 262) does not imply it. Exact counterexample (ck1-c): noise-free trend a + b t with Var a = Var b = 1, history t = (0,1), future t = 2. Then det C = 1 > 0 but S = 0 exactly, since y = 2x_2 - x_1.\nHowever, the verifier's 'concrete case' is wrong. With the 1e-10 stabiliser, Sigma_k >= 1e-10 I, so every Schur complement S_k >= 1e-10 I > 0. Computed lambda_min(S_k) is 1.0e-10 to 2.0e-10, all positive. So y|x DOES have a Lebesgue density: it is ill-conditioned (cond(S) up to 1.2e10), not singular. The statement 'In that case y|x has no Lebesgue density' is false. In that counterfactual, lambda_min(C_k) is also about 1e-10 (cond up to 1.13e11), so the example does not separate 'C_k > 0' from 'S_k > 0'.\nThe section 3 law N(m_k, S_k) is valid as a possibly degenerate Gaussian, m(x) and V(x) are unaffected, and in the prototype the noise gives S_k >= 0.1 I. The fix (assume Sigma_k > 0) stands. Severity lowered to info."
+  },
+  {
+   "finding_id": "math_part2-04",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Fresh Monte Carlo, 3 replicates x 2.8M stratified histories (ck2):\n- Within part: 0.588277 +- 0.000059 vs closed-form R_oracle 0.588321 (z = -0.73).\n- Per-history split: trV/M = within + ident.\n- Paired realized squared error minus trV/M: +5.5e-4 +- 3.5e-4.\n- The 21 pair terms sum to ident to 1e-16.\nThe result is the law of total variance (prior_art). Nit: the remark about the integral not being elementary is at line 384, not 381."
+  },
+  {
+   "finding_id": "math_part2-05",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "sympy exact coefficient map for a generic symmetric P and mean mu (ck5-c): constant -1/2 mu^T P mu, linear row P mu, diagonal -P_ii/2, off-diagonal (i<j) -P_ij (the factor 2 is absorbed). All terms match. The prototype's analytic gate uses exactly the diagonal and off-diagonal convention and has all 16 linear rows equal to 0, matching my posterior to 3.1e-14 (ck3-b). It is the standard mixture-of-experts form with a quadratic-logistic gate. Nit: the 'not a minimality proof' sentence is at line 418, not 416."
+  },
+  {
+   "finding_id": "math_part2-06",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "corrected_severity": "low",
+   "reasoning": "Core claim confirmed by static reading and numerics. The bank has no mean field. The analytic gate's linear rows are exactly 0. posterior, bayes_prediction, sample, mixture_cov (line 193) and the 7.1 penalty (d = intercept) are the mu_k = 0 specialisation. On the prototype's own zero-mean law they agree with my general-mean code to 3e-14 (ck3). The line-581 check exercises only Q_k, never q_k or c'_k.\nThree corrections to the evidence:\n(i) The figures -0.224, -0.112 and -0.699 are NOT 'the d = b_hat penalty is off by'. The verifier's own code (a_numeric_checks.py lines 251 and 271-276) evaluates R_lin_code + (||b_hat||^2 + tr(dA Cc dA^T))/M, with R_lin, A_lin and Cc all missing the between-mean spread, so three errors are mixed. Isolating d = b_hat with correct moments on an exact non-Gaussian 8-atom law gives 431.2 vs 2621.4 (ck5-a).\n(ii) The 'off by up to 1.0 in weight / 5.8 in prediction' sizes are arbitrary: they scale with the chosen |mu_k| (about 1.5-4.7). They only show the code has no mean input.\n(iii) The prose never states mu_k = 0, but Appendix C makes it visible through 'zero_mean_baseline' (which predicts zeros) and 'zero_mean_risk'.\nThis remains a low-severity documentation item; no reported number is affected."
+  },
+  {
+   "finding_id": "math_part2-07",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "- P5b/line-480 example recomputed by stable adaptive quadrature (ck1-d): R_Bayes = 1 - E[m^2] = 0.957285 (error 6e-15), R_oracle = 0.84375, Bbar = 0, so R_lin = R_0 = 1.\n- The chain holds with my closed forms and Monte Carlo: 0.588321 <= 0.60870 <= 0.773920 <= 1.049333.\n- The K=3, Sigma_k = c_k Sigma equality is analytic: A_k = B C^-1 for all k, so m is affine and the identification cost is 0. Hence K=1 is sufficient, not necessary.\n- R_0 - R_lin = 0.275413014158016 matches tr(Bbar Cbar^-1 Bbar^T)/M.\nThese are the normal equations plus total covariance (prior art)."
+  },
+  {
+   "finding_id": "math_part2-08",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Spot-checked as a verified finding:\n- Exact rational arithmetic (ck5-a): on an 8-atom NON-Gaussian discrete law with nonzero means (L=3, M=2), direct risk minus the 7.1 formula = 0 exactly. This confirms that the identity holds for any law with finite second moments.\n- From the saved coefficients, 50-digit algebra (ck5-e) gives R(g_hat) = 0.774608281308587437 vs reported 0.7746082813085876. The excess 6.8796203327e-4 splits into 2.518e-5 (intercept) and 6.628e-4 (slope). Gain = 0.261809134783.\n- Fresh Monte Carlo: 0.775083 +- 0.000402 (z = +1.18). Its approximation term 0.165884 +- 0.000115 equals R(g_hat) - R_Bayes = 0.165881.\n- d = b_hat is exact because mubar = 0. 136 = 17 x 8, and 128 suffice here."
+  },
+  {
+   "finding_id": "math_part2-09",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "- Population E[KL(w||q)] for the saved gate is 0.019578 +- 0.000036, with replicates 0.019585 and 0.019586 (ck2), vs the verifier's 0.01968 +- 0.00013 (z about -0.8).\n- max_row |sum_k W| = 1.2e-12.\n- Retraining with the prototype's own train_gate on its regenerated training set reproduces the saved gate bit-for-bit (max|dW| = 0, 624 iterations, ck3-e). This confirms the zero-sum iterates: zero initialisation, and both the CE gradient and the L2 gradient are zero-sum.\nThe CE - H = KL identity is Gibbs' inequality (prior art). Nit: the L2 penalty on non-intercept rows already fixes the gauge for those rows in the regularised objective."
+  },
+  {
+   "finding_id": "math_part2-10",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "info",
+   "reasoning": "Arithmetic and structure confirmed (ck1-e):\n- 2023 - 112 - 56 - 137 - 128 = 1590.\n- rank B_k = 0,1,1,2,8,8,2; rank(P_k - P_white - alpha I) = 2 for periodic and trend (alpha = 9.090909).\n- Experts sum r(24-r) = 390, gates 614, total 1004.\n- Trained linear-gate rows: RMS 0.105, max 0.295; max |b_hat| 0.038.\nFour corrections:\n(i) This is not a caveat on the doc. The counts are true unconditionally, the doc never says 2023 parameters are needed, and it disclaims minimality at line 418 (not 416) and in Part 3 R06, which asks for smaller sufficient representations.\n(ii) P3's 'needs 1004' is only 'suffices'. AR- is the exact sign-flip image of AR+: Sigma_AR- = D Sigma_AR+ D with D = diag((-1)^t), and A, P and logdet match exactly (ck5-f). So <= 844 suffice.\n(iii) The summary's 'improves the trained student by 7.9%' refers to the approximation (excess-over-Bayes) term. Paired change: -3.48e-4, -3.41e-4, -3.37e-4 (+-3.3e-6) in three fresh replicates. That is -8.0% to -8.3% of the approximation term but only about -0.056% of the student's population risk 0.6129.\n(iv) The recommendation survives real retraining. A gate without linear features plus intercept-free OLS experts, retrained on the prototype's training set: 0.004212 -> 0.003848 (-8.6%, paired -3.64e-4 +- 5.2e-6), vs -8.0% for post-hoc zeroing (ck3-e)."
+  },
+  {
+   "finding_id": "math_part2-11",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Spot-checked with generators that differ from the verifier's (ck4), at 300k windows per mechanism, seed 13579:\n- AR from a 200-step burn-in instead of stationary initialisation.\n- Periodic in polar form A cos(wt + theta).\n- RBF(3), and the RBF(12) amplitudes of local_periodic, via random Fourier features with fresh frequencies per window, which gives the exact covariance in expectation.\n- Trend from intercept and slope; N(0, 0.1) noise.\nTest: a distribution-free Wald test on the 300 second moments.\nResults:\n- Against the prototype bank, per-mechanism p = 0.43-0.79; pooled 2039.9 on 2100 df (p = 0.823); max |S - Sigma| <= 0.0093.\n- Power: Wald 608 to 86,969 (p <= 4e-23) against phi 0.855, ell 3.03, period 8.05, envelope 12.6, noise 0.11 and slope variance 0.42.\nTogether with the Kalman/BLR analytic sub-cases (ck1-a), which is exactly the independent check R14 asks for, R14 is closed."
+  },
+  {
+   "finding_id": "math_part2-12",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Spot-checked (ck3):\n- My independent predictor vs bayes_prediction on 200k shared histories, including 25k heavy-tailed (3 x t3) ones: max |dm| 3.4e-14, |dV| 3.6e-14, |dw| 2.4e-14, |d experts| 2.6e-12.\n- Bank matrices: covariance 1.8e-15, A 1.6e-14, S 1.0e-15, precision 5.7e-14, logdet 1.1e-14.\n- On the regenerated prototype test set, all six reported test MSEs are reproduced to <= 1.1e-16 (Bayes 0.6023532811101708), and the history integral is 0.6099048003969646.\n- Doc line 587 (reloaded model) also holds: predict_from_saved vs saved examples, max diff 0."
+  },
+  {
+   "finding_id": "math_part2-13",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Spot-checked by independent routes (ck1-a/b):\n- R_0 = 787/750 + 1e-10 as an exact rational.\n- Analytic Kalman/BLR routes for 5 of 7 mechanisms, and my own 50-digit Schur complement for RBF and local_periodic.\n- R_lin = 0.77392031927531734791 and R_oracle = 0.58832052286024829726; all within 2e-16 of the reported float64 values.\n- Per-mechanism oracle risks match the verifier's printed digits.\n- The 26.1809% at line 570 is the gain of the trained linear model; the doc says 'it' (the fitted model). The optimal-linear gain would be 26.2465%."
+  },
+  {
+   "finding_id": "math_part2-14",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Three fresh replicates (ck2; seeds 97531-97533; 2.8M stratified histories each) give the control-variate R_Bayes = 0.608727, 0.608667 and 0.608720, each +-0.000026.\n- Batch-means calibration (ck6, 2M per stratum) shows the naive SEs are reliable: ratio 0.82-0.94, despite excess kurtosis of about 60.\n- Pooled: 0.608705 +- 0.000015, which is 1.9 sigma above the verifier's 0.608656 +- 0.000021. chi2 of all four runs about the weighted mean 0.60869 is 6.7 on 3 df (p about 0.08), so the runs are consistent and show no bias. Better headline: 0.60869 +- 0.00001.\n- Doc 0.609905 +- 0.002452: z = +0.48. Test MSE: z = -1.35.\n- Per-history SD of trV/M is 0.3465, which gives SE 0.00245 at n = 20000 and reproduces the doc's SE. Control-variate SD is 0.045 (variance ratio about 59-62).\nCompute environment (the user's question), independently confirmed: everything ran in this session's cloud sandbox. It is a Firecracker microVM (PID 1 /process_api --firecracker-init, kernel 6.18.44-fc) with 4 vCPUs (Intel Xeon @ 2.10 GHz) and MemTotal 16,473,424 kB (about 15.7 GiB). There are no GPU device nodes. Python is 3.13.18. My MC runs took about 45-50 s and <= 0.4 GB RSS (ck3 1.06 GB), sharing the 4 cores with one other process using about 1 core."
+  },
+  {
+   "finding_id": "math_part2-15",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Spot-checked (ck2):\n- Pairs: periodic-local_periodic 0.004663 (22.8%), RBF-trend 0.003748 (18.4%), AR+-RBF 0.002678 (13.1%), local_periodic-RBF 0.002465 (12.1%); cumulative 66.4%.\n- The 21 pairs sum to ident to 1e-16.\n- The confusion matrix matches: AR+ to RBF 0.221; periodic and local_periodic 0.191 and 0.192.\n- Identification cost pooled over 3 replicates: 0.020384 +- 0.000015 vs 0.020335 +- 0.000021 (the same 1.9 sigma as finding 14).\n- Per stratum, AR+ is 0.02540 +- 0.00003 vs 0.02523 and trend 0.0240 vs 0.02385, about 2 sigma each. That is consistent with chance across 7 strata (chi2 about 12 on 7 df, p about 0.1). The shares and ranking are unaffected."
+  },
+  {
+   "finding_id": "math_part2-16",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "info",
+   "reasoning": "Every number reproduced exactly on the regenerated test set (ck3-c):\n- Paired gated - Bayes: +0.003809 +- 0.000507.\n- Paired Bayes - oracle: +0.019872 +- 0.001092.\n- Approximation terms: 0.004081 +- 0.000113 and 0.168768 +- 0.001442.\n- Realized minus trV/M: -0.007552 +- 0.004047.\nThe 'caveat' is not supported. It is a single common-mode fluctuation of one test set of about 1.3 sigma. The three nonlinear predictors share histories and innovations, so it is one event, not three. All |z| <= 1.4 (1.95 for the linear approximation term). The doc already labels these values as test-set estimates with SEs and says they need not match the analytic values (lines 566, 574, 585). No unstated condition is involved; what remains is a presentation suggestion.\nNit: the population linear approximation term should be R(g_hat) - R_Bayes(CV) = 0.165952, not 0.166001 (which used the stratified R_Bayes). My MC gives 0.165884 +- 0.000115."
+  },
+  {
+   "finding_id": "math_part2-17",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Spot-checked (ck1-c):\n- lambda_min(C_k) ranges 0.1000-1.1, cond(C_k) <= 113.9, lambda_min(S_k) >= 0.1000, lambda_min(Cbar) = 0.2908.\n- Removing the jitter changes R_0, R_lin and R_oracle by 1.0000e-10, 1.1695e-10 and 1.2915e-10.\n- Without noise, cond(C) reaches 8e10 to 1.13e11.\nWording nit: without the noise, the 1e-10 jitter still makes every Sigma_k, C_k and S_k strictly PD (lambda_min about 1e-10). The noise provides the usable margin rather than PD itself."
+  },
+  {
+   "finding_id": "math_part2-18",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "- The AR(1) covariance was rebuilt by second-moment propagation and matches phi^|t-s| to 6e-17.\n- The Kalman route reproduces its oracle risk.\n- AR(-0.85) equals D AR(+0.85) D exactly with D = diag((-1)^t), so it is not a sampled OU process (which has positive lag-1 correlation).\nLinear-Gaussian state space and switching expansions are standard (Durbin & Koopman 2012; Kim & Nelson 1999), so prior_art is correct."
+  }
+ ],
+ "missed_issues": [
+  {
+   "claim_ref": "Verifier new proposition P3 ('the prototype's exact Bayes predictor therefore needs 1004 free parameters instead of 2023') and finding 10",
+   "issue": "Overclaim. 1590 and 1004 are SUFFICIENT parameter counts for an exact representation, not necessary ones. P3 presents 1004 as what is needed; no lower bound is proved.",
+   "severity": "low",
+   "evidence": "The AR(-0.85) mechanism is the exact sign-flip image of AR(+0.85). With D = diag((-1)^t): max|Sigma_AR- - D Sigma_AR+ D| = 0, max|A_AR- - D_y A_AR+ D_x| = 0, max|P_AR- - D_x P_AR+ D_x| = 0, and |dlogdet| = 0 (check/logs/ck5_exact_checks.log, part f). The AR- gate (137) and expert (23) can therefore be tied to AR+, so <= 844 parameters suffice. The verifier's own '14 scalars fix the family' remark also shows that any 'needed' count depends on the parameterisation. The doc's R06 asks exactly for such counts, so they should be labelled upper bounds."
+  },
+  {
+   "claim_ref": "Verifier summary ('Setting the 168 parameters that should be zero to zero improves the trained student by 7.9%') and the fix of finding 10",
+   "issue": "Misleading magnitude. What falls by about 8% is the student's approximation (excess-over-Bayes) term E||g - m||^2/M, not its MSE. The student's population risk improves by only about 3.4e-4 (about 0.06%).",
+   "severity": "low",
+   "evidence": "check/logs/ck2_bayes_mc*.log (3 fresh replicates): paired change -3.48e-4, -3.41e-4, -3.37e-4 (+-3.3e-6), i.e. -8.0% to -8.3% of the approximation term (about 0.0042) and -0.055% to -0.057% of the student's population risk (0.6129). check/logs/ck3_prototype_compare.log: real constrained retraining on the prototype training set gives 0.004212 -> 0.003848 (-8.6%), so the recommendation holds; only the wording needs fixing."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/verification/math_part2/check"
+}

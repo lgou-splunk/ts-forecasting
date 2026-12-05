@@ -1,0 +1,6 @@
+06:24:24 (b) full lam=1e-08 K=10 n=24000 s=0 init=rand0: J=0.570219 trainExcess=-0.03350 test excess=0.08504+-0.00090 approx=0.08577 nit=1000 36.1s STOP: TOTAL NO. OF ITERATIONS REACHED LI
+06:25:00 (b) full lam=1e-08 K=10 n=24000 s=0 init=rand1: J=0.567417 trainExcess=-0.03632 test excess=0.09059+-0.00098 approx=0.08977 nit=1000 34.9s STOP: TOTAL NO. OF ITERATIONS REACHED LI
+06:25:36 (b) full lam=1e-08 K=10 n=24000 s=0 init=rand2: J=0.572940 trainExcess=-0.03078 test excess=0.11647+-0.00227 approx=0.11712 nit=1000 34.5s STOP: TOTAL NO. OF ITERATIONS REACHED LI
+06:26:14 (b) full lam=1e-08 K=10 n=24000 s=0 init=rand3: J=0.569316 trainExcess=-0.03442 test excess=0.08293+-0.00085 approx=0.08338 nit=1000 36.0s STOP: TOTAL NO. OF ITERATIONS REACHED LI
+06:26:49 (b) full lam=1e-08 K=10 n=24000 s=0 init=rand4: J=0.568811 trainExcess=-0.03497 test excess=0.07397+-0.00079 approx=0.07346 nit=1000 33.8s STOP: TOTAL NO. OF ITERATIONS REACHED LI
+06:27:24 (b) full lam=1e-08 K=10 n=24000 s=0 init=gmm: J=0.569735 trainExcess=-0.03406 test excess=0.05532+-0.00132 approx=0.05520 nit=1000 33.0s STOP: TOTAL NO. OF ITERATIONS REACHED LI

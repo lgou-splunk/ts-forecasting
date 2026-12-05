@@ -1,0 +1,55 @@
+{
+ "prototype": {
+  "objective": 0.3322836271047236,
+  "gmax": 4.799511849172285e-05,
+  "approx": [
+   0.003999790971349355,
+   3.4825437174024554e-05
+  ],
+  "KL": [
+   0.02003986764474562,
+   0.00013708893768281516
+  ]
+ },
+ "continued": {
+  "objective": 0.332281732134365,
+  "gmax": 1.048046636165662e-08,
+  "approx": [
+   0.0039989109165991105,
+   3.4832899520863375e-05
+  ],
+  "KL": [
+   0.020035793769694672,
+   0.00013711157360724055
+  ]
+ },
+ "from_zero_tight": {
+  "objective": 0.3322817321343879,
+  "gmax": 1.0646082198423855e-08,
+  "approx": [
+   0.003998910049381974,
+   3.483286958818698e-05
+  ],
+  "KL": [
+   0.020035791438488774,
+   0.00013711155227721757
+  ]
+ },
+ "extra_iterations": 1017,
+ "continued_msg": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+ "from_zero_iterations": 1491,
+ "from_zero_msg": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+ "approx_continued_minus_prototype": [
+  -8.80054750243561e-07,
+  5.143543500253858e-07
+ ],
+ "approx_fromzero_minus_continued": [
+  -8.672171370546921e-10,
+  1.75326409199617e-10
+ ],
+ "seconds": [
+  93.78517627716064,
+  100.69267201423645
+ ],
+ "max_abs_W_fromzero_minus_continued": 8.14160076745285e-06
+}

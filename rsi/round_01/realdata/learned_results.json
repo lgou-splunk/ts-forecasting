@@ -1,0 +1,251 @@
+{
+  "synthetic_check": {
+    "single Matern2.5(l=8)": {
+      "n_train": 60000,
+      "n_test": 40000,
+      "mse_true_prior": 0.5745606939112313,
+      "mse_learned": 0.5748699758020375,
+      "diff": 0.00030928189080619986,
+      "diff_se": 8.227281026146139e-05,
+      "pi_hat": [
+        1.0
+      ],
+      "iterations": 26
+    },
+    "two: RW+noise(0.3) & proto:periodic": {
+      "n_train": 60000,
+      "n_test": 40000,
+      "mse_true_prior": 3.100935379365922,
+      "mse_learned": 3.1018340912916282,
+      "diff": 0.0008987119257056642,
+      "diff_se": 0.0005334654806434945,
+      "pi_hat": [
+        0.398,
+        0.602
+      ],
+      "iterations": 26
+    }
+  },
+  "datasets": {
+    "ETTh1": {
+      "iK1": {
+        "val_mse": 0.4859434998641759,
+        "val_mse_se": 0.036541390064306664,
+        "train_meanloglik": 11.39511303748573
+      },
+      "iK2": {
+        "val_mse": 0.48912094199920064,
+        "val_mse_se": 0.03660494278604427,
+        "train_meanloglik": 11.88235837422923
+      },
+      "iK4": {
+        "val_mse": 0.44268553479936956,
+        "val_mse_se": 0.03025608327474815,
+        "train_meanloglik": 12.878335438449687
+      },
+      "iK8": {
+        "val_mse": 0.45151171192373823,
+        "val_mse_se": 0.031075523766296676,
+        "train_meanloglik": 13.45573828915707
+      },
+      "iK1series": {
+        "val_mse": 0.4284489133676295,
+        "val_mse_se": 0.0294421954834516,
+        "train_meanloglik": null
+      },
+      "iK2series": {
+        "val_mse": 0.42405053933646797,
+        "val_mse_se": 0.03089183312121641,
+        "train_meanloglik": null
+      },
+      "iK4series": {
+        "val_mse": 0.4139929896528673,
+        "val_mse_se": 0.031018352189242034,
+        "train_meanloglik": null
+      },
+      "d3_ols_series": {
+        "val_mse": 0.4192335294932824,
+        "val_mse_se": 0.027071217864671513,
+        "train_meanloglik": null
+      }
+    },
+    "ETTh2": {
+      "iK1": {
+        "val_mse": 0.11785102316339321,
+        "val_mse_se": 0.0050998824447105835,
+        "train_meanloglik": 8.123094728871857
+      },
+      "iK2": {
+        "val_mse": 0.10789287070070733,
+        "val_mse_se": 0.004997530720631993,
+        "train_meanloglik": 9.96560546065867
+      },
+      "iK4": {
+        "val_mse": 0.10770094802563127,
+        "val_mse_se": 0.00500135324193362,
+        "train_meanloglik": 12.779377334647458
+      },
+      "iK8": {
+        "val_mse": 0.10602651195539277,
+        "val_mse_se": 0.004734949935168931,
+        "train_meanloglik": 14.50799662122908
+      },
+      "iK1series": {
+        "val_mse": 0.10467451180115583,
+        "val_mse_se": 0.004809220406111561,
+        "train_meanloglik": null
+      },
+      "iK2series": {
+        "val_mse": 0.10375241522860476,
+        "val_mse_se": 0.004584701206241851,
+        "train_meanloglik": null
+      },
+      "iK4series": {
+        "val_mse": 0.10397097547669476,
+        "val_mse_se": 0.004615686780682716,
+        "train_meanloglik": null
+      },
+      "d3_ols_series": {
+        "val_mse": 0.10809007992731254,
+        "val_mse_se": 0.004999235789117973,
+        "train_meanloglik": null
+      }
+    },
+    "ETTm1": {
+      "iK1": {
+        "val_mse": 0.19369079346872664,
+        "val_mse_se": 0.01205496376679066,
+        "train_meanloglik": 12.287604187288661
+      },
+      "iK2": {
+        "val_mse": 0.2001687814940414,
+        "val_mse_se": 0.012818714789084407,
+        "train_meanloglik": 12.918994115182228
+      },
+      "iK4": {
+        "val_mse": 0.19502218997918427,
+        "val_mse_se": 0.012078364824849152,
+        "train_meanloglik": 13.467739897422582
+      },
+      "iK8": {
+        "val_mse": 0.19718909737889345,
+        "val_mse_se": 0.01259606560994532,
+        "train_meanloglik": 13.917087297952696
+      },
+      "iK1series": {
+        "val_mse": 0.18803187628543114,
+        "val_mse_se": 0.011414741862476145,
+        "train_meanloglik": null
+      },
+      "iK2series": {
+        "val_mse": 0.19377165844560643,
+        "val_mse_se": 0.012089885482963565,
+        "train_meanloglik": null
+      },
+      "iK4series": {
+        "val_mse": 0.20019869491810818,
+        "val_mse_se": 0.012873582520429494,
+        "train_meanloglik": null
+      },
+      "d3_ols_series": {
+        "val_mse": 0.18390912290611827,
+        "val_mse_se": 0.011068645099384126,
+        "train_meanloglik": null
+      }
+    },
+    "ETTm2": {
+      "iK1": {
+        "val_mse": 0.09164417863049844,
+        "val_mse_se": 0.00395903051592227,
+        "train_meanloglik": 10.836207563383818
+      },
+      "iK2": {
+        "val_mse": 0.0695624768875672,
+        "val_mse_se": 0.0030240742509287867,
+        "train_meanloglik": 11.991377178546005
+      },
+      "iK4": {
+        "val_mse": 0.06937116038089264,
+        "val_mse_se": 0.0030321867489685197,
+        "train_meanloglik": 16.228711103691523
+      },
+      "iK8": {
+        "val_mse": 0.06899520980202031,
+        "val_mse_se": 0.002929588552031831,
+        "train_meanloglik": 17.814251883719635
+      },
+      "iK1series": {
+        "val_mse": 0.06361261255424724,
+        "val_mse_se": 0.0027133806536284335,
+        "train_meanloglik": null
+      },
+      "iK2series": {
+        "val_mse": 0.06388916178102182,
+        "val_mse_se": 0.0028166992929037557,
+        "train_meanloglik": null
+      },
+      "iK4series": {
+        "val_mse": 0.06425015699040497,
+        "val_mse_se": 0.002844281925016286,
+        "train_meanloglik": null
+      },
+      "d3_ols_series": {
+        "val_mse": 0.06355439299103409,
+        "val_mse_se": 0.0027097179838535875,
+        "train_meanloglik": null
+      }
+    }
+  },
+  "DECISION_LOG": [
+    "1. a-h and their selection rules declared before any real-data fit (rd_fit_select.py).",
+    "2. After validation of a-h: OLS (equivariant, linear) beat every closed-form bank; added family i (learned mechanisms, candidates iK1,iK2,iK4,iK8,iK1series).",
+    "3. After validation of step 2: iK1series won; added per-series OLS baseline d3 (attribution) and candidates iK2series,iK4series. No test-split evaluation had been run at any of these steps."
+  ],
+  "val_pooled_mse": {
+    "iK1": 0.22228237378169854,
+    "iK2": 0.21668626777037914,
+    "iK4": 0.20369495829626943,
+    "iK8": 0.2059306327650112,
+    "iK1series": 0.19619197850211592,
+    "iK2series": 0.19636594369792523,
+    "iK4series": 0.19560320425951877,
+    "d3_ols_series": 0.19369678132943682
+  },
+  "chosen": "iK4series",
+  "val_paired iK4series - d_ols[int]": {
+    "diff": -0.017516842338632526,
+    "se": 0.0037516680385325006,
+    "t": -4.669081101718263
+  },
+  "val_paired iK4series - hB_lib_EB_series": {
+    "diff": -0.05767223145969838,
+    "se": 0.0072751422161994,
+    "t": -7.92729952842446
+  },
+  "val_paired iK4series - d2_mlp(32, 32)": {
+    "diff": -0.003982168567451769,
+    "se": 0.0026555875675948306,
+    "t": -1.499543308623946
+  },
+  "val_paired iK4series - d3_ols_series": {
+    "diff": 0.0019064229300819837,
+    "se": 0.0027623946329347034,
+    "t": 0.6901341710386414
+  },
+  "val_paired iK1series - d3_ols_series": {
+    "diff": 0.0024951971726791073,
+    "se": 0.0009586848069682048,
+    "t": 2.602729441984222
+  },
+  "val_paired d3_ols_series - d_ols[int]": {
+    "diff": -0.01942326526871451,
+    "se": 0.0036730217733226913,
+    "t": -5.288088791029361
+  },
+  "val_paired iK1 - d_ols[int]": {
+    "diff": 0.009162327183547196,
+    "se": 0.0009493817264933449,
+    "t": 9.650835831219702
+  },
+  "seconds": 920.5313680171967
+}

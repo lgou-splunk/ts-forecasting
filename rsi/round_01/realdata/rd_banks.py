@@ -213,7 +213,8 @@ class HaarBank:
         Xc, xbar, r2 = self._centre(X)
         n = len(Xc)
         ll, deg = self.shape_loglik(X)
-        logits = np.where(deg[:, None], 0.0, ll) + logpi[None, :]
+        logpi = np.asarray(logpi, dtype=float)
+        logits = np.where(deg[:, None], 0.0, ll) + (logpi if logpi.ndim == 2 else logpi[None, :])
         w = np.exp(logits - logsumexp(logits, axis=1, keepdims=True))
         # expert means (centred) : A xc + chat(xc) d ; chat(xc) = a'xc/den
         chat = (Xc @ self.a.T) / self.den[None, :]                       # (n,K)
@@ -277,6 +278,30 @@ class HaarBank:
         ls[deg] = np.nan
         return ls
 
+    def components(self, X, Y=None):
+        """Per-mechanism quantities, computed once and recombined for any prior (see mixture_metrics)."""
+        Xc, xbar, r2 = self._centre(X)
+        ll, deg = self.shape_loglik(X)
+        chat = (Xc @ self.a.T) / self.den[None, :]
+        mu = np.einsum("kml,nl->nkm", self.A, Xc) + chat[:, :, None] * self.d[None, :, :] + xbar[:, :, None]
+        Q = self.quad(Xc)
+        Q[deg] = 0.0
+        sig = np.sqrt((Q / self.nu)[:, :, None] * self.Om_diag[None, :, :])
+        out = dict(ll=ll, deg=deg, mu=mu, sig=sig, Q=Q)
+        if Y is not None:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                z = (Y[:, None, :] - mu) / sig
+            out["cdf"] = stdtr(self.nu, np.where(np.isfinite(z), z, 0.0))
+            R = Y[:, None, :] - mu
+            maha = np.einsum("nkm,kmj,nkj->nk", R, self.Om_inv, R)
+            Qs = np.where(deg[:, None], np.nan, Q)
+            nu = self.nu
+            out["logt"] = (gammaln((nu + M) / 2) - gammaln(nu / 2) - 0.5 * M * np.log(np.pi)
+                           - 0.5 * self.Om_logdet[None, :] + 0.5 * nu * np.log(Qs)
+                           - 0.5 * (nu + M) * np.log(Qs + maha))
+            out["Y"] = Y
+        return out
+
     def log_marginal_lebesgue(self, X, logpi=None):
         """log p(x) w.r.t. Lebesgue under the improper right-Haar prior (for checks)."""
         Xc, _, _ = self._centre(X)
@@ -289,33 +314,76 @@ class HaarBank:
         return logsumexp(lk + logpi[None, :], axis=1)
 
 
-def em_weights(LL, max_iter=20000, tol=1e-11, init=None):
+def slice_components(comp, idx):
+    """Restrict components to a subset of mechanisms (e.g. the prototype block of the library)."""
+    out = dict(comp)
+    for key in ("ll", "Q", "logt"):
+        if key in comp:
+            out[key] = comp[key][:, idx]
+    for key in ("mu", "sig", "cdf"):
+        if key in comp:
+            out[key] = comp[key][:, idx, :]
+    return out
+
+
+def mixture_metrics(comp, logpi):
+    """Mixture weights, mean, per-step predictive CDF at Y and joint log score for a prior logpi."""
+    ll, deg = comp["ll"], comp["deg"]
+    logpi = np.asarray(logpi, dtype=float)
+    lp = np.broadcast_to(logpi if logpi.ndim == 2 else logpi[None, :], ll.shape)
+    logits = np.where(deg[:, None], lp, ll + lp)
+    w = np.exp(logits - logsumexp(logits, axis=1, keepdims=True))
+    mean = np.einsum("nk,nkm->nm", w, comp["mu"])
+    out = dict(w=w, mean=mean)
+    if "cdf" in comp:
+        F = np.einsum("nk,nkm->nm", w, comp["cdf"])
+        if deg.any():
+            yd, md = comp["Y"][deg], mean[deg]
+            F[deg] = np.where(yd > md, 1.0, np.where(yd < md, 0.0, 0.5))
+        with np.errstate(invalid="ignore"):
+            ls = logsumexp(np.log(np.maximum(w, 1e-300)) + comp["logt"], axis=1)
+        ls[deg] = np.nan
+        out.update(F=F, logscore=ls)
+    return out
+
+
+def em_weights(LL, max_iter=5000, polish=200, init=None):
     """Maximum (composite) likelihood mixing weights over a fixed set of component likelihoods.
 
-    LL: (n,K) log-likelihoods (rows with NaN are dropped). EM fixed point pi_k <- mean_n w_nk.
-    Returns pi, mean log-likelihood, iterations, KKT certificate max_k g_k - 1, which upper-bounds
-    the sub-optimality of the mean log-likelihood (concavity: f* - f(pi) <= max_k g_k - 1).
+    LL: (n,K) log-likelihoods (rows with NaN are dropped). Solves
+        max_{pi in simplex} f(pi) = mean_n log sum_k pi_k exp(LL_nk),
+    the empirical-Bayes / NPMLE-on-a-grid problem whose EM fixed point is pi_k <- mean_n w_nk.
+    Uses the equivalent box-constrained problem min_{pi>=0} -f(pi) + sum_k pi_k (same KKT
+    conditions; sum pi = 1 holds automatically at the optimum because sum_k pi_k g_k(pi) = 1),
+    solved by L-BFGS-B, then `polish` plain EM steps (monotone, feasible).
+    Returns pi, f(pi), iterations, KKT certificate max_k g_k - 1 >= f* - f(pi) (concavity).
     """
+    from scipy.optimize import minimize
     LL = LL[np.all(np.isfinite(LL), axis=1)]
     shift = LL.max(axis=1, keepdims=True)
     E = np.exp(LL - shift)                                               # (n,K) in (0,1]
     n, K = E.shape
-    pi = np.full(K, 1.0 / K) if init is None else np.asarray(init, float).copy()
-    prev = -np.inf
-    for it in range(1, max_iter + 1):
-        denom = E @ pi
-        g = (E.T @ (1.0 / denom)) / n                                     # gradient of mean log-lik
+
+    def obj(p):
+        den = np.maximum(E @ p, 1e-300)
+        val = -np.mean(np.log(den)) + p.sum()
+        grad = -(E.T @ (1.0 / den)) / n + 1.0
+        return val, grad
+
+    p0 = np.full(K, 1.0 / K) if init is None else np.asarray(init, float).copy()
+    res = minimize(obj, p0, jac=True, method="L-BFGS-B", bounds=[(0, None)] * K,
+                   options=dict(maxiter=max_iter, ftol=1e-15, gtol=1e-12, maxcor=30))
+    pi = np.maximum(res.x, 0)
+    pi /= pi.sum()
+    pi = np.maximum(pi, 1e-300)                                          # keep EM able to move
+    for _ in range(polish):
+        g = (E.T @ (1.0 / (E @ pi))) / n
         pi = pi * g
         pi /= pi.sum()
-        if it % 50 == 0 or it == max_iter:
-            f = np.mean(np.log(E @ pi)) + shift.mean()
-            if f - prev < tol:
-                break
-            prev = f
     denom = E @ pi
     g = (E.T @ (1.0 / denom)) / n
     f = float(np.mean(np.log(denom)) + shift.mean())
-    return pi, f, it, float(g.max() - 1.0)
+    return pi, f, int(res.nit), float(g.max() - 1.0)
 
 
 # --------------------------------------------------------------------------------------------

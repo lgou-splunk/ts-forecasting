@@ -1,0 +1,15 @@
+L=   16 ss5    dense       0.6 us/fc (    0.02 MB params, pre   0.00s) | quadfeat      1.5 us | kalman      5.6 us/fc ( 0.002 MB, pre  0.00s) | max|dm| 5.57e-14 | load 0.1
+L=   16 proto7 dense       0.7 us/fc (    0.02 MB params, pre   0.00s) | quadfeat      2.4 us | kalman      8.4 us/fc ( 0.008 MB, pre  0.00s) | max|dm| 3.65e-02 | load 0.1
+  L=16 done in 0.1s
+L=   64 ss5    dense       1.6 us/fc (    0.18 MB params, pre   0.00s) | quadfeat     25.5 us | kalman     16.3 us/fc ( 0.007 MB, pre  0.01s) | max|dm| 2.77e-13 | load 0.1
+L=   64 proto7 dense       2.1 us/fc (    0.26 MB params, pre   0.00s) | quadfeat     27.5 us | kalman     28.2 us/fc ( 0.020 MB, pre  0.01s) | max|dm| 1.11e-01 | load 0.1
+  L=64 done in 0.5s
+L=  256 ss5    dense      12.5 us/fc (    2.70 MB params, pre   0.03s) | quadfeat    672.3 us | kalman     67.8 us/fc ( 0.026 MB, pre  0.02s) | max|dm| 6.66e-13 | load 0.3
+L=  256 proto7 dense      19.6 us/fc (    3.79 MB params, pre   0.06s) | quadfeat    662.3 us | kalman    115.2 us/fc ( 0.069 MB, pre  0.03s) | max|dm| 6.45e-02 | load 0.3
+  L=256 done in 7.0s
+L= 1024 ss5    dense     159.1 us/fc (   42.27 MB params, pre   0.64s) | quadfeat   8561.5 us | kalman    260.4 us/fc ( 0.099 MB, pre  0.08s) | max|dm| 6.59e-12 | load 0.5
+L= 1024 proto7 dense     229.4 us/fc (   59.18 MB params, pre   1.12s) | quadfeat   8975.4 us | kalman    465.5 us/fc ( 0.266 MB, pre  0.12s) | max|dm| 6.03e-02 | load 0.6
+  L=1024 done in 8.8s
+L= 4096 ss5    dense    2395.6 us/fc (  672.40 MB params, pre  35.21s) | quadfeat      n/a us | kalman   1085.0 us/fc ( 0.394 MB, pre  0.31s) | max|dm| 5.28e-11 | load 1.2
+L= 4096 proto7 dense   26123.2 us/fc (  941.36 MB params, pre  47.75s) | quadfeat      n/a us | kalman   1892.3 us/fc ( 1.052 MB, pre  0.48s) | max|dm| 6.81e-02 | load 2.1
+  L=4096 done in 198.9s

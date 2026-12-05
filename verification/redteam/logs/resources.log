@@ -1,0 +1,13 @@
+host: Linux 6.18.44-fc-v1252 | 4 logical CPUs (Intel(R) Xeon(R) Processor @ 2.10GHz) | 16473424 kB RAM | python 3.13.18
+script                                  wall s user+sys s peak RSS MB
+sanity_checks                              0.4        0.6          74
+exp1_misspec                              20.8       31.5         747
+exp1b_scale                                5.2       10.1         224
+exp1c_param_sweep                          4.5        8.6         114
+exp2_identification                        4.1        7.2         350
+exp3_etth1 (python -I)                     0.8        1.3         123
+exp4_b3_checks (python -I)                 6.2        9.7         365
+exp5_equivariant_note (python -I)          2.8        4.7         369
+posterior_mechanics                        2.0        3.6         129
+exp6_student_and_b3                        7.1       10.9         278
+total                                     53.9

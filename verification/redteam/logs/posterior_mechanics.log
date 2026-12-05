@@ -1,0 +1,35 @@
+log|C_j| (history block): white 1.52, AR+ -12.43, AR- -12.43, per8 -28.05, locper -22.84, RBF3 -19.80, trend -30.29
+Occam term -1/2 log|C_j| relative to white: white -0.00, AR+ +6.98, AR- +6.98, per8 +14.79, locper +12.18, RBF3 +10.66, trend +15.91
+
+true white x0.2: E[l_j - l_true] (SD) and mean posterior weight
+  white    +0.00 (  0.00) w=0.000 | AR+    +6.17 (  0.37) w=0.001 | AR-    +6.17 (  0.37) w=0.001 | per8   +12.02 (  1.07) w=0.250 | locper    +9.97 (  0.93) w=0.035 | RBF3    +8.70 (  0.87) w=0.010 | trend   +13.11 (  1.07) w=0.703
+
+true AR+ x0.2: E[l_j - l_true] (SD) and mean posterior weight
+  white    -6.98 (  0.20) w=0.000 | AR+    +0.00 (  0.00) w=0.000 | AR-    -1.39 (  1.32) w=0.000 | per8    +4.94 (  2.46) w=0.114 | locper    +3.00 (  2.20) w=0.015 | RBF3    +3.44 (  0.12) w=0.013 | trend    +7.89 (  0.60) w=0.857
+
+true white x1.0: E[l_j - l_true] (SD) and mean posterior weight
+  white    +0.00 (  0.00) w=0.916 | AR+   -13.19 (  9.26) w=0.040 | AR-   -13.34 (  9.32) w=0.041 | per8   -54.50 ( 26.55) w=0.000 | locper   -43.38 ( 23.14) w=0.001 | RBF3   -38.34 ( 21.71) w=0.001 | trend   -54.11 ( 26.62) w=0.000
+
+true AR+ x1.0: E[l_j - l_true] (SD) and mean posterior weight
+  white    -7.01 (  5.20) w=0.038 | AR+    +0.00 (  0.00) w=0.669 | AR-   -35.02 ( 33.90) w=0.009 | per8   -64.38 ( 62.98) w=0.006 | locper   -50.46 ( 56.57) w=0.017 | RBF3    -2.40 (  2.90) w=0.220 | trend   -17.03 ( 14.95) w=0.042
+
+true AR+ x5.0: E[l_j - l_true] (SD) and mean posterior weight
+  white    -6.39 (127.45) w=0.596 | AR+    +0.00 (  0.00) w=0.403 | AR-  -870.07 (827.35) w=0.000 | per8 -1788.18 (1541.13) w=0.000 | locper -1379.75 (1383.20) w=0.000 | RBF3  -149.59 ( 74.07) w=0.001 | trend  -640.48 (373.51) w=0.000
+
+true per8 x1.0: E[l_j - l_true] (SD) and mean posterior weight
+  white   -14.72 (  6.76) w=0.000 | AR+   -14.32 ( 11.30) w=0.006 | AR-   -41.43 ( 38.60) w=0.002 | per8    +0.00 (  0.00) w=0.768 | locper    -1.63 (  1.10) w=0.193 | RBF3   -15.37 ( 13.37) w=0.008 | trend   -71.92 ( 73.87) w=0.023
+
+true per8 x5.0: E[l_j - l_true] (SD) and mean posterior weight
+  white   -17.21 (171.76) w=0.500 | AR+  -177.37 (288.71) w=0.000 | AR-  -870.86 (984.23) w=0.000 | per8    +0.00 (  0.00) w=0.148 | locper   +21.39 ( 27.24) w=0.352 | RBF3  -292.80 (341.49) w=0.000 | trend -1866.71 (1887.07) w=0.000
+
+periodic x5: share of history energy in the period-8 subspace vs gate output
+  bottom quartile share in [0.000,0.771): mean w_white 0.999, mean w_per8+w_locper 0.000
+  2nd quartile    share in [0.771,0.894): mean w_white 0.904, mean w_per8+w_locper 0.096
+  3rd quartile    share in [0.894,0.947): mean w_white 0.117, mean w_per8+w_locper 0.883
+  top quartile    share in [0.947,1.010): mean w_white 0.000, mean w_per8+w_locper 1.000
+  corr(share, w_white) = -0.639
+
+Jensen check  excess E||m_P - m_Q||^2/M  <=  gate-weighted expert misfit E sum_k w_k||h_k - m_Q||^2/M
+  AR+ x5         excess    2.7891 <= misfit    2.8142   (best single expert misfit 0.0000)
+  periodic x5    excess    6.1723 <= misfit    6.2302   (best single expert misfit 0.0000)
+  periodic P=12  excess    0.9333 <= misfit    0.9666   (best single expert misfit 0.9118)

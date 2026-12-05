@@ -1,0 +1,212 @@
+{
+ "doc": {
+  "prototype": {
+   "gated_minus_bayes": [
+    0.004041882695039668,
+    0.00014801809061360693
+   ],
+   "approx": [
+    0.0042148757731395765,
+    3.2503525778146997e-05
+   ],
+   "gate_KL": [
+    0.019471386927504216,
+    0.00011975909262338564
+   ]
+  },
+  "tight": {
+   "gated_minus_bayes": [
+    0.004048554068042962,
+    0.00014818905807862677
+   ],
+   "approx": [
+    0.004221495452053321,
+    3.26474304093891e-05
+   ],
+   "gate_KL": [
+    0.01953171050080748,
+    0.00012021116930359086
+   ]
+  },
+  "approx_tight_minus_prototype": [
+   6.61967891374448e-06,
+   6.160159682247522e-07
+  ],
+  "objective_prototype": 0.33801830566346336,
+  "objective_tight": 0.3380159347680201,
+  "grad_max_prototype": 6.342931798020706e-05,
+  "grad_max_tight": 3.7047399989305173e-09,
+  "extra_iterations": 887,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "seconds": 49.76997900009155,
+  "max_abs_gate_logit_change_test": 3.407877945792904
+ },
+ "s11": {
+  "prototype": {
+   "gated_minus_bayes": [
+    0.003909681880354105,
+    0.00013843511143725166
+   ],
+   "approx": [
+    0.003928399774109406,
+    2.7385963552951687e-05
+   ],
+   "gate_KL": [
+    0.02142378832442592,
+    0.00012576847248220514
+   ]
+  },
+  "tight": {
+   "gated_minus_bayes": [
+    0.003908276621753796,
+    0.0001384380782465852
+   ],
+   "approx": [
+    0.003927937999232312,
+    2.7415187038852e-05
+   ],
+   "gate_KL": [
+    0.021402115692585183,
+    0.0001257879493014252
+   ]
+  },
+  "approx_tight_minus_prototype": [
+   -4.6177487709363763e-07,
+   5.749581658646315e-07
+  ],
+  "objective_prototype": 0.3337987958482443,
+  "objective_tight": 0.3337956951178896,
+  "grad_max_prototype": 5.991739304987896e-05,
+  "grad_max_tight": 3.4580441030624735e-09,
+  "extra_iterations": 928,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "seconds": 48.6224524974823,
+  "max_abs_gate_logit_change_test": 2.0452142196156435
+ },
+ "s0": {
+  "prototype": {
+   "gated_minus_bayes": [
+    0.004146843474909383,
+    0.00014702931803222443
+   ],
+   "approx": [
+    0.004258621987422131,
+    4.2355920492809996e-05
+   ],
+   "gate_KL": [
+    0.021696512121798777,
+    0.00012732200796220736
+   ]
+  },
+  "tight": {
+   "gated_minus_bayes": [
+    0.004150509532197342,
+    0.0001471791101081093
+   ],
+   "approx": [
+    0.004262551636493101,
+    4.261049043500992e-05
+   ],
+   "gate_KL": [
+    0.02172385452897335,
+    0.00012756459588912866
+   ]
+  },
+  "approx_tight_minus_prototype": [
+   3.9296490709694275e-06,
+   5.794613475328188e-07
+  ],
+  "objective_prototype": 0.3380350855681224,
+  "objective_tight": 0.3380341083476614,
+  "grad_max_prototype": 1.3123803353164004e-05,
+  "grad_max_tight": 3.333751945130975e-09,
+  "extra_iterations": 817,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "seconds": 40.231916666030884,
+  "max_abs_gate_logit_change_test": 1.6039731092822613
+ },
+ "n3000_s0": {
+  "prototype": {
+   "gated_minus_bayes": [
+    0.039142968868932794,
+    0.00046059229370775496
+   ],
+   "approx": [
+    0.03920003839049201,
+    0.00022270959902704577
+   ],
+   "gate_KL": [
+    0.4324793109691641,
+    0.0023090550897547127
+   ]
+  },
+  "tight": {
+   "gated_minus_bayes": [
+    0.03909155577419069,
+    0.0004600166834907661
+   ],
+   "approx": [
+    0.03914882003168762,
+    0.00022241329239723276
+   ],
+   "gate_KL": [
+    0.43002824016409785,
+    0.0022912865605657254
+   ]
+  },
+  "approx_tight_minus_prototype": [
+   -5.121835880439465e-05,
+   8.417780746518412e-06
+  ],
+  "objective_prototype": 0.2033093626539742,
+  "objective_tight": 0.20329733055552973,
+  "grad_max_prototype": 4.545913877469118e-05,
+  "grad_max_tight": 1.4889094302893998e-08,
+  "extra_iterations": 1582,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "seconds": 10.323898315429688,
+  "max_abs_gate_logit_change_test": 10.707859586949354
+ },
+ "n3000_s1": {
+  "prototype": {
+   "gated_minus_bayes": [
+    0.044229270422849395,
+    0.0004959407623159551
+   ],
+   "approx": [
+    0.04465388821746469,
+    0.0002535189432447307
+   ],
+   "gate_KL": [
+    0.4598888040310294,
+    0.002587234580093888
+   ]
+  },
+  "tight": {
+   "gated_minus_bayes": [
+    0.04419520026408711,
+    0.0004956540866494619
+   ],
+   "approx": [
+    0.04463010505864279,
+    0.00025328746075667965
+   ],
+   "gate_KL": [
+    0.4594620856285102,
+    0.0025858083253692036
+   ]
+  },
+  "approx_tight_minus_prototype": [
+   -2.378315882190006e-05,
+   1.1527419743497994e-05
+  ],
+  "objective_prototype": 0.1922248375744804,
+  "objective_tight": 0.19220782584103313,
+  "grad_max_prototype": 3.4493832925175754e-05,
+  "grad_max_tight": 2.2956369475249063e-08,
+  "extra_iterations": 1545,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "seconds": 9.19601583480835,
+  "max_abs_gate_logit_change_test": 13.660209225141958
+ }
+}

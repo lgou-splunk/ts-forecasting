@@ -1,0 +1,15 @@
+P1b with the TRAINED gate and exact experts (210000 stratified histories):
+   E||g_q - m||^2/M                         = 0.001766 +- 3.2e-05
+   E[||q-w||_1^2 max_k||m_k-m||^2]/M        = 0.026898 +- 3.1e-04   (pointwise bound holds: True)
+   2 E[KL(w||q) max_k||m_k-m||^2]/M         = 0.044178 +- 4.1e-04   (pointwise bound holds: True)
+   E[KL(w||q)] (= population CE excess of the trained gate) = 0.01968 +- 1.3e-04
+   E||g - m||^2/M  trained gate + trained experts   = 0.004236 +- 3.3e-05
+   E||g - m||^2/M  exact gate + trained experts     = 0.002491 +- 6.9e-06
+   E||g - m||^2/M  trained gate + exact experts     = 0.001766 +- 3.2e-05
+   P1 certificate for 'exact gate + trained experts': E[sum_k w_k ||m~_k - m_k||^2]/M = 0.002996 (closed form sum_k pi_k E[.|Z=k] -> see b_bayes_risk.log for the truncation version)
+
+P6 zero-mean symmetry (all mu_k = 0):
+   max|w(-x) - w(x)| = 0.0e+00;  max|m(-x) + m(x)| = 0.0e+00
+
+P5b zero linear gain, positive nonlinear gain (L=M=1, pi=(1/2,1/2), zero means):
+   Bbar = 0.0; R_0 = 1.000000; R_lin = 1.000000; R_Bayes = R_0 - E[m(x)^2] = 0.957285; R_oracle = 0.843750

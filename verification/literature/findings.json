@@ -1,0 +1,343 @@
+{
+ "dimension": "literature",
+ "summary": "Scope: I checked the sources S01–S11 (Appendix B and the A8 table) and mapped the document's results in Parts 1–2 and Appendix A to prior art. This answers R01.\n\nSources: all 11 exist.\n- Generator descriptions are accurate for S01 KernelSynth, S02 ForecastPFN, S04 Freq-Synth, S05 TimePFN/LMC-Synth, S08 Chronos-2 and S11 TimeSynth. For S01, S02, S05, S10 and S11 the descriptions were also confirmed by reading code or docs on GitHub.\n- Five descriptions are accurate but incomplete or missing a caveat:\n  - S03 TimesFM: omits step functions and change-point trends.\n  - S06 CauKer: built for classification models, not forecasting.\n  - S07 TempoPFN: omits the adapted ForecastPFN, KernelSynth and CauKer priors and the audio-inspired generators; the cited v5 is not indexed (latest is v4).\n  - S09 Timestral (arXiv 2610.37585, Mistral AI, Oct 2026): exists, but the PDF mirror is a third-party personal domain.\n  - S10 Simons: the '17 generator families plus covariate curriculum' is confirmed in TRAINING.md, but Simons also trains on real data.\n- Section and equation pointers could not be checked because arxiv.org was blocked.\n\nR01: yes. Part 2 §3–§7 re-derives textbook Bayes solutions:\n- §3 is conditional multivariate-normal / Kalman prediction.\n- §4 and §6 are the QDA posterior and a Gaussian-gated mixture of experts (Xu, Jordan & Hinton 1995).\n- §5 is Gaussian mixture regression (Ghahramani & Jordan 1994; Sung 2004). It is the same as cluster-weighted modelling (Gershenfeld et al. 1999), Magill's multiple-model estimator (MMAE, 1965) and the BMA predictive mean.\n- §7 and §7.1 are linear projection plus the OLS excess-risk identity. That identity holds for any distribution with finite second moments; I give a proof and an exact check.\n\nNumerical checks (seeded script):\n- Independent implementations (sklearn GaussianMixture plus GMR, and a Kalman-filter bank) reproduce the document's w_k, m and V to 2.2e-14 or better.\n- The ID-supervised gate is the discriminative counterpart of QDA. A generative plug-in QDA gate cuts the approximation term from 0.00418 to 0.00280 on the prototype's own training set (paired difference 0.00138 ± 0.00003, 200k test windows), as Efron (1975) predicts.\n\nMissing citations: GMR, CWM, MMAE, QDA, BMA; the PFN and ICL-as-Bayes literature (Raventós 2023 shows a finite task bank is the wrong target for generalisation); and 2025–26 work on synthetic priors and oracle evaluation (GRAIN, Mix Don't Pick, SarSim, SynTSBench, oracle stress tests). §11's design claims are overclaimed.\n\nPlausibly novel (weak evidence, about 10 searches): measuring exact Bayes gaps of TSFMs on their own Gaussian-mixture priors (KernelSynth is itself a finite mixture of roughly 7e8 zero-mean Gaussians), decomposed per mechanism pair; and prior-design rules from identification rates and predictive equivalence.\n\nWhere the computation ran (the user's question): all computation ran in this session's cloud Linux VM (x86_64, 4 logical CPUs, about 16 GB RAM, no GPU, BLAS capped at 2 threads; the script takes 12 s). Nothing ran on the user's machine. Web evidence came from the WebSearch tool and github.com. arxiv.org and papers.nips.cc were blocked by the network policy, so no paper full text was read.\n\nThe Markdown report could not be written: the subagent policy blocked REPORT.md. The long-form content is in these findings, and report_path points to the numeric log. Artifacts:\n- /home/user/ts-forecasting/verification/literature/prior_art_checks.py\n- /home/user/ts-forecasting/verification/literature/prior_art_checks.log\n- /home/user/ts-forecasting/verification/literature/prior_art_checks_results.json",
+ "findings": [
+  {
+   "id": "literature-R01-core-chain",
+   "claim_ref": "Part 2 §3-§7; overview table line 22; §5 line 355; B2 R01",
+   "claim": "The closed chain is the contribution to be challenged under R01: mechanism posterior, then gated linear experts, then Bayes mean and variance, then the risk ladder.",
+   "verdict": "prior_art",
+   "severity": "high",
+   "method": "literature (WebSearch-verified records) + proof (laws of total expectation/covariance) + numeric (checks A,B: independent sklearn GMM+GMR and Kalman-bank implementations, n=20,000, seeds 20261205/20261206)",
+   "evidence": "§3 = conditional MVN (Anderson 2003 Thm 2.5.1, number from memory) = Kalman predictor (Kalman 1960, J. Basic Eng. 82(1):35-45). §4 = QDA posterior (ESL §4.3) = Gaussian-density gate of Xu, Jordan & Hinton (NIPS 7, pp. 633-640). §5 m(x), V(x) = Gaussian mixture regression (Ghahramani & Jordan, NIPS 6, pp. 120-127, 1994 proceedings; Sung 2004 PhD thesis, Rice). This equals linear-Gaussian cluster-weighted modelling (Gershenfeld, Schoner & Metois 1999, Nature 397:329-332, built for time-series forecasting), Magill's MMAE (IEEE TAC 10(4):434-439, 1965; Lainiotis 1976, Proc. IEEE 64(8):1126-1143) and the BMA predictive mean (Hoeting et al. 1999, Stat. Sci. 14(4):382-417). §6 = mixture of experts (Jacobs et al. 1991; Jordan & Jacobs 1994). §7 = linear projection. §7.1 = random-design OLS excess-risk identity. Numerically, the independent implementations match w_k to 8.9e-15, m to 1.1e-14 and diag V to 2.2e-14; the Kalman bank matches the posterior weights to 2.0e-14.",
+   "fix": "Answer R01 explicitly: 'yes for §3-§7'. Rename §4-§6 as QDA / GMR / CWM / MMAE / Gaussian-gated MoE and cite them. Move the research claim to what the chain is used for: Bayes-gap measurement and prior design.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.py",
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.log",
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks_results.json"
+   ]
+  },
+  {
+   "id": "literature-sec5-gmr-cwm-mmae",
+   "claim_ref": "§5: p(y|x) and m(x)=Σ w_k(A_k x+b_k) (line 352); V(x) (line 376); R_Bayes = R_oracle + identification term (line 390)",
+   "claim": "Line 355 calls m(x) 'the central formula of the whole reasoning chain'.",
+   "verdict": "prior_art",
+   "severity": "medium",
+   "method": "literature + proof (p(y|x)=Σ p(Z=k|x) p(y|x,Z=k), then total expectation/covariance) + numeric (check A)",
+   "evidence": "m(x) and V(x) are exactly the GMR conditional mean and covariance. Ghahramani & Jordan (1994) estimate the joint density by EM and then evaluate E(y|x); Sung (2004, Rice thesis, advisor D. W. Scott) develops the method. The same formula is the conditional expectation of Gaussian cluster-weighted modelling (Gershenfeld et al. 1999, DOI 10.1038/16873; Ingrassia, Minotti & Vittadini 2012, J. Classif. 29(3):363-401). It is also Magill's (1965) adaptive estimator, built from elemental estimators and weighting coefficients, one pair per parameter value, and the BMA predictive mean. The decomposition R_Bayes = R_oracle + identification term is the law of total variance over Z. Its in-context-learning analogue is 'task retrieval vs task learning' under a Gaussian-mixture task prior with a closed-form posterior (Lin & Lee 2024, ICML, PMLR 235:30135-30188). Check A reproduces m to 1.1e-14 and diag V to 2.2e-14.",
+   "fix": "Cite GMR, CWM, MMAE and BMA at §5 and name m(x) the GMR / multiple-model predictor. Keep novelty language for how it is used.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.log"
+   ]
+  },
+  {
+   "id": "literature-sec4-sec6-qda-moe",
+   "claim_ref": "§4 w_k(x) (line 332); §6 model class g(x) (line 412); line 339; overview line 22",
+   "claim": "The mechanism posterior is a softmax of quadratics, so the Bayes predictor lies in the class 'quadratic-feature softmax gate + linear experts'.",
+   "verdict": "prior_art",
+   "severity": "low",
+   "method": "literature + numeric (check A) + static counting (check C)",
+   "evidence": "w_k(x) is the QDA posterior with discriminant δ_k = log π_k − ½log|Σ_k| − ½ Mahalanobis (Hastie, Tibshirani & Friedman, ESL §4.3, pp. 106-119; location per scikit-learn's documentation). A gate that is a normalised class-conditional Gaussian density is Xu, Jordan & Hinton's 'alternative model for mixtures of experts' (NIPS 7, 1995 proceedings). Softmax-gated MoE: Jacobs, Jordan, Nowlan & Hinton (1991, Neural Comput. 3(1):79-87) and Jordan & Jacobs (1994, Neural Comput. 6(2):181-214). φ(x) has 1+16+136 = 153 entries, the full quadratic basis. Containment of the Bayes predictor in this class follows immediately from QDA plus GMR. sklearn's GaussianMixture.predict_proba with the true parameters reproduces w_k to 8.9e-15.",
+   "fix": "Name the gate 'QDA posterior / Gaussian-gated MoE' and cite the sources above.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.log"
+   ]
+  },
+  {
+   "id": "literature-sec3-kalman-mmae",
+   "claim_ref": "§3 m_k(x)=A_k x+b_k and S_k (lines 306-308); R07 (line 649)",
+   "claim": "Each known mechanism gives a linear expert by Gaussian conditioning. R07 raises the cost of the quadratic gate for long contexts.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "numeric (check B: exact Kalman filters on explicit state-space forms, n=20,000, seed 20261206) + literature",
+   "evidence": "Conditional MVN is textbook (Rasmussen & Williams 2006, App. A.2; Anderson 2003). Five of the seven mechanisms have exact state-space forms: white; AR ±0.85; periodic as a 2-state rotation with Q=0; linear trend as a static 2-state model with H_t=[1, t/15]. For these, the Kalman predictor reproduces log-likelihoods to ≤6.1e-12 and 8-step predictions to ≤1.0e-13. The resulting filter bank is Magill's MMAE and matches the document's w_k to 2.0e-14. RBF and cos×RBF have no exact finite-dimensional state space; only approximations exist (Hartikainen & Särkkä 2010, IEEE MLSP).",
+   "fix": "For R07, note that an exact Kalman bank costs O(K·L·d³) with d≤2 for 5/7 mechanisms, and that the other two need state-space approximations with controlled error.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.log"
+   ]
+  },
+  {
+   "id": "literature-sec7-7.1-distribution-free",
+   "claim_ref": "§7 g_lin, R_lin and risk ladder (lines 453-478); §7.1 identity (line 491); line 496 'also holds for Gaussian mixtures'; overview line 23; line 498",
+   "claim": "The population risk of a fitted linear model is computable from known moments; line 498 calls this the prototype's strongest closure point.",
+   "verdict": "prior_art",
+   "severity": "low",
+   "method": "proof + numeric (check E: exact expectation over a 400-atom discrete non-Gaussian law, seed 20261207) + literature",
+   "evidence": "Proof. Let e = y − g_lin(x). Then E e = 0 and E[e(x−μ̄_x)ᵀ] = B̄ − AC̄ = 0. For ĝ = Âx + b̂, g_lin − ĝ = (A−Â)(x−μ̄_x) − d and the cross term vanishes. So E‖y−ĝ‖² = M·R_lin + ‖d‖² + tr[(Â−A)C̄(Â−A)ᵀ] for any law with finite second moments and C̄ ≻ 0. Check E gives worst relative error 4.3e-16 over 5 random affine predictors. This is the standard random-design excess-risk identity ‖β̂−β*‖²_Σ (Hsu, Kakade & Zhang, COLT 2012, PMLR 23, arXiv 1106.2363) together with linear projection theory. Line 496 is true but understates the generality; the code comment in Appendix C states it correctly.",
+   "fix": "Write 'holds for any distribution with finite second moments', cite it, and present it as a classical identity rather than a closure result.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.log"
+   ]
+  },
+  {
+   "id": "literature-sec8-gate-generative",
+   "claim_ref": "§8.3 (lines 519-539); §10 approximation term 0.004081 (line 574); R03 (line 644)",
+   "claim": "The 2023-parameter student trains its gate by cross-entropy on (x, Z) and fits experts by per-mechanism OLS; CE − H(Z|x) = E KL.",
+   "verdict": "prior_art",
+   "severity": "medium",
+   "method": "literature + numeric (check F: prototype training set regenerated bit-exactly; 200,000 independent test windows, seed 20261208; paired SE)",
+   "evidence": "Prior art:\n- Labels available in training but not at test time is learning using privileged information (Vapnik & Vashist 2009, Neural Netw. 22(5-6):544-557).\n- CE = H + E KL is properness of the log score (Gneiting & Raftery 2007, JASA 102(477):359-378).\n- Label-free alternatives are EM for mixtures of experts (Jordan & Jacobs 1994) and GMM-EM + GMR.\n- A logistic gate on quadratic features is the discriminative counterpart of QDA. Under a correct Gaussian model the generative estimator is more efficient: logistic regression has about 1/2 to 2/3 the efficiency for two-class LDA (Efron 1975, JASA 70(352):892-898), and generative models approach their asymptote faster (Ng & Jordan 2001, NIPS 14:841-848).\n\nCheck F (approximation term E‖g−m‖²/M):\n- Document's student: 0.004181 ± 0.000036.\n- QDA gate with the document's experts: 0.002796 ± 0.000008.\n- Zero-mean generative plug-in: 0.002600 ± 0.000008.\n- Paired difference, document minus QDA: +0.001385 ± 0.000034.\n- Generative plug-in on 4 other training seeds: 0.00250, 0.00294, 0.00259, 0.00268.",
+   "fix": "Describe the student as a supervised Gaussian-gated MoE (equivalently QDA + OLS). Report the generative plug-in and a label-free EM baseline, and cite LUPI under R03.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.py",
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks_results.json"
+   ]
+  },
+  {
+   "id": "literature-param-count",
+   "claim_ref": "§8.3 parameter count 2023 (lines 523-526); R06",
+   "claim": "Gate 153×7 = 1071, experts 952, total 2023 parameters.",
+   "verdict": "verified_with_caveat",
+   "severity": "info",
+   "method": "static (exact counting, check C)",
+   "evidence": "The arithmetic is correct. The softmax is unchanged when the same vector is added to every class's coefficient column, so only 153×6 = 918 gate parameters are identifiable (1870 in total). The generative QDA parameterisation uses 136+16 = 152 per class and gives the same function class.",
+   "fix": "When discussing minimality (R06), report the identifiable count, 1870."
+  },
+  {
+   "id": "literature-sec11-design-claims",
+   "claim_ref": "§11 title and levers 1-6 (lines 589-600); overview line 25; line 626",
+   "claim": "Section 11 says the chain helps design better synthetic data, because data can now be chosen by theoretical questions.",
+   "verdict": "overclaimed",
+   "severity": "high",
+   "method": "literature (WebSearch-verified 2023-2026 papers)",
+   "evidence": "None of the six levers is demonstrated, and line 25 itself calls this a research direction. Several levers are already studied:\n- Task diversity vs discrete-prior Bayes: Raventós et al. 2023 (NeurIPS, arXiv 2306.15063).\n- Corpus composition matters more than generator choice, and rankings depend on architecture: Nagpal et al. 2026 (arXiv 2606.09912).\n- Pretraining as empirical Bayes-risk minimisation under a corpus-induced prior, and the price of generality: GRAIN, Long, Wu, Dempster, Schmidt & Bergmeir 2026 (arXiv 2612.05032).\n- Training on simulation alone, with the student beating the teacher: SarSim, Oreshkin et al., ICLR 2026 (arXiv 2601.00970).\n- Frequency coverage: Freq-Synth 2024.\n- Benchmarking against a theoretical optimum: SynTSBench, Tan et al., NeurIPS 2025 (arXiv 2510.20273).\n- Risk split into environmental risk plus distance to the oracle conditional mean: arXiv 2609.22820 (2026).\n- Predictability-aligned evaluation with a linear utilisation ratio: Feng, Yuan, Ding & Li, ICML 2026 (arXiv 2509.23074).\n- Synthetic vs real data for TSFMs: arXiv 2403.02534 (author list not verified).\n- Survey: arXiv 2503.11411.",
+   "fix": "Recast §11 as hypotheses. Give each lever a falsifiable prediction and position it against the papers above."
+  },
+  {
+   "id": "literature-icl-pfn-gap",
+   "claim_ref": "§8-§10; B2 R01/R09/R15; B4 item 8",
+   "claim": "The method trains a small model on synthetic draws from a known prior and compares it with the Bayes reference. It implies the finite-bank Bayes predictor is a design target.",
+   "verdict": "prior_art",
+   "severity": "high",
+   "method": "literature (WebSearch-verified)",
+   "evidence": "This is the PFN paradigm: Müller, Hollmann, Pineda Arango, Grabocka & Hutter 2022 (ICLR, arXiv 2112.10510); theory in Nagler 2023 (ICML, PMLR 202:25660-25676). Time-series instances are ForecastPFN, TimePFN, TempoPFN, Mamba4Cast (arXiv 2410.09385) and GRAIN.\n\nIt also matches the in-context-learning-as-Bayes studies:\n- Xie et al. 2022 (ICLR): a mixture of HMM concepts.\n- Garg et al. 2022 (NeurIPS).\n- Raventós et al. 2023: below a task-diversity threshold, transformers implement the discrete-prior Bayes estimator (dMMSE) and fail on unseen tasks; above it they approach ridge, the continuous-prior Bayes estimator.\n- Panwar, Ahuja & Goyal 2024 (ICLR): GMM and mixture priors, with deviations from Bayes on new families.\n- Lin & Lee 2024 (ICML).\n- Bai et al. 2023 (NeurIPS): in-context algorithm selection.\n- Counterpoint: Falck, Wang & Holmes 2024 (ICML, PMLR 235:12784-12805), martingale violations.\n\nNone of these is cited. A K=7 bank is in Raventós' low-diversity regime, so getting close to its Bayes reference is not evidence that the pretraining prior is good.",
+   "fix": "Engage this literature. Add an experiment that varies bank diversity (K, continuous hyperpriors) and tests on held-out mechanisms."
+  },
+  {
+   "id": "literature-A1-A2-forecastability",
+   "claim_ref": "A1 (lines 34-45); A2 results (lines 55-71); A5 Skill",
+   "claim": "Definitions of predictability; R*_H = E Var(Y|H); R_0 − R*_H = Var E[Y|H]; gain from nested information.",
+   "verdict": "prior_art",
+   "severity": "low",
+   "method": "literature (WebSearch-verified) + textbook",
+   "evidence": "- The decomposition R(g) = R* + E(g−m)² is standard (Györfi, Kohler, Krzyżak & Walk 2002, §1.1, section from memory).\n- Conditional-variance identity: Casella & Berger 2002, pp. 151-152.\n- Predictability literature:\n  - Diebold & Kilian 2001 (J. Appl. Econometrics 16(6):657-669): loss- and horizon-dependent ratio of expected losses. With the unconditional forecast as benchmark under squared loss, this is the document's Skill.\n  - Schneider & Griffies 1999 (J. Climate 12(10):3133-3155): predictive power.\n  - DelSole & Tippett 2007 (Rev. Geophys. 45(4) RG4002): 'distributional gain without mean gain' is positive mutual information.\n  - Goerg 2013 (ICML, JMLR W&CP 28(2):64-72): ForeCA spectral-entropy Ω.\n  - Recent: Catt 2026 (arXiv 2603.27074, MI forecastability profile) and Feng et al. 2026 (ICML).",
+   "fix": "Cite these in A1 and A2."
+  },
+  {
+   "id": "literature-A3-A7-classical",
+   "claim_ref": "A3 iff condition (line 83); A4 (lines 93-117); A6 (lines 155-159); A7 (lines 163-186)",
+   "claim": "Deterministic identifiability criterion; polynomial and periodic extrapolation; AR(1) and chaotic horizons; zero covariance with nonlinear predictability.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "literature (WebSearch-verified) + textbook",
+   "evidence": "- A3 is σ(H)-measurability of Y (Doob-Dynkin lemma); the almost-sure version needs measurability. Related: observability (Kalman 1960; Hermann & Krener 1977, IEEE TAC 22(5):728-740) and delay embedding (Takens 1981, LNM 898:366-381).\n- A4 relates to Kolmogorov's deterministic processes (1941, Izv. AN SSSR Ser. Mat. 5:3-14).\n- A6's infinite-history counterpart is the Szegő-Kolmogorov formula σ² = exp{(1/2π)∫log f}: perfect predictability iff ∫log f = −∞ (Grenander & Szegő 1958). The chaotic horizon log(ε/δ)/log 2 is the predictability time λ⁻¹ ln(Δ/δ) with λ = log 2 (Boffetta, Cencini, Falcioni & Vulpiani 2002, Phys. Rep. 356:367-474).\n- A7's E[y|x] is a two-component GMR; the specific example is the authors' own.",
+   "fix": "Add these citations, and use Szegő-Kolmogorov to link A2's perfect-predictability condition to stationary processes."
+  },
+  {
+   "id": "literature-sec2.2-switching",
+   "claim_ref": "§2.2 line 288; R09 (line 651)",
+   "claim": "Markov-switching linear-Gaussian systems expand into Gaussian mixtures whose number of paths usually grows exponentially.",
+   "verdict": "prior_art",
+   "severity": "low",
+   "method": "literature (WebSearch-verified)",
+   "evidence": "The exponential growth is noted by Ackerson & Fu 1970 (IEEE TAC 15(1):10-17) and Ghahramani & Hinton 2000 (Neural Comput. 12(4):831-864, N^T Gaussians). Standard remedies are the IMM filter (Blom & Bar-Shalom 1988, IEEE TAC 33(8):780-783) and Kim's collapsing filter (Kim 1994, J. Econometrics 60:1-22). Nuance for R09: Markov-switching AR with observed lags (Hamilton 1989, Econometrica 57(2):357-384) is exactly filterable with finite regime memory (exactness from textbook knowledge). The blow-up comes from a latent continuous state, such as the prototype's measurement noise.",
+   "fix": "Cite these. In R09, separate switching with an observed state (exact) from switching with a latent state (IMM or Kim approximations)."
+  },
+  {
+   "id": "literature-appA-bhattacharyya",
+   "claim_ref": "Appendix A.3-A.4 (lines 746-794)",
+   "claim": "Two-mechanism posterior log-odds (2r/q)Q_n, predictor r X_n tanh(rQ_n/q), and a finite-history bound via 2ab/(a+b) ≤ √(ab).",
+   "verdict": "prior_art",
+   "severity": "low",
+   "method": "literature (WebSearch-verified) + static reading of the derivation",
+   "evidence": "A posterior-weighted two-model predictor is MMAE/BMA (Magill 1965). Bounding Bayes risk by the Bhattacharyya coefficient via harmonic ≤ geometric mean is the classical technique (Bhattacharyya 1943, Bull. Calcutta Math. Soc. 35:99-109; Chernoff 1952, Ann. Math. Stat. 23(4):493-507; Kailath 1967, IEEE Trans. Commun. Technol. 15(1):52-60; Hellman & Raviv 1970, IEEE TIT 16(4):368-372). Spectral Chernoff and Bhattacharyya distances between stationary Gaussian processes appear in Kazakos & Papantoni-Kazakos 1980 (IEEE TAC 25(5):950-959). The document's per-step rate ½log(1+r²) is an instance. The explicit weighted bound is a correct worked example, not a new technique.",
+   "fix": "Cite Kailath, Hellman-Raviv and Kazakos. Start R08 from Chernoff-α bounds and spectral distances."
+  },
+  {
+   "id": "literature-R03-R04-theory",
+   "claim_ref": "B2 R03, R04, R05 (lines 644-647)",
+   "claim": "Open problems: finite-sample gate and expert error control; learning without IDs; whether identification is needed.",
+   "verdict": "prior_art",
+   "severity": "low",
+   "method": "literature (WebSearch-verified)",
+   "evidence": "Theory on MoE parameter estimation (rates under a correctly specified model, not misspecified forecast risk):\n- Ho, Yang & Jordan 2022 (JMLR 23(323):1-81).\n- Nguyen, Nguyen & Ho 2023 (NeurIPS, softmax gating).\n- Nguyen, Nguyen, Nguyen & Ho 2024 (AISTATS, PMLR 238:2683-2691, Gaussian-gated).\n- Nguyen, Ho & Rinaldo 2024 (ICML, PMLR 235:37707-37735; PMLR title 'On Least Square Estimation...').\n\nLearning mixtures of linear dynamical systems from unlabelled trajectories:\n- Chen & Poor 2022 (ICML, PMLR 162:3507-3557): cluster-then-refine, error Õ(√(d/T)).\n- Bakshi, Liu, Moitra & Yau 2023 (ICML, PMLR 202:1549-1563): competes with Bayes-optimal clustering; handles partial observation.",
+   "fix": "Use these as starting points for R03, R04 and R05."
+  },
+  {
+   "id": "literature-kernelsynth-finite-mixture",
+   "claim_ref": "A8 line 194 ('conditional Gaussian for a fixed kernel'); §2",
+   "claim": "Only the fixed-kernel case is treated as conditionally Gaussian.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "static code reading (kernel-synth.py) + exact counting (check D)",
+   "evidence": "The KernelSynth bank and its hyperparameters are fixed, and samples are zero-mean GP prior draws. So the whole prior is a finite mixture of zero-mean Gaussians on R^1024, with at most Σ_{j≤5} B^j·2^{j−1} ordered kernel programs: 635,799,615 for B=33 or 737,817,034 for B=34 (distinct covariances are fewer). Part 2's chain therefore applies exactly in principle, before Chronos's scaling, quantisation and TSMixup. The K·L² gate is infeasible, so an exact reference needs enumeration or importance sampling over kernel structures, as in compositional kernel search (Duvenaud et al. 2013, ICML, PMLR 28(3):1166-1174).",
+   "fix": "Say this in A8: it makes the Bayes gap of a TSFM on its own synthetic prior measurable.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/literature/prior_art_checks.log"
+   ]
+  },
+  {
+   "id": "literature-conclusion-novelty",
+   "claim_ref": "line 7 (novelty disclaimer); line 626 (what is new); B1; R01",
+   "claim": "Only a runnable, unified validation prototype with explicit information conditions is claimed as new; standard probability, GP and MoE results are not claimed.",
+   "verdict": "verified_with_caveat",
+   "severity": "medium",
+   "method": "literature synthesis of all findings",
+   "evidence": "Textbook: A2-A7; §3-§7.1; the §8.3 CE decomposition; the §2.2 switching blow-up; the Appendix A technique.\n\nKnown but useful recombinations:\n- the risk ladder used as a diagnostic of a synthetic prior;\n- the training-free linear certificate;\n- exact-Bayes unit tests for learned forecasters;\n- A8's classification of generators by Gaussian closure.\n\nPlausibly novel (not found in about 10 searches, so weak evidence):\n- (a) exact Bayes gaps of TSFMs on their own Gaussian-mixture priors (KernelSynth, LMC-Synth), decomposed per mechanism pair and context length;\n- (b) prior-design rules from pairwise identification rates and predictive equivalence (R05, R15);\n- (c) Appendix A's worked bound.\n\nThe line-7 disclaimer is accurate but incomplete: GMR, CWM, MMAE, QDA, BMA, PFN and ICL-as-Bayes are never named.",
+   "fix": "Must-engage list:\n1. Raventós, Paul, Chen & Ganguli 2023 (NeurIPS).\n2. Panwar, Ahuja & Goyal 2024 (ICLR).\n3. Lin & Lee 2024 (ICML).\n4. Müller et al. 2022 (ICLR) and Nagler 2023 (ICML).\n5. Long et al. 2026, GRAIN (arXiv 2612.05032).\n6. Nagpal et al. 2026, 'Mix, Don't Pick' (arXiv 2606.09912).\n7. Tan et al. 2025, SynTSBench (NeurIPS), and the oracle stress tests (arXiv 2609.22820).\n8. Ansari et al. 2024, Chronos/KernelSynth (arXiv 2403.07815), and 2025, Chronos-2 (arXiv 2510.15821).\n9. Moroshan et al. 2025, TempoPFN (arXiv 2510.25502), and Timestral 2026 (arXiv 2610.37585).\n10. Textbook layer to cite: Ghahramani & Jordan 1994 and Sung 2004 (GMR); Gershenfeld et al. 1999 (CWM); Magill 1965 (MMAE); Blom & Bar-Shalom 1988 (IMM); Xu, Jordan & Hinton 1995."
+  },
+  {
+   "id": "literature-S01-chronos-kernelsynth",
+   "claim_ref": "App. B S01; A8 line 194",
+   "claim": "Chronos (arXiv 2403.07815); KernelSynth is a random composition of GP kernels.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "literature (arXiv listing via WebSearch) + static reading of amazon-science/chronos-forecasting scripts/kernel-synth.py (WebFetch); secondary text for Algorithm 2 and Table 2",
+   "evidence": "The code's KERNEL_BANK contains ExpSineSquared (many periods), DotProduct, RBF, RationalQuadratic, WhiteKernel and ConstantKernel (33-34 entries). It draws 1 to J=5 kernels with replacement, combines them with random + or ×, uses length 1024 on linspace(0,1), and samples with GaussianProcessRegressor.sample_y (zero-mean prior). Secondary text matches Algorithm 2 (J=5) and Table 2. The description is accurate, and §2.1's remark that KernelSynth uses ExpSineSquared is correct.",
+   "fix": "None needed. Optionally note that the bank is finite and fixed, and that Chronos also trains on TSMixup and real data."
+  },
+  {
+   "id": "literature-S02-forecastpfn",
+   "claim_ref": "App. B S02; A8 line 195",
+   "claim": "ForecastPFN (NeurIPS 2023): trend, seasonality and multiplicative perturbation.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "literature (NeurIPS 2023 record, arXiv 2311.01933; the link's PDF hash matches the proceedings) + static reading of abacusai/ForecastPFN generate_series_components.py and generate_series.py",
+   "evidence": "Code: values = trend × seasonal. The trend is base + linear, then multiplied by an exponential. Seasonal factors are Π(1 + scale·frequency component). Noise = 1 + scale·(Weibull(k) − median), with k ~ U(1,5), applied as a separate multiplicative factor. Secondary sources give y_t = ψ(t)·z_t with z ~ Weibull(1,k). Authors: Dooley, Khurana, Mohapatra, Naidu, White.",
+   "fix": "Optionally name the Weibull multiplicative noise, which is non-Gaussian and therefore outside Part 2's Gaussian closure."
+  },
+  {
+   "id": "literature-S03-timesfm",
+   "claim_ref": "App. B S03; A8 line 196",
+   "claim": "TimesFM's original recipe: ARMA, trends, and sine/cosine combinations.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "literature (arXiv 2310.10688 snippets plus secondary sources, via WebSearch)",
+   "evidence": "The synthetic set is 3M series of 2048 points from four classes: ARMA(p,q) with 1≤p,q≤8; mixtures of sines and cosines; linear or exponential trends with change points (piecewise linear, 2-8 pieces); and step functions, combined additively. The document omits the step functions and the change-point trends. The pointer '§5 / App. A.8' could not be checked.",
+   "fix": "List all four generator classes."
+  },
+  {
+   "id": "literature-S04-freqsynth",
+   "claim_ref": "App. B S04; A8 line 197; §2.1 line 278",
+   "claim": "Freq-Synth: a pool of a fundamental frequency and its harmonics.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "literature (arXiv 2411.15743 abstract and HTML snippets, plus secondary summaries)",
+   "evidence": "Authors: Nochumsohn, Moshkovitz, Avner, Di Castro, Azencot (24 Nov 2024). The generator uses sinusoids at a fundamental frequency taken from the target dataset's sampling rate, with harmonics 1-3. A 'Natural' variant also exists. The description is accurate. The amplitude and phase priors could not be read.",
+   "fix": "Add that Freq-Synth is specific to the target dataset: one fundamental, derived from its sampling rate."
+  },
+  {
+   "id": "literature-S05-timepfn",
+   "claim_ref": "App. B S05; A8 line 198",
+   "claim": "TimePFN / LMC-Synth: linear mixing of GP latent functions.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "literature (AAAI 2025 39(19):20761-20769; arXiv 2502.16294) + static reading of egetaga/TimePFN LMC_Synth.py",
+   "evidence": "Code: the number of latents is round(Weibull·scale + 1), clipped to [max(2, C/20), C]. The latents are KernelSynth GP draws. Weights ~ Dirichlet(α·1) with α ~ U, one vector per channel, and ts = weights @ latents. The description is accurate. The Eq. (2) pointer could not be checked.",
+   "fix": "None."
+  },
+  {
+   "id": "literature-S06-cauker",
+   "claim_ref": "App. B S06; A8 line 199",
+   "claim": "CauKer: GP root processes propagated nonlinearly through a DAG.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "literature (arXiv 2508.02879, v1 and v2 titles) + static reading of the ShifengXIE/CauKer README",
+   "evidence": "The README describes DAG-based propagation of GP root nodes, kernel composition, an SCM, and activation and mean-function libraries. Authors: Xie, Feofanov, Alonso, Odonnat, Zhang, Redko. The v1 title ends in 'Only'. The README lists the ICML 2025 FMSD workshop and an ICLR 2026 oral (not verified independently). The description is accurate, but CauKer targets classification foundation models (Mantis, MOMENT), not forecasting.",
+   "fix": "Note that CauKer targets classification pretraining; TempoPFN adapts it for forecasting."
+  },
+  {
+   "id": "literature-S07-tempopfn",
+   "claim_ref": "App. B S07 (link arxiv.org/html/2510.25502v5); A8 line 200",
+   "claim": "TempoPFN: GP, SDE, events and augmentation mixtures.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "literature (arXiv 2510.25502 abstract and version history) + static reading of the automl/TempoPFN README",
+   "evidence": "The README lists adapted priors (ForecastPFN, KernelSynth, GP, CauKer); new priors (regime-switching OU SDE, sawtooth, step, anomaly, spikes, sine, and audio-inspired generators); and an augmentation cascade (time-varying TSMixup, differentiation, integration). The document's summary omits the adapted priors and the audio-inspired family. The index shows versions v1 (29 Oct 2025) to v4 (5 Feb 2026); the linked v5 was not found.",
+   "fix": "Complete the generator list and link the abstract page."
+  },
+  {
+   "id": "literature-S08-chronos2",
+   "claim_ref": "App. B S08; A8 line 201",
+   "claim": "Chronos-2: base generators plus same-time and cross-time multivariate constructions.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "literature (arXiv 2510.15821, 17 Oct 2025, paper snippets and secondary sources)",
+   "evidence": "Base univariate generators (AR, ETS, TSI, KernelSynth) feed multivariatizers. Cotemporaneous ones add instantaneous correlation; sequential ones add lead-lag and cointegration; some variates become covariates. The description is accurate. A second arXiv entry, 2610.41956, reuses the name.",
+   "fix": "Optionally note that Chronos-2 also trains on real data. Cite 2510.15821."
+  },
+  {
+   "id": "literature-S09-timestral",
+   "claim_ref": "App. B S09 (arXiv 2610.37585; mirror on borowiecki.dev); A8 line 202",
+   "claim": "Timestral: many temporal pattern classes and cross-variable dependence; the full generation algorithm was not obtained.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "literature (arXiv listing, Mistral release and third-party coverage, via WebSearch); full text not reachable",
+   "evidence": "The paper exists: Mistral AI, lead author A. Petralia, submitted 27 Oct 2026. Four models (5M, 28M, 123M, 209M). Pretraining uses only synthetic data (context 8192); post-training mixes real and synthetic data. It also discusses how prior variability affects calibration. The document's description is consistent with this, but generator details could not be checked. borowiecki.dev is a third-party personal domain, not an official arXiv mirror.",
+   "fix": "Cite arXiv (and the Mistral release) only, drop the mirror, and note the real-data post-training."
+  },
+  {
+   "id": "literature-S10-simons",
+   "claim_ref": "App. B S10; A8 line 203",
+   "claim": "Simons officially discloses 17 generator families and a covariate curriculum.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "static reading (WebFetch) of the Abel-ai-lab/Simons README, docs/TRAINING.md, docs/DATA.md and the src/simons/synth listing",
+   "evidence": "TRAINING.md:\n- Stage 1 is synthetic only, with '17 generator families; never-repeating series of 8,704 steps', plus a calendar family.\n- Stage 2 is a synthetic covariate curriculum (generic, classical, energy, retail, lagged).\n- Stages 3-4 use real data plus 40% synthetic.\n\nDATA.md: real data is 63.08% public (70 dataset families) and 36.92% private (111 sources).\n\nThe synth directory holds augment, base, calendar, causal, heavy, mech, multi, nonstat, observe and covariates/.",
+   "fix": "Add that Simons is not synthetic-only."
+  },
+  {
+   "id": "literature-S11-timesynth",
+   "claim_ref": "App. B S11; A8 line 204",
+   "claim": "TimeSynth: harmonic, GP, AR, CAR, NARMA, etc.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "static reading of the TimeSynth/TimeSynth README",
+   "evidence": "Citation: Maat, Malali & Protopapas 2017. Signals: harmonic; GP (constant, SE, exponential, RQ, linear, Matérn, periodic); pseudoperiodic; AR(p); CAR; NARMA. Noise: white and red. The description is accurate.",
+   "fix": "None."
+  },
+  {
+   "id": "literature-S-pointers-unverifiable",
+   "claim_ref": "App. B section and equation pointers for S02-S06, S08, S09",
+   "claim": "Pointers to specific sections, appendices and equations of each source paper.",
+   "verdict": "unverifiable",
+   "severity": "info",
+   "method": "attempted WebFetch: arxiv.org and papers.nips.cc are blocked by the session network policy; search snippets do not show section numbers",
+   "evidence": "Only S01's Algorithm 2 / Table 2 pointer is confirmed, from secondary text. Existence and generator content were verified separately for every source.",
+   "fix": "Re-check the pointers once arXiv full texts are accessible."
+  },
+  {
+   "id": "literature-A8-ou-ar1",
+   "claim_ref": "A8 line 206; §2.1 table row 'AR/sampled OU'",
+   "claim": "OU, its discretely sampled Gaussian AR(1), and the exponential-covariance GP describe the same process.",
+   "verdict": "verified_with_caveat",
+   "severity": "info",
+   "method": "proof: exp(−θ|kΔ|) = φ^|k| with φ = e^{−θΔ}",
+   "evidence": "This holds only for 0 < φ < 1; a sampled OU process can never have φ < 0. The prototype treats AR −0.85 as a separate mechanism, so its code is unaffected. However, the §2.1 row with covariance a^|t−s| is OU only when a > 0.",
+   "fix": "Add 'for a positive coefficient' at line 206 and in the §2.1 row."
+  }
+ ],
+ "new_propositions": [
+  {
+   "statement": "KernelSynth (Chronos Algorithm 2) is a finite mixture of zero-mean Gaussians. Its bank holds B fixed kernels; it draws up to J=5 of them, combines them with random + or ×, and samples a zero-mean GP prior. The number of components is at most Σ_{j=1}^{5} B^j·2^{j−1}: 635,799,615 for B=33 and 737,817,034 for B=34. Its squared-loss Bayes predictor on raw windows is therefore the §5 GMR m(x), computable per window by enumerating or importance-sampling kernel programs.",
+   "proof_status": "proved by construction from static code reading; count computed exactly (check D)",
+   "notes": "Chronos applies mean scaling and quantisation and also trains on TSMixup and real data, so a reference for Chronos must be scale-equivariant. There are fewer distinct covariances than K."
+  },
+  {
+   "statement": "Five prototype mechanisms have exact linear-Gaussian state-space forms: white; AR ±0.85; periodic as a 2-state rotation with Q=0; linear trend as a static 2-state model with H_t=[1, t/(L−1)]. For these, the document's w_k(x) and m_k(x) equal Magill's (1965) Kalman-filter-bank (MMAE) weights and predictions. The cost is O(K·L·d³) with d≤2, instead of Θ(K·L²) quadratic features.",
+   "proof_status": "proved (the Kalman filter computes the exact Gaussian conditional, and the prediction-error decomposition equals the joint log-density); confirmed numerically: ≤6.1e-12 (log-likelihood), ≤1.0e-13 (predictions), 2.0e-14 (weights), n=20,000",
+   "notes": "RBF and cos×RBF need approximate state-space forms (Hartikainen & Särkkä 2010). This gives a concrete route for R07."
+  },
+  {
+   "statement": "The §7.1 identity R(ĝ) = R_lin + (‖b̂ + Âμ̄_x − μ̄_y‖² + tr[(Â−A)C̄(Â−A)ᵀ])/M holds for every joint law of (x, y) with finite second moments and C̄ ≻ 0, not only for Gaussian mixtures.",
+   "proof_status": "proved: the normal equations make the residual orthogonal to every affine function; exact check on a discrete non-Gaussian law gives relative error 4.3e-16",
+   "notes": "This is the classical random-design OLS excess-risk identity (Hsu, Kakade & Zhang 2012)."
+  },
+  {
+   "statement": "In the prototype prior, with labels available, replace the ID-supervised logistic gate with a generative plug-in QDA gate, keeping the same per-mechanism OLS experts. The approximation term E‖g−m‖²/M falls from 0.004181 to 0.002796, a 33% reduction.",
+   "proof_status": "numerically supported: one paired training set, 200,000 test windows, paired difference 0.001385 ± 0.000034; a zero-mean generative plug-in gives 0.0025-0.0029 over 4 further training seeds. Consistent with Efron (1975), which is proved for two-class LDA; not proved here for seven-class QDA.",
+   "notes": "This is the textbook explanation of the RSI result that the plug-in beats ID supervision."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/verification/literature/prior_art_checks.log"
+}

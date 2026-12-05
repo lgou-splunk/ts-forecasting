@@ -1,0 +1,6 @@
+06:22:55 (e) 2k tanh/adam n=24000 s=0: excess=0.05659+-0.00049 approx=0.05575 {'n_iter': 169, 'seconds': 5.5}
+06:23:07 (e) 20k relu/adam n=24000 s=0: excess=0.04658+-0.00046 approx=0.04582 {'n_iter': 44, 'seconds': 10.4}
+06:23:14 (e) 2k tanh/adam n=24000 s=1: excess=0.05681+-0.00049 approx=0.05626 {'n_iter': 114, 'seconds': 7.0}
+06:23:27 (e) 20k relu/adam n=24000 s=1: excess=0.04815+-0.00047 approx=0.04775 {'n_iter': 44, 'seconds': 11.8}
+06:23:35 (e) 2k tanh/adam n=24000 s=2: excess=0.05660+-0.00049 approx=0.05566 {'n_iter': 125, 'seconds': 7.4}
+06:23:47 (e) 20k relu/adam n=24000 s=2: excess=0.04971+-0.00049 approx=0.04885 {'n_iter': 40, 'seconds': 11.0}

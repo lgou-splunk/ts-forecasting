@@ -1,0 +1,44 @@
+=== Machine (user question: where do CPU/memory computations run?) ===
+cpu=Intel(R) Xeon(R) Processor @ 2.10GHz; logical CPUs=4; 'hypervisor' cpu flag=True; kernel=6.18.44-fc-v1252; firecracker-init in kernel cmdline=True; MemTotal=16473424 kB; NVIDIA GPU device present=False; loadavg now=(6.62109375, 7.25341796875, 5.47216796875)
+verifier scripts with network code (requests/urllib/http/socket): []
+
+=== Verifier claim vs independent re-computation ===
+01             | C1 vs shipped file                                         | verifier: equal modulo 1 trailing newline    | check: equal after rstrip=True, len 17526 vs 17525
+01             | sec-10 numbers vs JSON                                     | verifier: 25/25                              | check: 25/25
+01             | doc-stream retrain == artifact                             | verifier: bit-for-bit, 624 it                | check: gate 0 experts 0 linear 0; it=624
+04             | posterior indep. (Cholesky) vs code, log-space, 20k        | verifier: 1.0e-12 (gate), 2.8e-12 (scipy)    | check: 5.7e-13 (gate), 8.0e-13 (code)
+04             | SE calibration SD/SE (gated, paired, Bayes-int)            | verifier: 1.19, 0.99, 0.96 (40 sets)         | check: 0.964, 0.943, 1.032 (120 sets, boot SE ~0.055)
+05             | P(detect) oracle-row=Bayes-mean bug (6 SE, doc SEs)        | verifier: passes (err/tol 0.50)              | check: 0.040
+05             | P(detect) 7.1 penalty dropped / x20                        | verifier: passes                             | check: 2.6e-09 / 1.8e-04
+05             | P(detect) data noise 0.12 (oracle row)                     | verifier: passes every assertion (doc seed)  | check: 0.348
+07             | white control: variance assertion catches S w/o noise      | verifier: 'equally trivial'                  | check: passes with bug? False (i.e. bug caught)
+09             | reload predict_from_saved max|diff| (all 20k rows)         | verifier: 0.0 on 7 examples                  | check: 0.0 gated, 0.0 linear
+10             | paired gated-Bayes on doc 20k test                         | verifier: 0.003809 +- 0.000507               | check: 0.003809 +- 0.000507
+11             | missing-regulariser directional error                      | verifier: 7.2e-8 (< 1e-7)                    | check: 7.19e-08 (analytic from rng(91))
+12             | prototype stop vs gmax~1e-8 continuation: d approx         | verifier: <= +7e-6                           | check: -8.8e-07 +- 5.1e-07 (independent rep0); from-zero restart diff -8.7e-10
+13             | 24k replicate mean +- sd: gated_minus_bayes                | verifier: 0.0040494 +- 0.0002 (20)           | check: 0.0041833 +- 0.00024 (6 indep.), Welch z +1.23
+13             | 24k replicate mean +- sd: approx_term                      | verifier: 0.0040371 +- 0.00019 (20)          | check: 0.0042106 +- 0.0002 (6 indep.), Welch z +1.92
+13             | 24k replicate mean +- sd: gate_KL                          | verifier: 0.020507 +- 0.001 (20)             | check: 0.020319 +- 0.00046 (6 indep.), Welch z -0.64
+13             | 24k replicate mean +- sd: expert_err_true_gate             | verifier: 0.002333 +- 0.00017 (20)           | check: 0.0023719 +- 0.00014 (6 indep.), Welch z +0.58
+13             | 24k replicate mean +- sd: gate_err_true_experts            | verifier: 0.0016949 +- 0.0001 (20)           | check: 0.001796 +- 0.00011 (6 indep.), Welch z +2.03
+13             | 24k replicate mean +- sd: hard_minus_bayes                 | verifier: 0.012918 +- 0.00038 (20)           | check: 0.013079 +- 0.00025 (6 indep.), Welch z +1.20
+13             | 24k replicate mean +- sd: linear_penalty_7_1               | verifier: 0.00062875 +- 0.0001 (20)          | check: 0.00067826 +- 9.7e-05 (6 indep.), Welch z +1.09
+13             | 24k replicate mean +- sd: iterations                       | verifier: 613.3 +- 27 (20)                   | check: 601.83 +- 30 (6 indep.), Welch z -0.84
+14             | sandwich constant c (penalty ~ c/n)                        | verifier: 16.25 (MC)                         | check: 16.216 (exact Isserlis)
+14/15          | n=3000: penalty/(c/n); expert excess/theory (200 reps)     | verifier: 1.043; 0.956 (5 reps)              | check: 0.9977 (z -0.2); 1.0024 (z +0.4)
+14/15          | n=6000: penalty/(c/n); expert excess/theory (200 reps)     | verifier: 0.892; 0.952 (5 reps)              | check: 1.0157 (z +1.4); 1.0131 (z +2.1)
+14/15          | n=12000: penalty/(c/n); expert excess/theory (200 reps)    | verifier: 1.007; 0.975 (5 reps)              | check: 1.0045 (z +0.4); 0.9955 (z -0.8)
+14/15          | n=24000: penalty/(c/n); expert excess/theory (200 reps)    | verifier: 0.931; 0.978 (20 reps)             | check: 1.0046 (z +0.5); 1.0059 (z +0.9)
+14/15          | n=48000: penalty/(c/n); expert excess/theory (200 reps)    | verifier: 1.011; 0.973 (5 reps)              | check: 0.9916 (z -0.8); 1.0059 (z +0.9)
+14/15          | n=96000: penalty/(c/n); expert excess/theory (200 reps)    | verifier: 0.998; 0.939 (5 reps)              | check: 1.0111 (z +1.0); 0.9984 (z -0.3)
+16             | MAP - Bayes; Bayes - oracle; MAP accuracy                  | verifier: 0.00771; 0.02090; 0.862            | check: 0.00778; 0.02029; 0.863
+17             | id-cost share RBF+locper+AR+; ARpos->RBF                   | verifier: 66%; 18.4%                         | check: 65.9%; 18.0%
+18             | best simple per-series baseline                            | verifier: local AR(2) OLS 0.881              | check: YW_AR4 0.7255 (OLS AR2 0.8968)
+18             | Bayes advantage over best simple baseline                  | verifier: +0.273                             | check: +0.1171 +- 0.0008
+18             | YW-AR4 vs analytic best linear / label-oracle simple       | verifier: 0.7736 / 0.728                     | check: 0.7255 vs 0.7739
+18             | generic ML-II GP (RBF / Matern grids, not true bank)       | verifier: not run                            | check: 0.9478 / 0.9696
+18             | ID-free MLP (24k train, 19.7k params)                      | verifier: not run                            | check: 0.6561 (Bayes +0.0477)
+19             | white: E||m||^2/M; MSE(m)-MSE(0)                           | verifier: 0.00931; 0.00948                   | check: 0.00940; 0.00958
+19             | KL(white||AR+-) nats                                       | verifier: 13.2                               | check: 13.199
+19             | doc student on white; its white expert exact               | verifier: 0.0157; (0.0054 = 24k mean)        | check: 0.01563; 0.00459 (doc model)
+20             | exact-solution non-zero parameters                         | verifier: 822 + 896 = 1718                   | check: gate 790 (white ref) / 749 (min) + experts 736

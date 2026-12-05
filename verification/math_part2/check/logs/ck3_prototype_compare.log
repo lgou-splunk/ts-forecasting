@@ -1,0 +1,52 @@
+================================================================================================
+CK3-a  prototype bank and bayes_prediction vs independent implementation
+================================================================================================
+   max|covariance_proto - covariance_mine| = 1.81e-15
+   max|A_proto - A_mine| = 1.57e-14
+   max|S_proto - S_mine| = 9.99e-16
+   max|precision_proto - precision_mine| = 5.73e-14
+   max|logdet_proto - logdet_mine| = 1.07e-14
+   on 200000 shared histories (incl. 25k heavy-tailed off-distribution):
+   max|dm| = 3.38e-14, max|dVdiag| = 3.60e-14, max|dw| = 2.35e-14, max|dexperts| = 2.56e-12; max|m| = 4.4
+
+================================================================================================
+CK3-b  exact_gate_coefficients (doc line 581 check) vs independent posterior
+================================================================================================
+   linear rows of the analytic gate all zero: True; max|w_quadgate - w_mine| on 200000 histories = 3.14e-14
+   static: pattern_bank items carry no mean; posterior(), bayes_prediction(), sample(), the mixture
+   covariance (line 193) and the 7.1 penalty (d = intercept) are the mu_k = 0 specialisation.
+
+================================================================================================
+CK3-c  prototype test set regenerated with its own sampler (seed 20261204)
+================================================================================================
+   zero_mean_baseline                       MSE 1.0516999725366980 (reported 1.0516999725366980; |diff| 0.0e+00)
+   analytic_best_linear                     MSE 0.7707547106399280 (reported 0.7707547106399280; |diff| 0.0e+00)
+   trained_linear                           MSE 0.7713638634037070 (reported 0.7713638634037070; |diff| 0.0e+00)
+   analytic_Bayes_mixture                   MSE 0.6023532811101708 (reported 0.6023532811101708; |diff| 0.0e+00)
+   trained_quadratic_gate_linear_experts    MSE 0.6061627454335415 (reported 0.6061627454335415; |diff| 0.0e+00)
+   oracle_with_component_ID                 MSE 0.5824816382879648 (reported 0.5824816382879650; |diff| 1.1e-16)
+   history integral mean trV/M = 0.6099048003969646 +- 0.002452 (reported 0.6099048003969645)
+   on these histories: realized Bayes MSE - trV/M = -0.007552 +- 0.004047
+   paired MSE(trained_quadratic_ga) - MSE(analytic_Bayes_mixtu) = +0.003809 +- 0.000507
+   paired MSE(analytic_Bayes_mixtu) - MSE(oracle_with_componen) = +0.019872 +- 0.001092
+   approximation term on test histories, trained_quadratic_gate: 0.004081 +- 0.000113
+   approximation term on test histories, trained_linear        : 0.168768 +- 0.001442
+
+================================================================================================
+CK3-d  doc line 587: reloaded saved model vs saved forecast examples
+================================================================================================
+   max|predict_from_saved - forecast_examples['trained']| = 0.0e+00 (n = 7 examples)
+
+================================================================================================
+CK3-e  retraining with the zero-mean structural zeros imposed (finding 10 recommendation)
+================================================================================================
+   unconstrained retrain reproduces the saved gate: max|W - W_saved| = 0.0e+00 (624 iterations, 28s)
+   constrained gate (137 features): 675 iterations, CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH, 48s
+   population approximation term E||g - m||^2/M on 1400000 fresh stratified histories (seed 8642):
+     saved                                                   0.004212 +- 0.000014; paired vs saved +0.00e+00 +- 0.0e+00 (+0.0%)
+     saved, post-hoc zeroed                                  0.003877 +- 0.000013; paired vs saved -3.36e-04 +- 5.0e-06 (-8.0%)
+     retrained: constrained gate + intercept-free experts    0.003848 +- 0.000013; paired vs saved -3.64e-04 +- 5.2e-06 (-8.6%)
+     retrained: constrained gate + saved experts             0.004017 +- 0.000013; paired vs saved -1.95e-04 +- 5.2e-06 (-4.6%)
+     saved gate + intercept-free experts                     0.004053 +- 0.000014; paired vs saved -1.60e-04 +- 8.3e-07 (-3.8%)
+
+   elapsed 109s

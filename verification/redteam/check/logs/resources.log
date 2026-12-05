@@ -1,0 +1,7 @@
+c02_misspec_indep            status   0  wall     5.9 s  cpu    11.1 s  peakRSS    208 MB  load 1.09
+c03_sweep_spotcheck          status   0  wall     3.7 s  cpu     7.2 s  peakRSS    136 MB  load 1.09
+c04_scale_spotcheck          status   0  wall     1.7 s  cpu     3.3 s  peakRSS    104 MB  load 1.24
+c05_mre_check                status   0  wall     5.7 s  cpu     7.6 s  peakRSS    515 MB  load 1.31
+c06_exact_checks             status   0  wall     2.1 s  cpu     3.2 s  peakRSS    297 MB  load 1.31
+c07_etth1_indep              status   0  wall     0.7 s  cpu     1.2 s  peakRSS     92 MB  load 1.44
+c08_snr_mismatch             status   0  wall     1.0 s  cpu     1.7 s  peakRSS    123 MB  load 1.44

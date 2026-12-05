@@ -1,0 +1,35 @@
+=== A7 quadrature
+E[w1(x)] = 0.500000000000 (should be 1/2)
+Bayes gain G = Var(E[y|x]) = E[m(x)^2] = 0.170858702311 (scipy) / 0.170858702311229 (mpmath, 30 dps)
+identifiability-cost term J = E[w1(1-w1)(5x/4)^2] = 0.454141297689;  G + J = 0.625000000000 (must equal Var(y)-sigma^2 = 5/8)
+sigma^2=0.1: R_0 = R_lin = 0.725000, R_Bayes = sigma^2 + J = 0.554141, gain = 0.170859, relative gain = 23.5667%
+sigma^2=1.0: R_0 = R_lin = 1.625000, R_Bayes = sigma^2 + J = 1.454141, gain = 0.170859, relative gain = 10.5144%
+exact: E[xy] = 0, E[x^3 y] = -9/2;  best predictor in span(x, x^3) has gain 135/1516 = 0.089050 = 52.1% of the Bayes gain
+
+=== A7 Monte Carlo (N = 4,000,000 per sigma^2, 4 chunks of 1e6; SE = iid standard error)
+sigma^2 = 0.1:
+  E[xy] = -0.00023 +- 0.00090   (claim 0)
+  E[y^2] = R_0 = R_lin = 0.72496 +- 0.00061   (exact 0.72500)
+  E[(y-m(x))^2] = R_Bayes = 0.55399 +- 0.00058   (quadrature 0.55414)
+  gain, paired estimator E[y^2-(y-m)^2] = 0.17097 +- 0.00032; Rao-Blackwell E[m(x)^2] = 0.17090 +- 0.00012   (quadrature 0.17086)
+  relative gain over best linear (=0) predictor: 23.5726% +- 0.0168%
+  E[w1(x)] = 0.50000 +- 0.00010 (claim 1/2)
+  binned check E[y - m(x) | x in bin] over 40 quantile bins: max|z| = 2.01, chi2 = 34.6 on 40 df (p = 0.710)
+  same bins, E[y | bin] vs linear predictor 0: max|z| = 549.9 (rejects 'no gain')
+  held-out gain of OLS on (x, x^3): 0.08923 +- 0.00036 (exact population 0.08905)
+sigma^2 = 1.0:
+  E[xy] = +0.00246 +- 0.00117   (claim 0)
+  E[y^2] = R_0 = R_lin = 1.62656 +- 0.00120   (exact 1.62500)
+  E[(y-m(x))^2] = R_Bayes = 1.45502 +- 0.00112   (quadrature 1.45414)
+  gain, paired estimator E[y^2-(y-m)^2] = 0.17154 +- 0.00051; Rao-Blackwell E[m(x)^2] = 0.17057 +- 0.00012   (quadrature 0.17086)
+  relative gain over best linear (=0) predictor: 10.4965% +- 0.0075%
+  E[w1(x)] = 0.50006 +- 0.00010 (claim 1/2)
+  binned check E[y - m(x) | x in bin] over 40 quantile bins: max|z| = 2.29, chi2 = 45.7 on 40 df (p = 0.246)
+  same bins, E[y | bin] vs linear predictor 0: max|z| = 280.6 (rejects 'no gain')
+  held-out gain of OLS on (x, x^3): 0.08941 +- 0.00051 (exact population 0.08905)
+
+pooled Rao-Blackwell estimate of G with N = 20,000,000 (fresh stream): 0.170812 +- 0.000054 (quadrature 0.170859, z = -0.86)
+
+=== Fixed joint Gaussian: gain = tr(B C^+ B^T) > 0  <=>  B != 0  (C may be singular)
+2000 random rank-deficient joint covariances: max ||C C^+ B^T - B^T|| (rel) = 6.73e-11 (range(B^T) in range(C)); min over 2000 cases with B!=0 of gain*||C||_2/||B||_F^2 = 1.0000 (>= 1 proves gain>0)
+singular-C example x=(u,u,v), y=0.5u-0.3v+0.2e: tr(B C^+ B^T) = 0.340000 (exact 0.34); MC residual MSE 0.04003 +- 0.00006 vs D - B C^+ B^T = 0.04000

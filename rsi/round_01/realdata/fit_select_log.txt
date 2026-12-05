@@ -1,0 +1,146 @@
+[    0.3s] ETTh1 train windows (60319, 16) val windows (20111, 16)
+[   10.7s] ETTh1 EB done: proto f uniform 5.3017 EB 6.2503 library EB 6.4483 kkt -1.2212453270876722e-15 6.98752167238581e-12 1.1000289568130484e-10
+[   23.5s] ETTh1 MLP (32, 32) epochs 117 sec 12.7
+[   49.6s] ETTh1 MLP (128, 128) epochs 73 sec 26.2
+[   51.6s] ETTh1 val MSE {'a_last_value': 0.9499, 'b_history_mean': 1.0252, 'c_drift': 1.7742, 'd_ols[int]': 0.4738, 'd_ols[noint]': 0.4738, 'd2_mlp(32, 32)': 0.4363, 'd2_mlp(128, 128)': 0.4294, 'e_revin_proto_bayes': 0.7331, 'e2_revin_proto_student': 0.7391, 'f_haar_proto_uniform': 0.6376, 'g_haar_proto_EB': 0.6091, 'hA_lib_EB_dataset': 0.6389, 'hB_lib_EB_series': 0.6345, 'h0_lib_uniform': 0.8658, 'hD4_lib_top4_EB': 0.6398, 'hD8_lib_top8_EB': 0.6389, 'hD12_lib_top12_EB': 0.6389, 'hD16_lib_top16_EB': 0.6389}
+[   51.7s] ETTh2 train windows (60319, 16) val windows (20111, 16)
+[   62.9s] ETTh2 EB done: proto f uniform 3.9523 EB 4.5699 library EB 5.2084 kkt 3.4929836800756675e-12 8.784328819899656e-11 6.483140690960454e-10
+[   68.3s] ETTh2 MLP (32, 32) epochs 43 sec 5.2
+[   93.3s] ETTh2 MLP (128, 128) epochs 59 sec 25.1
+[   95.2s] ETTh2 val MSE {'a_last_value': 0.1572, 'b_history_mean': 0.1476, 'c_drift': 0.2552, 'd_ols[int]': 0.1148, 'd_ols[noint]': 0.1148, 'd2_mlp(32, 32)': 0.1082, 'd2_mlp(128, 128)': 0.1147, 'e_revin_proto_bayes': 0.1261, 'e2_revin_proto_student': 0.1274, 'f_haar_proto_uniform': 0.1288, 'g_haar_proto_EB': 0.124, 'hA_lib_EB_dataset': 0.12, 'hB_lib_EB_series': 0.1196, 'h0_lib_uniform': 0.1383, 'hD4_lib_top4_EB': 0.1166, 'hD8_lib_top8_EB': 0.12, 'hD12_lib_top12_EB': 0.12, 'hD16_lib_top16_EB': 0.12}
+[   95.5s] ETTm1 train windows (241759, 16) val windows (80591, 16)
+[  123.7s] ETTm1 EB done: proto f uniform 4.9281 EB 5.6433 library EB 6.0828 kkt 1.0436096431476471e-14 3.1239721920428565e-10 7.648727207154593e-09
+[  148.3s] ETTm1 MLP (32, 32) epochs 104 sec 24.2
+[  204.0s] ETTm1 MLP (128, 128) epochs 56 sec 55.7
+[  212.2s] ETTm1 val MSE {'a_last_value': 0.2003, 'b_history_mean': 0.488, 'c_drift': 0.2593, 'd_ols[int]': 0.1965, 'd_ols[noint]': 0.1965, 'd2_mlp(32, 32)': 0.1891, 'd2_mlp(128, 128)': 0.1932, 'e_revin_proto_bayes': 0.3529, 'e2_revin_proto_student': 0.3603, 'f_haar_proto_uniform': 0.3153, 'g_haar_proto_EB': 0.3221, 'hA_lib_EB_dataset': 0.1942, 'hB_lib_EB_series': 0.1953, 'h0_lib_uniform': 0.2046, 'hD4_lib_top4_EB': 0.2033, 'hD8_lib_top8_EB': 0.1993, 'hD12_lib_top12_EB': 0.1942, 'hD16_lib_top16_EB': 0.1942}
+[  212.4s] ETTm2 train windows (241759, 16) val windows (80591, 16)
+[  248.2s] ETTm2 EB done: proto f uniform 4.424 EB 5.0451 library EB 5.9591 kkt 1.176836406102666e-14 7.414708846908979e-10 4.8022768657229875e-06
+[  257.3s] ETTm2 MLP (32, 32) epochs 36 sec 8.6
+[  280.5s] ETTm2 MLP (128, 128) epochs 28 sec 23.2
+[  286.3s] ETTm2 val MSE {'a_last_value': 0.0779, 'b_history_mean': 0.0875, 'c_drift': 0.1131, 'd_ols[int]': 0.0674, 'd_ols[noint]': 0.0674, 'd2_mlp(32, 32)': 0.0648, 'd2_mlp(128, 128)': 0.0655, 'e_revin_proto_bayes': 0.074, 'e2_revin_proto_student': 0.0748, 'f_haar_proto_uniform': 0.0724, 'g_haar_proto_EB': 0.0711, 'hA_lib_EB_dataset': 0.0693, 'hB_lib_EB_series': 0.0636, 'h0_lib_uniform': 0.0717, 'hD4_lib_top4_EB': 0.0704, 'hD8_lib_top8_EB': 0.0702, 'hD12_lib_top12_EB': 0.0695, 'hD16_lib_top16_EB': 0.0693}
+[  315.5s] selection {'d_ols': 'd_ols[int]', 'd2_mlp': 'd2_mlp(32, 32)', 'h': 'hB_lib_EB_series'}
+[  315.5s] {
+ "a_last_value": {
+  "mse": 0.3463521237122236,
+  "mse_se": 0.02599174014357602
+ },
+ "b_history_mean": {
+  "mse": 0.4370485090191861,
+  "mse_se": 0.03713208404940457
+ },
+ "c_drift": {
+  "mse": 0.6004459391452195,
+  "mse_se": 0.04805858270816856
+ },
+ "d_ols[int]": {
+  "mse": 0.21312004659815134,
+  "mse_se": 0.012689039791828149
+ },
+ "d_ols[noint]": {
+  "mse": 0.21312025186701072,
+  "mse_se": 0.012689343031196941
+ },
+ "d2_mlp(32, 32)": {
+  "mse": 0.1995853728269706,
+  "mse_se": 0.012403606827569387
+ },
+ "d2_mlp(128, 128)": {
+  "mse": 0.2006850136863473,
+  "mse_se": 0.012321574135030456
+ },
+ "e_revin_proto_bayes": {
+  "mse": 0.3215276380059926,
+  "mse_se": 0.02480628709663015
+ },
+ "e2_revin_proto_student": {
+  "mse": 0.3253841382288567,
+  "mse_se": 0.025041826816127606
+ },
+ "f_haar_proto_uniform": {
+  "mse": 0.2885002906609042,
+  "mse_se": 0.020617647864690166
+ },
+ "g_haar_proto_EB": {
+  "mse": 0.281568139812047,
+  "mse_se": 0.020760618146104495
+ },
+ "hA_lib_EB_dataset": {
+  "mse": 0.2556074386651079,
+  "mse_se": 0.016557953892328572
+ },
+ "hB_lib_EB_series": {
+  "mse": 0.25327543571921723,
+  "mse_se": 0.016164652541517156
+ },
+ "h0_lib_uniform": {
+  "mse": 0.32010078444730433,
+  "mse_se": 0.021111043691223064
+ },
+ "hD4_lib_top4_EB": {
+  "mse": 0.25753098534899466,
+  "mse_se": 0.016995960241104193
+ },
+ "hD8_lib_top8_EB": {
+  "mse": 0.2570877241739438,
+  "mse_se": 0.016867863982295506
+ },
+ "hD12_lib_top12_EB": {
+  "mse": 0.2556449286982367,
+  "mse_se": 0.016561930468463926
+ },
+ "hD16_lib_top16_EB": {
+  "mse": 0.25560743868275476,
+  "mse_se": 0.016557953892240015
+ },
+ "hC_lib_EB_global": {
+  "mse": 0.32099001280123846,
+  "mse_se": 0.021697477331645263
+ }
+}
+[  315.5s] {
+ "g_haar_proto_EB - f_haar_proto_uniform": {
+  "diff": -0.006932150848857257,
+  "se": 0.0008294832535656472,
+  "t": -8.35719204584114
+ },
+ "hB_lib_EB_series - f_haar_proto_uniform": {
+  "diff": -0.035224854941687,
+  "se": 0.005763135757867653,
+  "t": -6.1120987638715825
+ },
+ "hB_lib_EB_series - g_haar_proto_EB": {
+  "diff": -0.028292704092829742,
+  "se": 0.006001896701947757,
+  "t": -4.713960519121912
+ },
+ "f_haar_proto_uniform - e_revin_proto_bayes": {
+  "diff": -0.0330273473450884,
+  "se": 0.004461784174796354,
+  "t": -7.402273631174874
+ },
+ "hB_lib_EB_series - d_ols[int]": {
+  "diff": 0.04015538912106585,
+  "se": 0.004657676550133895,
+  "t": 8.621334841276493
+ },
+ "hB_lib_EB_series - a_last_value": {
+  "diff": -0.0930766879930065,
+  "se": 0.010848835699534046,
+  "t": -8.579417236174395
+ },
+ "d_ols[int] - a_last_value": {
+  "diff": -0.13323207711407234,
+  "se": 0.014345520979374712,
+  "t": -9.28736414004252
+ },
+ "h0_lib_uniform - f_haar_proto_uniform": {
+  "diff": 0.03160049378640017,
+  "se": 0.0056729858388727804,
+  "t": 5.570345966645172
+ },
+ "hB_lib_EB_series - h0_lib_uniform": {
+  "diff": -0.06682534872808717,
+  "se": 0.0053260559277641065,
+  "t": -12.546873265024207
+ }
+}

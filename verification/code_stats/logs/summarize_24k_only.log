@@ -1,0 +1,23 @@
+theory constants: linear E[pen]*n ~= 16.253 (sandwich; homoscedastic formula would give 13.157); gate E[KL]*n ~= 459.0
+
+per-n summary (mean +- sd over seeds):
+ n= 24000 seeds=20 conv(ftol)=20 maxiter=0
+     gated_minus_bayes                        0.00404945 +- 0.0001971  [0.00374815, 0.00450787]
+     approx_term                              0.00403705 +- 0.0001877  [0.00366675, 0.00442128]
+     gate_KL                                  0.0205073 +- 0.001015  [0.018886, 0.0223771]
+     approx_true_gate_learned_experts         0.00233302 +- 0.0001681  [0.0020659, 0.00270906]
+     approx_learned_gate_true_experts         0.00169488 +- 0.0001014  [0.00151166, 0.00195314]
+     expert_oracle_routing_excess_exact       0.00286956 +- 0.0002162  [0.00254137, 0.00331568]
+     linear_penalty_7_1                       0.000628751 +- 9.99e-05  [0.000459223, 0.000787212]
+     hard_student_minus_bayes                 0.0129181 +- 0.0003838  [0.012081, 0.0139532]
+     gate_iterations                          613.3 +- 27.2823444  [533, 652]
+     theory: linear pen 0.000677202; expert oracle-routing 0.00293556; gate KL 0.019125
+
+document's trained model (artifact) vs 24k replicates on the common test set:
+   gated_minus_bayes      doc 0.00404188  replicates 0.00404945 +- 0.000197  z=-0.04  rank 11/20
+   approx_term            doc 0.00421488  replicates 0.00403705 +- 0.000188  z=+0.95  rank 16/20
+   gate_KL                doc 0.0194714  replicates 0.0205073 +- 0.00102  z=-1.02  rank 3/20
+   linear_penalty_7_1     doc 0.000687962  replicates 0.000628751 +- 9.99e-05  z=+0.59  rank 13/20
+   gate_iterations        doc 624  replicates 613.3 +- 27.3  z=+0.39  rank 12/20
+doc seed re-trained here (2 BLAS threads) vs artifact: {'approx': [0.0042148757731395765, 0.0042148757731395765], 'iterations': [624, 624], 'linear_penalty': [0.0006879620332701299, 0.0006879620332701299]}
+wrote results/summary.json

@@ -1,0 +1,20 @@
+rep0         gated-Bayes 0.00400 +- 0.00016 approx 0.00400 +- 0.00003 KL 0.0200 TG 0.00237 TE 0.00167 hard 0.0130 linpen 0.000621 lintest 0.000677 +- 0.000046 it 563 gmax 4.8e-05
+rep1         gated-Bayes 0.00429 +- 0.00017 approx 0.00448 +- 0.00004 KL 0.0210 TG 0.00253 TE 0.00186 hard 0.0130 linpen 0.000857 lintest 0.000810 +- 0.000062 it 638 gmax 2.6e-05
+rep2         gated-Bayes 0.00397 +- 0.00017 approx 0.00427 +- 0.00004 KL 0.0205 TG 0.00248 TE 0.00177 hard 0.0130 linpen 0.000635 lintest 0.000564 +- 0.000045 it 602 gmax 3.7e-05
+rep3         gated-Bayes 0.00461 +- 0.00017 approx 0.00436 +- 0.00005 KL 0.0203 TG 0.00233 TE 0.00198 hard 0.0136 linpen 0.000602 lintest 0.000564 +- 0.000048 it 612 gmax 2.7e-05
+rep4         gated-Bayes 0.00403 +- 0.00016 approx 0.00400 +- 0.00004 KL 0.0205 TG 0.00214 TE 0.00175 hard 0.0129 linpen 0.000632 lintest 0.000603 +- 0.000048 it 570 gmax 6.7e-05
+rep5         gated-Bayes 0.00422 +- 0.00016 approx 0.00416 +- 0.00004 KL 0.0196 TG 0.00237 TE 0.00175 hard 0.0130 linpen 0.000723 lintest 0.000789 +- 0.000058 it 626 gmax 3.5e-05
+doc_artifact gated-Bayes 0.00440 +- 0.00016 approx 0.00424 +- 0.00004 KL 0.0197 TG 0.00249 TE 0.00177 hard 0.0131 linpen 0.000688 lintest 0.000746 +- 0.000056 it 624 gmax 6.3e-05
+
+independent replicates (6, own test set) vs verifier's 20 replicates (its common test set):
+   gated_minus_bayes        mine 0.00418325 +- 0.00024 | verifier 0.00404945 +- 0.0002 | Welch z +1.23
+   approx_term              mine 0.00421063 +- 0.0002 | verifier 0.00403705 +- 0.00019 | Welch z +1.92
+   gate_KL                  mine 0.0203194 +- 0.00046 | verifier 0.0205073 +- 0.001 | Welch z -0.64
+   expert_err_true_gate     mine 0.00237189 +- 0.00014 | verifier 0.00233302 +- 0.00017 | Welch z +0.58
+   gate_err_true_experts    mine 0.00179598 +- 0.00011 | verifier 0.00169488 +- 0.0001 | Welch z +2.03
+   hard_minus_bayes         mine 0.0130794 +- 0.00025 | verifier 0.0129181 +- 0.00038 | Welch z +1.20
+   linear_penalty_7_1       mine 0.000678265 +- 9.7e-05 | verifier 0.000628751 +- 0.0001 | Welch z +1.09
+   iterations               mine 601.833 +- 30 | verifier 613.3 +- 27 | Welch z -0.84
+
+document model on the independent test set: gated-Bayes 0.00440 +- 0.00016, approx 0.00424 +- 0.00004, KL 0.0197; Bayes MSE on this set 0.60841 +- 0.00150
+wrote results/check_students.json (9s)

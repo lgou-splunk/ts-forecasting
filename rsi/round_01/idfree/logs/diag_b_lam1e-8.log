@@ -1,1 +1,3 @@
 05:29:33 gmm lam=1e-08: start val_approx=0.00338  best val_approx=0.00338 at it=1  final val_approx=0.04057 train_excess=-0.02863 145s
+05:32:15 truth lam=1e-08: start val_approx=0.00102  best val_approx=0.00102 at it=1  final val_approx=0.04023 train_excess=-0.02842 162s
+05:34:29 rand0 lam=1e-08: start val_approx=0.21002  best val_approx=0.03666 at it=80  final val_approx=0.06111 train_excess=-0.01930 134s

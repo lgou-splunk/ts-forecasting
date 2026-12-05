@@ -1,0 +1,115 @@
+[    0.7s] synthetic single Matern2.5(l=8) {'n_train': 60000, 'n_test': 40000, 'mse_true_prior': 0.5745606939112313, 'mse_learned': 0.5748699758020375, 'diff': 0.00030928189080619986, 'diff_se': 8.227281026146139e-05, 'pi_hat': [1.0], 'iterations': 26}
+[    3.9s] synthetic two: RW+noise(0.3) & proto:periodic {'n_train': 60000, 'n_test': 40000, 'mse_true_prior': 3.100935379365922, 'mse_learned': 3.1018340912916282, 'diff': 0.0008987119257056642, 'diff_se': 0.0005334654806434945, 'pi_hat': [0.398, 0.602], 'iterations': 26}
+[    4.6s] ETTh1 K=1 loglik/window 11.3951 iters 26 sec 0.4 pi [1.]
+[   24.1s] ETTh1 K=2 loglik/window 11.8824 iters 161 sec 19.6 pi [0.736 0.264]
+[   79.3s] ETTh1 K=4 loglik/window 12.8783 iters 182 sec 55.2 pi [0.281 0.275 0.011 0.434]
+[   97.0s] ETTh1 K=8 loglik/window 13.4557 iters 62 sec 17.7 pi [0.122 0.007 0.115 0.181 0.185 0.134 0.147 0.109]
+[   97.5s] ETTh1 iK1series sec 0.5
+[  120.5s] ETTh1 iK2series sec 23.0
+[  173.9s] ETTh1 iK4series sec 53.5
+[  174.0s] ETTh1 {'iK1': 0.4859, 'iK2': 0.4891, 'iK4': 0.4427, 'iK8': 0.4515, 'iK1series': 0.4284, 'iK2series': 0.4241, 'iK4series': 0.414, 'd3_ols_series': 0.4192}
+[  174.6s] ETTh2 K=1 loglik/window 8.1231 iters 26 sec 0.5 pi [1.]
+[  179.4s] ETTh2 K=2 loglik/window 9.9656 iters 28 sec 4.8 pi [0.832 0.168]
+[  198.6s] ETTh2 K=4 loglik/window 12.7794 iters 50 sec 19.1 pi [0.766 0.16  0.051 0.022]
+[  221.4s] ETTh2 K=8 loglik/window 14.5080 iters 50 sec 22.9 pi [0.014 0.236 0.034 0.253 0.264 0.026 0.154 0.019]
+[  222.5s] ETTh2 iK1series sec 1.0
+[  257.7s] ETTh2 iK2series sec 35.2
+[  320.5s] ETTh2 iK4series sec 62.8
+[  320.6s] ETTh2 {'iK1': 0.1179, 'iK2': 0.1079, 'iK4': 0.1077, 'iK8': 0.106, 'iK1series': 0.1047, 'iK2series': 0.1038, 'iK4series': 0.104, 'd3_ols_series': 0.1081}
+[  323.0s] ETTm1 K=1 loglik/window 12.2876 iters 26 sec 1.9 pi [1.]
+[  369.5s] ETTm1 K=2 loglik/window 12.9190 iters 86 sec 46.5 pi [0.73 0.27]
+[  457.3s] ETTm1 K=4 loglik/window 13.4677 iters 104 sec 87.8 pi [0.138 0.132 0.626 0.104]
+[  564.5s] ETTm1 K=8 loglik/window 13.9171 iters 107 sec 107.2 pi [0.058 0.146 0.289 0.044 0.328 0.066 0.003 0.065]
+[  565.7s] ETTm1 iK1series sec 1.2
+[  605.0s] ETTm1 iK2series sec 39.3
+[  728.8s] ETTm1 iK4series sec 123.8
+[  729.0s] ETTm1 {'iK1': 0.1937, 'iK2': 0.2002, 'iK4': 0.195, 'iK8': 0.1972, 'iK1series': 0.188, 'iK2series': 0.1938, 'iK4series': 0.2002, 'd3_ols_series': 0.1839}
+[  730.1s] ETTm2 K=1 loglik/window 10.8362 iters 26 sec 0.8 pi [1.]
+[  739.9s] ETTm2 K=2 loglik/window 11.9914 iters 49 sec 9.9 pi [0.213 0.787]
+[  777.8s] ETTm2 K=4 loglik/window 16.2287 iters 117 sec 37.9 pi [0.178 0.041 0.736 0.045]
+[  816.6s] ETTm2 K=8 loglik/window 17.8143 iters 75 sec 38.7 pi [0.358 0.086 0.019 0.078 0.043 0.035 0.348 0.033]
+[  817.5s] ETTm2 iK1series sec 1.0
+[  841.2s] ETTm2 iK2series sec 23.7
+[  919.5s] ETTm2 iK4series sec 78.2
+[  919.7s] ETTm2 {'iK1': 0.0916, 'iK2': 0.0696, 'iK4': 0.0694, 'iK8': 0.069, 'iK1series': 0.0636, 'iK2series': 0.0639, 'iK4series': 0.0643, 'd3_ols_series': 0.0636}
+[  920.6s] {
+ "synthetic_check": {
+  "single Matern2.5(l=8)": {
+   "n_train": 60000,
+   "n_test": 40000,
+   "mse_true_prior": 0.5745606939112313,
+   "mse_learned": 0.5748699758020375,
+   "diff": 0.00030928189080619986,
+   "diff_se": 8.227281026146139e-05,
+   "pi_hat": [
+    1.0
+   ],
+   "iterations": 26
+  },
+  "two: RW+noise(0.3) & proto:periodic": {
+   "n_train": 60000,
+   "n_test": 40000,
+   "mse_true_prior": 3.100935379365922,
+   "mse_learned": 3.1018340912916282,
+   "diff": 0.0008987119257056642,
+   "diff_se": 0.0005334654806434945,
+   "pi_hat": [
+    0.398,
+    0.602
+   ],
+   "iterations": 26
+  }
+ },
+ "DECISION_LOG": [
+  "1. a-h and their selection rules declared before any real-data fit (rd_fit_select.py).",
+  "2. After validation of a-h: OLS (equivariant, linear) beat every closed-form bank; added family i (learned mechanisms, candidates iK1,iK2,iK4,iK8,iK1series).",
+  "3. After validation of step 2: iK1series won; added per-series OLS baseline d3 (attribution) and candidates iK2series,iK4series. No test-split evaluation had been run at any of these steps."
+ ],
+ "val_pooled_mse": {
+  "iK1": 0.22228237378169854,
+  "iK2": 0.21668626777037914,
+  "iK4": 0.20369495829626943,
+  "iK8": 0.2059306327650112,
+  "iK1series": 0.19619197850211592,
+  "iK2series": 0.19636594369792523,
+  "iK4series": 0.19560320425951877,
+  "d3_ols_series": 0.19369678132943682
+ },
+ "chosen": "iK4series",
+ "val_paired iK4series - d_ols[int]": {
+  "diff": -0.017516842338632526,
+  "se": 0.0037516680385325006,
+  "t": -4.669081101718263
+ },
+ "val_paired iK4series - hB_lib_EB_series": {
+  "diff": -0.05767223145969838,
+  "se": 0.0072751422161994,
+  "t": -7.92729952842446
+ },
+ "val_paired iK4series - d2_mlp(32, 32)": {
+  "diff": -0.003982168567451769,
+  "se": 0.0026555875675948306,
+  "t": -1.499543308623946
+ },
+ "val_paired iK4series - d3_ols_series": {
+  "diff": 0.0019064229300819837,
+  "se": 0.0027623946329347034,
+  "t": 0.6901341710386414
+ },
+ "val_paired iK1series - d3_ols_series": {
+  "diff": 0.0024951971726791073,
+  "se": 0.0009586848069682048,
+  "t": 2.602729441984222
+ },
+ "val_paired d3_ols_series - d_ols[int]": {
+  "diff": -0.01942326526871451,
+  "se": 0.0036730217733226913,
+  "t": -5.288088791029361
+ },
+ "val_paired iK1 - d_ols[int]": {
+  "diff": 0.009162327183547196,
+  "se": 0.0009493817264933449,
+  "t": 9.650835831219702
+ },
+ "seconds": 920.5313680171967
+}

@@ -1,0 +1,14 @@
+==============================================================================
+Gate re-test, part g2
+==============================================================================
+  test windows n=100000 (checker seed 777202632)  [1s]
+  Newton reg=1e-05: start f=0.3380183057 |g|max=6.34e-05 -> final f=0.3380159348 |g|max=4.71e-12 after 3 steps [1s]
+  Newton reg=1e-09: start f=0.3316946088 |g|max=7.84e-05 -> final f=0.3310182868 |g|max=9.63e-16 after 5 steps [3s]
+  doc_student (logistic gate + OLS experts)                      0.004194 +- 0.000052   doc minus this: +0.000000 +- 0.000000
+  QDA gate + OLS experts                                         0.002776 +- 0.000011   doc minus this: +0.001417 +- 0.000050
+  true posterior gate + OLS experts                              0.002476 +- 0.000010   doc minus this: +0.001718 +- 0.000051
+  logistic gate + true experts                                   0.001753 +- 0.000051   doc minus this: +0.002440 +- 0.000012
+  QDA gate + true experts                                        0.000308 +- 0.000006   doc minus this: +0.003886 +- 0.000051
+  Newton-converged logistic gate (reg 1e-05) + OLS experts       0.004199 +- 0.000052   doc minus this: -0.000006 +- 0.000001
+  Newton-converged logistic gate (reg 1e-09) + OLS experts       0.004426 +- 0.000059   doc minus this: -0.000232 +- 0.000011
+wrote /home/user/ts-forecasting/verification/literature/check/adv_gate_g2_results.json

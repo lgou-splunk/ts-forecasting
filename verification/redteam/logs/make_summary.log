@@ -1,0 +1,118 @@
+(1) bank-Bayes minus best naive (paired), two independent seeds
+  case                           best naive           diff s1     z1           diff s2     z2  verdict
+  inbank_mixture                     zero   -0.4371±0.0061  -72.2   -0.4369±0.0060  -73.2  better than naive [zero]
+  inbank_white                       zero   +0.0085±0.0006   13.6   +0.0096±0.0006   15.0  WORSE than naive [zero]
+  AR(0.5)                            zero   +0.0220±0.0022   10.0   +0.0202±0.0022    9.2  WORSE than naive [zero]
+  AR(0.95)                           last   +0.0055±0.0047    1.2   -0.0041±0.0047   -0.9  tie/inconclusive [last]
+  RW q=0.1                           last   +0.6520±0.0112   58.2   +0.6578±0.0113   58.2  WORSE than naive [last]
+  RW q=1                             last   +4.8464±0.0775   62.5   +5.1127±0.0794   64.4  WORSE than naive [last]
+  periodic P=7                     SNtrue   +0.1029±0.0016   64.7   +0.1035±0.0016   65.2  WORSE than naive [SNtrue]
+  periodic P=12                    SNtrue   +0.8396±0.0068  122.9   +0.8421±0.0070  120.4  WORSE than naive [SNtrue]
+  chirp 8->7                       SNtrue   +0.0957±0.0022   43.6   +0.0943±0.0022   42.9  WORSE than naive [SNtrue]
+  trend x10 slope                   drift   +0.4158±0.0070   59.8   +0.4112±0.0067   61.1  WORSE than naive [drift]
+  trend+season (sum)                  SN8   +0.3524±0.0045   78.1   +0.3588±0.0046   77.6  WORSE than naive [SN8]
+  random level sd3 + AR+             last   +1.5239±0.0235   64.9   +1.6028±0.0242   66.1  WORSE than naive [last]
+  mult. seasonal (growing amp)        SN8   +0.0356±0.0014   24.9   +0.0391±0.0014   27.2  WORSE than naive [SN8]
+  level shift                        last   +0.9155±0.0159   57.6   +0.9361±0.0172   54.5  WORSE than naive [last]
+  AR+ t3 innovations                 zero   -0.2237±0.0133  -16.8   -0.2083±0.0053  -39.6  better than naive [zero]
+  AR+ t3 obs noise                   zero   -0.2560±0.0051  -50.1   -0.2485±0.0051  -48.3  better than naive [zero]
+  logistic map r=4                   zero   +0.0057±0.0005   11.6   +0.0057±0.0005   11.6  WORSE than naive [zero]
+  SETAR                              zero   -0.1461±0.0052  -28.1   -0.1420±0.0051  -28.0  better than naive [zero]
+  AR+ x5                             zero   -4.1036±0.1070  -38.3   -3.9254±0.1048  -37.5  better than naive [zero]
+  periodic x5                         SN8   +3.7941±0.0493   76.9   +3.8346±0.0499   76.8  WORSE than naive [SN8]
+  RBF x5                             zero   -3.5687±0.1162  -30.7   -3.7408±0.1144  -32.7  better than naive [zero]
+  -> bank-Bayes significantly worse than the best naive baseline in 14/21 cases (both seeds, z>5): ['inbank_white', 'AR(0.5)', 'RW q=0.1', 'RW q=1', 'periodic P=7', 'periodic P=12', 'chirp 8->7', 'trend x10 slope', 'trend+season (sum)', 'random level sd3 + AR+', 'mult. seasonal (growing amp)', 'level shift', 'logistic map r=4', 'periodic x5']
+  -> bank-Bayes worse than its OWN best linear predictor (z>5): ['trend+season (sum)', 'periodic x5']
+
+(2) excess identity (Gaussian / exact-mixture oracle cases)
+  inbank_mixture                 MSE diff   0.0209  E||m-m*||^2/M   0.0207  relative excess over oracle   3.5%  calib 1.01
+  inbank_white                   MSE diff   0.0085  E||m-m*||^2/M   0.0088  relative excess over oracle   0.8%  calib 1.02
+  AR(0.5)                        MSE diff   0.0600  E||m-m*||^2/M   0.0599  relative excess over oracle   5.6%  calib 1.11
+  AR(0.95)                       MSE diff   0.1168  E||m-m*||^2/M   0.1171  relative excess over oracle  23.8%  calib 0.89
+  RW q=0.1                       MSE diff   0.6891  E||m-m*||^2/M   0.7009  relative excess over oracle 114.9%  calib 1.78
+  RW q=1                         MSE diff   4.8568  E||m-m*||^2/M   4.9884  relative excess over oracle 106.5%  calib 10.89
+  periodic P=7                   MSE diff   0.1909  E||m-m*||^2/M   0.1917  relative excess over oracle 169.4%  calib 1.02
+  periodic P=12                  MSE diff   0.9276  E||m-m*||^2/M   0.9266  relative excess over oracle 818.7%  calib 1.34
+  chirp 8->7                     MSE diff   0.2613  E||m-m*||^2/M   0.2617  relative excess over oracle 233.7%  calib 1.51
+  trend x10 slope                MSE diff   0.4181  E||m-m*||^2/M   0.4157  relative excess over oracle 280.7%  calib 1.46
+  trend+season (sum)             MSE diff   0.4579  E||m-m*||^2/M   0.4608  relative excess over oracle 301.6%  calib 1.07
+  random level sd3 + AR+         MSE diff   1.7436  E||m-m*||^2/M   1.7614  relative excess over oracle 182.9%  calib 3.33
+  mult. seasonal (growing amp)   MSE diff   0.3811  E||m-m*||^2/M   0.3810  relative excess over oracle 278.5%  calib 1.86
+  level shift                    MSE diff   0.9877  E||m-m*||^2/M   0.9883  relative excess over oracle 109.1%  calib 3.72
+  AR+ x5                         MSE diff   2.7336  E||m-m*||^2/M   2.7703  relative excess over oracle  13.6%  calib 22.95
+  periodic x5                    MSE diff   6.0014  E||m-m*||^2/M   5.9938  relative excess over oracle 214.4%  calib 11.99
+  RBF x5                         MSE diff   3.3700  E||m-m*||^2/M   3.3051  relative excess over oracle  16.1%  calib 25.29
+
+(3) scale sweep, pooled over the 7 mechanisms (normalised MSE = MSE/c^2)
+  c=0.2: bankBayes 1.0165 | bankLin 0.7755 | RevIN 0.7271 | bankLS 0.7061 | ID-oracle 0.5897 | MAP acc 0.246 | mean max w 0.776 | confidently wrong 0.007 | realised/predicted var 0.26
+  c=0.5: bankBayes 0.7306 | bankLin 0.7755 | RevIN 0.7236 | bankLS 0.7038 | ID-oracle 0.5879 | MAP acc 0.511 | mean max w 0.807 | confidently wrong 0.003 | realised/predicted var 0.45
+  c=1.0: bankBayes 0.6109 | bankLin 0.7744 | RevIN 0.7234 | bankLS 0.7038 | ID-oracle 0.5901 | MAP acc 0.861 | mean max w 0.862 | confidently wrong 0.000 | realised/predicted var 1.00
+  c=2.0: bankBayes 0.6886 | bankLin 0.7753 | RevIN 0.7262 | bankLS 0.7068 | ID-oracle 0.5896 | MAP acc 0.486 | mean max w 0.923 | confidently wrong 0.222 | realised/predicted var 3.29
+  c=5.0: bankBayes 0.7519 | bankLin 0.7720 | RevIN 0.7216 | bankLS 0.7014 | ID-oracle 0.5862 | MAP acc 0.347 | mean max w 0.992 | confidently wrong 0.618 | realised/predicted var 20.05
+  white noise x0.2: bankBayes nMSE 1.3585 vs zero 1.1052 -> +22.9%
+  white noise x0.5: bankBayes nMSE 1.2811 vs zero 1.0942 -> +17.1%
+  white noise x1.0: bankBayes nMSE 1.1115 vs zero 1.1025 -> +0.8%
+
+(4) R09 sweep: points where bank-Bayes is worse than the best naive by > 3 SE
+  AR      -0.95: capture +0.851  bank-best naive -0.1835±0.0330 [AR2] better
+  AR      -0.90: capture +0.953  bank-best naive -0.3274±0.0276 [AR2] better
+  AR      -0.85: capture +0.988  bank-best naive -0.2805±0.0074 [zero] better
+  AR      -0.70: capture +0.568  bank-best naive -0.0617±0.0052 [zero] better
+  AR      -0.50: capture -0.270  bank-best naive +0.0108±0.0031 [zero] WORSE
+  AR      -0.30: capture -1.109  bank-best naive +0.0141±0.0016 [zero] WORSE
+  AR       0.00: capture +nan  bank-best naive +0.0099±0.0009 [zero] WORSE
+  AR       0.30: capture -1.738  bank-best naive +0.0193±0.0018 [zero] WORSE
+  AR       0.50: capture -0.536  bank-best naive +0.0201±0.0032 [zero] WORSE
+  AR       0.70: capture +0.535  bank-best naive -0.0609±0.0054 [zero] better
+  AR       0.80: capture +0.871  bank-best naive -0.1761±0.0065 [zero] better
+  AR       0.85: capture +0.914  bank-best naive -0.2530±0.0072 [zero] better
+  AR       0.90: capture +0.858  bank-best naive -0.1716±0.0086 [last] better
+  AR       0.95: capture +0.807  bank-best naive -0.0050±0.0067 [last] tie
+  AR       0.99: capture +0.925  bank-best naive -0.0047±0.0030 [last] tie
+  period   3.00: capture -0.027  bank-best naive +0.9188±0.0102 [SNtrue] WORSE
+  period   4.00: capture -0.010  bank-best naive +0.9098±0.0103 [SNtrue] WORSE
+  period   5.00: capture -0.023  bank-best naive +0.9250±0.0101 [SNtrue] WORSE
+  period   6.00: capture -0.244  bank-best naive +1.1279±0.0107 [SNtrue] WORSE
+  period   7.00: capture +0.808  bank-best naive +0.1057±0.0022 [SNtrue] WORSE
+  period   7.50: capture +0.871  bank-best naive -0.0406±0.0024 [AR3] better
+  period   8.00: capture +0.984  bank-best naive -0.0702±0.0009 [SNtrue] better
+  period   8.50: capture +0.875  bank-best naive -0.0653±0.0022 [AR3] better
+  period   9.00: capture +0.853  bank-best naive +0.0566±0.0018 [SNtrue] WORSE
+  period  10.00: capture +0.535  bank-best naive +0.3747±0.0052 [SNtrue] WORSE
+  period  12.00: capture +0.055  bank-best naive +0.8322±0.0096 [SNtrue] WORSE
+  period  14.00: capture +0.160  bank-best naive +0.7544±0.0093 [SNtrue] WORSE
+  period  16.00: capture +0.217  bank-best naive +0.6894±0.0088 [SNtrue] WORSE
+  period  20.00: capture +0.253  bank-best naive -0.2465±0.0065 [zero] better
+  period  24.00: capture +0.297  bank-best naive -0.2930±0.0070 [zero] better
+  RBF      1.00: capture -1.103  bank-best naive +0.0586±0.0039 [zero] WORSE
+  RBF      2.00: capture +0.250  bank-best naive -0.0410±0.0066 [zero] better
+  RBF      3.00: capture +0.863  bank-best naive -0.2357±0.0068 [zero] better
+  RBF      4.00: capture +0.807  bank-best naive -0.3159±0.0077 [zero] better
+  RBF      6.00: capture +0.679  bank-best naive -0.0391±0.0083 [last] better
+  RBF      8.00: capture +0.682  bank-best naive +0.0647±0.0070 [last] WORSE
+  RBF     12.00: capture +0.792  bank-best naive +0.0607±0.0051 [last] WORSE
+  -> 18/37 grid points worse than the best naive baseline
+
+(5) ETTh1: transfer of the prior certificate and real-moment certificates
+  OT: prior gain 26.25% | real bankLin vs global mean +74.52% | RevIN+bankLin vs history mean +16.35% | real OLS vs history mean +38.92% | max identity err 2.9e-15 | Spearman(val cert, test) 1.00, (train cert, test) 1.00
+      best bank variant bankLS (equivariant) 0.0174 | OLS raw 0.0161 (-7.4%) | best admissible naive last value 0.0176 | posterior(RevIN) white mass 0.214
+  HUFL: prior gain 26.25% | real bankLin vs global mean -9.51% | RevIN+bankLin vs history mean +3.88% | real OLS vs history mean +58.44% | max identity err 2.2e-15 | Spearman(val cert, test) 0.83, (train cert, test) 0.54
+      best bank variant bankBayes (raw) 1.4707 | OLS raw 0.9861 (-33.0%) | best admissible naive global mean (0) 1.7236 | posterior(RevIN) white mass 0.120
+  LULL: prior gain 26.25% | real bankLin vs global mean +47.46% | RevIN+bankLin vs history mean +5.72% | real OLS vs history mean +24.03% | max identity err 3.6e-15 | Spearman(val cert, test) 0.83, (train cert, test) 0.94
+      best bank variant bankLS (equivariant) 0.1225 | OLS raw 0.1099 (-10.3%) | best admissible naive history mean 0.1446 | posterior(RevIN) white mass 0.391
+
+(5b) ETTh1: accuracy of plug-in certificates (moments of an EARLIER split) for the test MSE
+  OT: bankLin (raw) val/test 0.22 train/test 0.59 | RevIN+bankLin val/test 2.02 train/test 3.31 | OLS raw (train fit) val/test 2.08 train/test 3.12 | last value val/test 2.26 train/test 3.44 | history mean val/test 1.99 train/test 3.32 | global mean (0) val/test 0.17 train/test 0.52
+  HUFL: bankLin (raw) val/test 0.92 train/test 0.45 | RevIN+bankLin val/test 0.96 train/test 0.42 | OLS raw (train fit) val/test 0.65 train/test 0.40 | last value val/test 0.87 train/test 0.40 | history mean val/test 1.04 train/test 0.44 | global mean (0) val/test 0.95 train/test 0.58
+  LULL: bankLin (raw) val/test 3.08 train/test 2.20 | RevIN+bankLin val/test 1.59 train/test 1.38 | OLS raw (train fit) val/test 1.59 train/test 1.41 | last value val/test 1.28 train/test 1.28 | history mean val/test 1.74 train/test 1.46 | global mean (0) val/test 5.01 train/test 3.20
+  -> certificate / realised test MSE ranges from 0.17 to 5.01
+
+(6) RevIN algebra on the bank
+  white   A_k 1 (h=1..8) =  0.000  0.000  0.000  0.000  0.000  0.000  0.000  0.000
+  AR+     A_k 1 (h=1..8) =  0.813  0.691  0.588  0.500  0.425  0.361  0.307  0.261
+  AR-     A_k 1 (h=1..8) = -0.546  0.464 -0.395  0.336 -0.285  0.242 -0.206  0.175
+  per8    A_k 1 (h=1..8) =  0.000 -0.000 -0.000  0.000  0.000  0.000 -0.000 -0.000
+  locper  A_k 1 (h=1..8) = -0.295 -0.835 -0.962 -0.530  0.264  0.970  1.152  0.675
+  RBF3    A_k 1 (h=1..8) =  0.814  0.656  0.481  0.319  0.191  0.102  0.049  0.021
+  trend   A_k 1 (h=1..8) =  0.964  0.961  0.958  0.955  0.952  0.949  0.946  0.943
+  identity E[y~|x,k] = A_k x~ + (xbar/s)(A_k1 - 1): max abs error 4.4e-15

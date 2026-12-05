@@ -1,0 +1,61 @@
+{
+  "written_utc": "2026-12-05T06:16:53.035521+00:00",
+  "statement": "Written before any test-split window was evaluated. All selections below were made on validation only.",
+  "selection": {
+    "d_ols": "d_ols[int]",
+    "d2_mlp": "d2_mlp(32, 32)",
+    "h": "hB_lib_EB_series",
+    "i": "iK4series"
+  },
+  "selection_rules": {
+    "d_ols": "intercept yes/no by pooled val MSE",
+    "d2_mlp": "hidden (32,32)/(128,128) by pooled val MSE",
+    "h": "among hA,hB,hC,hD4,hD8,hD12,hD16 by pooled val MSE",
+    "i": "among iK1,iK2,iK4,iK8,iK1series,iK2series,iK4series by pooled val MSE"
+  },
+  "decision_log": [
+    "1. a-h and their selection rules declared before any real-data fit (rd_fit_select.py).",
+    "2. After validation of a-h: OLS (equivariant, linear) beat every closed-form bank; added family i (learned mechanisms, candidates iK1,iK2,iK4,iK8,iK1series).",
+    "3. After validation of step 2: iK1series won; added per-series OLS baseline d3 (attribution) and candidates iK2series,iK4series. No test-split evaluation had been run at any of these steps."
+  ],
+  "val_pooled_mse": {
+    "a_last_value": 0.3463521237122236,
+    "b_history_mean": 0.4370485090191861,
+    "c_drift": 0.6004459391452195,
+    "d_ols[int]": 0.21312004659815134,
+    "d_ols[noint]": 0.21312025186701072,
+    "d2_mlp(32, 32)": 0.1995853728269706,
+    "d2_mlp(128, 128)": 0.2006850136863473,
+    "e_revin_proto_bayes": 0.3215276380059926,
+    "e2_revin_proto_student": 0.3253841382288567,
+    "f_haar_proto_uniform": 0.2885002906609042,
+    "g_haar_proto_EB": 0.281568139812047,
+    "hA_lib_EB_dataset": 0.2556074386651079,
+    "hB_lib_EB_series": 0.25327543571921723,
+    "h0_lib_uniform": 0.32010078444730433,
+    "hD4_lib_top4_EB": 0.25753098534899466,
+    "hD8_lib_top8_EB": 0.2570877241739438,
+    "hD12_lib_top12_EB": 0.2556449286982367,
+    "hD16_lib_top16_EB": 0.25560743868275476,
+    "hC_lib_EB_global": 0.32099001280123846,
+    "iK1": 0.22228237378169854,
+    "iK2": 0.21668626777037914,
+    "iK4": 0.20369495829626943,
+    "iK8": 0.2059306327650112,
+    "iK1series": 0.19619197850211592,
+    "iK2series": 0.19636594369792523,
+    "iK4series": 0.19560320425951877,
+    "d3_ols_series": 0.19369678132943682
+  },
+  "sha256": {
+    "frozen_params.pkl": "8845ed94a38bda353cf1273b6bbeb0b0aa5bb7cd9d36ea37febbbae6a2ba9542",
+    "frozen_learned.pkl": "25ff37060d68c05eb35ca8c3cf908f120073639aaa70a1491faa14a591008d33"
+  },
+  "primary_test_comparisons": [
+    "g - f (EB reweighting)",
+    "h - f and h - g (bank expansion)",
+    "h - e, f - e (equivariant vs RevIN)",
+    "i - h (learned vs hand-designed mechanisms)",
+    "i - d, i - d3, i - d2 (closed form vs learned baselines)"
+  ]
+}

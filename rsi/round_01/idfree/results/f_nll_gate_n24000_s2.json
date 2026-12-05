@@ -1,0 +1,78 @@
+{
+  "method": "f_nll",
+  "mode": "gate",
+  "n_train": 24000,
+  "seed": 2,
+  "results": {
+    "fd_check": {
+      "directional": 3.358309368001583e-08,
+      "coordinate": 7.512844798999884e-08
+    },
+    "zero": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6117263764703881,
+        "mse_se": 0.0015135331870008276,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.0035482288363280975,
+        "excess_se": 0.00015982428275484792,
+        "approx": 0.003401041391985769,
+        "approx_se": 5.420307181559921e-05,
+        "approx_by_mechanism": {
+          "white": 0.0038305238288955895,
+          "AR_positive_OU": 0.00581473254533016,
+          "AR_negative": 0.002040521395186824,
+          "periodic": 0.0018585217891350576,
+          "local_periodic": 0.004671202863119474,
+          "RBF": 0.0038056514549472792,
+          "linear_trend": 0.0017845127023067818
+        }
+      },
+      "optimizer": {
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "nit": 1613,
+        "nfev": 1759,
+        "fun": 6.390963451555679,
+        "grad_max_abs": 4.983391341028169e-07,
+        "seconds": 108.7,
+        "train_approx": 0.0027478969433986774,
+        "val_mse": 0.6135770292154804,
+        "val_approx": 0.0033870888285098726
+      }
+    },
+    "truth": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6116555347740177,
+        "mse_se": 0.0015134347535086048,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.003477387139957715,
+        "excess_se": 0.000159188414798,
+        "approx": 0.0033518051560445577,
+        "approx_se": 5.394864826867583e-05,
+        "approx_by_mechanism": {
+          "white": 0.003619213691483634,
+          "AR_positive_OU": 0.0058130129846929056,
+          "AR_negative": 0.0020045323250367404,
+          "periodic": 0.001811006004051232,
+          "local_periodic": 0.004626483833137134,
+          "RBF": 0.0038037175167743714,
+          "linear_trend": 0.0017828225599738627
+        }
+      },
+      "optimizer": {
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "nit": 2904,
+        "nfev": 3155,
+        "fun": 6.390888914421373,
+        "grad_max_abs": 1.4674829312983704e-07,
+        "seconds": 195.6,
+        "train_approx": 0.0027253924173736184,
+        "val_mse": 0.6135926512451894,
+        "val_approx": 0.0033490616909535725
+      }
+    }
+  }
+}

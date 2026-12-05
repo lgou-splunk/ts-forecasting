@@ -1,0 +1,138 @@
+{
+ "L16": {
+  "n_histories": 2000,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 1.3322676295501878e-15,
+   "linear_trend": 9.43689570931383e-16
+  },
+  "ss_subbank_5": {
+   "max_abs_loglik": 2.6716406864579767e-12,
+   "max_rel_loglik": 9.754298172616194e-15,
+   "max_abs_weight": 7.227551890309769e-14,
+   "max_abs_expert_mean": 7.557843240135753e-14,
+   "max_abs_mixture_mean": 1.1712852909795402e-13,
+   "max_abs_mixture_var": 1.454392162258955e-13,
+   "max_abs_expert_var": 8.049116928532385e-16
+  },
+  "hybrid_bank_7": {
+   "max_abs_weight": 1.534883331544279e-14,
+   "max_abs_mixture_mean": 1.7319479184152442e-14,
+   "max_abs_mixture_var": 1.0658141036401503e-14
+  },
+  "dense_cond_C": {
+   "white": 1.0,
+   "AR_positive_OU": 45.07051088374085,
+   "AR_negative": 45.07051088374085,
+   "periodic": 80.99999992000004,
+   "local_periodic": 71.60859712187582,
+   "RBF": 67.96438762203466,
+   "linear_trend": 113.90502130704566
+  },
+  "elapsed_s": 0.06552457809448242
+ },
+ "L64": {
+  "n_histories": 2000,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 5.624822827799524e-15,
+   "linear_trend": 3.4416913763379853e-15
+  },
+  "ss_subbank_5": {
+   "max_abs_loglik": 1.3301360013429075e-10,
+   "max_rel_loglik": 1.7081881433792314e-13,
+   "max_abs_weight": 5.003775171985581e-13,
+   "max_abs_expert_mean": 6.257633300421617e-13,
+   "max_abs_mixture_mean": 5.674349878859175e-13,
+   "max_abs_mixture_var": 4.3087755585702325e-13,
+   "max_abs_expert_var": 2.7755575615628914e-16
+  },
+  "hybrid_bank_7": {
+   "max_abs_weight": 6.417089082333405e-14,
+   "max_abs_mixture_mean": 8.615330671091215e-14,
+   "max_abs_mixture_var": 1.0949574580365606e-14
+  },
+  "dense_cond_C": {
+   "white": 1.0,
+   "AR_positive_OU": 64.52297781450113,
+   "AR_negative": 64.52297781450113,
+   "periodic": 320.9999996800711,
+   "local_periodic": 134.92590722344278,
+   "RBF": 75.47056964785229,
+   "linear_trend": 452.28155672397304
+  },
+  "elapsed_s": 0.41090941429138184
+ },
+ "L256": {
+  "n_histories": 2000,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 2.5479177219974695e-14,
+   "linear_trend": 1.3211653993039363e-14
+  },
+  "ss_subbank_5": {
+   "max_abs_loglik": 2.610249794088304e-09,
+   "max_rel_loglik": 5.424590399189692e-13,
+   "max_abs_weight": 3.473887844052115e-13,
+   "max_abs_expert_mean": 2.9321545191862697e-12,
+   "max_abs_mixture_mean": 7.265299473147024e-13,
+   "max_abs_mixture_var": 6.639133687258436e-14,
+   "max_abs_expert_var": 7.771561172376096e-16
+  },
+  "hybrid_bank_7": {
+   "max_abs_weight": 3.473887844052115e-13,
+   "max_abs_mixture_mean": 7.265299473147024e-13,
+   "max_abs_mixture_var": 2.55351295663786e-14
+  },
+  "dense_cond_C": {
+   "white": 1.0,
+   "AR_positive_OU": 68.30962296390345,
+   "AR_negative": 68.30962296390344,
+   "periodic": 1280.9999987219887,
+   "local_periodic": 149.94105673686164,
+   "RBF": 76.14928879974757,
+   "linear_trend": 1805.8092744059534
+  },
+  "elapsed_s": 5.779306173324585
+ },
+ "L1024": {
+  "n_histories": 500,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 1.0722161425422703e-13,
+   "linear_trend": 5.473399511402022e-14
+  },
+  "ss_subbank_5": {
+   "max_abs_loglik": 2.3203028831630945e-08,
+   "max_rel_loglik": 1.2155698475627943e-12,
+   "max_abs_weight": 2.5195401320843303e-12,
+   "max_abs_expert_mean": 1.5671450248611052e-11,
+   "max_abs_mixture_mean": 4.7621906418271465e-12,
+   "max_abs_mixture_var": 5.476730180475897e-13,
+   "max_abs_expert_var": 5.967448757360216e-16
+  },
+  "hybrid_bank_7": {
+   "max_abs_weight": 2.5195401320843303e-12,
+   "max_abs_mixture_mean": 4.7621906418271465e-12,
+   "max_abs_mixture_var": 1.8984813721090177e-14
+  },
+  "dense_cond_C": {
+   "white": 1.0,
+   "AR_positive_OU": 68.63798254386693,
+   "AR_negative": 68.6379825438669,
+   "periodic": 5120.999994988935,
+   "local_periodic": 151.2985761231632,
+   "RBF": 76.19568511926732,
+   "linear_trend": 7219.925179733916
+  },
+  "elapsed_s": 33.37396478652954
+ }
+}

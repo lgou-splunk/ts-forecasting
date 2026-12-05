@@ -1,0 +1,315 @@
+{
+ "dimension": "math_part2",
+ "summary": "Part 2 of the doc (§2–§8.3, plus the §9–§10 numbers that the prototype reproduces) contains no mathematical error. Every derivation was re-derived independently. 19 of 19 sympy identities pass (block-LDU/Schur complement, the QDA softmax, the general quadratic expansion including linear terms, total covariance, the 7.1 affine-risk identity, CE = H + KL, and the kernel constructions). Every formula was also checked numerically on 3 random nonzero-mean instances (K=4, L=5, M=3; 2M Monte Carlo windows per mechanism; z-scores calibrated by replicates, KS p = 0.66–0.73). The results are textbook (prior_art) and correctly applied.\n\nFour low-severity caveats:\n1. The density form of p(y|x) needs S_k positive definite, but the doc assumes only C_k positive definite. In the prototype the noise gives S_k ≥ 0.1·I, so it holds there.\n2. The prototype code silently assumes all mechanism means are zero (gate, posterior, sampler, mixture covariance, 7.1 penalty), and the doc never says so. Its 5.55e-15 gate check covers only that special case. On nonzero-mean inputs the code's gate is off by up to 1.0 in weight and its predictions by up to 5.8.\n3. The 2023 parameters are not all needed. 1590 reproduce the Bayes predictor exactly, 1004 suffice if exact low rank is used, and 14 scalars fix the whole family. Setting the 168 parameters that should be zero to zero improves the trained student by 7.9%.\n4. The absolute test MSEs in §10 sit about 0.006 below the population values for every history-using nonlinear predictor (shared test-set luck, |z| ≤ 1.4). Paired differences match the population values.\n\nR14 is closed:\n- A generative simulator written without the prototype's bank matches its covariances: pooled LRT p = 0.857 at 250k windows per mechanism and 0.562 at 2M. The test has power to detect phi 0.85 → 0.855.\n- My independent Bayes predictor matches the prototype's bayes_prediction to 3e-14 and reproduces every reported test MSE exactly.\n- Closed-form risks are confirmed at 50 digits (R_0 = 787/750 + 1e-10).\n- R_Bayes = 0.608656 ± 0.000021 from 4.2M fresh histories, against the reported 0.609905 ± 0.002452 (z = +0.5).\n- The identification cost is 0.020335. The periodic/local_periodic pair accounts for 23% of it and RBF/trend for 18%.\n\nSix new propositions (P1–P6) are proved.\n\nCompute environment (answers the user's question about where CPU and memory come from): everything ran inside this session's cloud sandbox. That is a Firecracker microVM (PID 1 = /process_api --firecracker-init, Linux 6.18.44) with 4 vCPUs (Intel Xeon @ 2.10 GHz) and about 15.7 GiB RAM (MemTotal 16,473,424 kB). It is CPU-only with no GPU, running Python 3.13.18 with numpy 2.3.5, scipy 1.17.0, sympy 1.14.0 and mpmath 1.3.0, with BLAS capped at 2 threads. The heaviest script took 103 s with 1.39 GB peak RSS. 中文：所有计算都在本会话的云端沙箱里完成，这是一台 Firecracker 微虚拟机：4 个 vCPU（Intel Xeon 2.1 GHz），约 15.7 GiB 内存，纯 CPU、没有 GPU。CPU 和内存都来自这台云端虚拟机。\n\nThere is no separate report .md, because the harness does not allow subagents to write report files. The long-form content is in this structured output. Every cited number is printed by a script in /home/user/ts-forecasting/verification/math_part2, and run_all.sh reruns everything with fixed seeds in about 5 minutes (< 1.5 GB RAM). Nothing was committed.",
+ "findings": [
+  {
+   "id": "math_part2-01",
+   "claim_ref": "Doc lines 290-320 (§3; boxed formulas at 302-318)",
+   "claim": "Given Z=k, the residual e_k is independent of x, and y|x,Z=k ~ N(m_k(x),S_k) with A_k=B_k C_k^-1, b_k=mu_{y,k}-A_k mu_{x,k}, S_k=D_k-B_k C_k^-1 B_k^T. R_oracle=(1/M) sum_k pi_k tr S_k.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Symbolic: sympy block-LDU / Schur-complement proofs (S1 generic factorization with a negative control; S2a-e). Numeric: 3 random NONZERO-mean instances (K=4, L=5, M=3, seeds 101/202/303) with 2,000,000 Monte Carlo windows per mechanism and post-stratification. High precision: mpmath at 50 digits for the prototype.",
+   "evidence": "Correct; this is standard Gaussian conditioning (Anderson 2003, Thm 2.5.1; Rasmussen & Williams 2006, App. A.2). Results: (a) log N(x,y) = log N(x;mu_x,C) + log N(y;Ax+b,S) holds to 4.3e-13. (b) Residual tests E[e]=0, Cov(e,x)=0 and Cov(e)=S_k give max|z| <= 3.71 over 96 tests per instance. Replicate calibration gives mean z^2 0.85 and KS p 0.73, so there is no bias. (c) R_oracle formula vs MC: z = +0.53, -1.41, +1.82 (post-stratified +0.59, -1.19, +1.44). (d) Prototype R_oracle = 0.58832052286024829726 at 50 digits vs reported 0.5883205228602485 (|diff| 2.0e-16).",
+   "fix": "None needed. Optionally cite a textbook source for the conditioning formulas.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_symbolic_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_numeric_checks.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_symbolic_checks.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_zcalibration.log"
+   ]
+  },
+  {
+   "id": "math_part2-02",
+   "claim_ref": "Doc lines 322-341 (§4, boxed softmax at 330-336)",
+   "claim": "w_k(x) = softmax_k[log pi_k - 1/2 log|C_k| - 1/2 (x-mu_{x,k})^T C_k^-1 (x-mu_{x,k})].",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Symbolic: sympy (S3). Numeric: comparison against Bayes' rule with fully normalized densities on the 3 nonzero-mean instances, plus negative controls that drop individual terms.",
+   "evidence": "Correct; this is the QDA posterior (Hastie, Tibshirani & Friedman, ESL §4.3). Results: (a) max|dw| vs normalized Bayes' rule is 3.2e-15, 4.3e-15 and 3.2e-15. (b) Negative controls show which constants matter. The common -(L/2)log 2pi cancels (1.8e-15), but dropping -1/2 log|C_k| changes weights by up to 0.28, 0.39 and 0.26. The doc correctly keeps that term. (c) The tower property E_x[w_k(x)] = pi_k holds (|z| <= 2.21).",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_numeric_checks.log"
+   ]
+  },
+  {
+   "id": "math_part2-03",
+   "claim_ref": "Doc lines 343-369 (§5: boxed p(y|x) at 347, m(x) at 351, optimality at 364-367) together with the assumption at line 262",
+   "claim": "p(y|x) = sum_k w_k(x) N(y; m_k(x), S_k). m(x) = sum_k w_k(x)(A_k x + b_k). For any g, R(g) = R_Bayes + (1/M) E||g(x) - m(x)||^2.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "Pointwise: p(x,y)/p(x) vs the mixture density on the 3 nonzero-mean instances. Monte Carlo: orthogonality E[(y-m)h(x)] = 0 for 7 test functions h, the conditional-covariance moment equation, and the Pythagorean identity for 3 predictors. Symbolic: S2c/S2d. Positive-definiteness audit of S_k with and without the measurement noise.",
+   "evidence": "All formulas are correct. Results: (a) max relative density error 2.8e-14. (b) Orthogonality max|z| 2.31 over 21 tests. (c) E[((y-m)(y-m)^T - V)h] = 0: max|z| 2.10 over 27 tests. (d) Pythagorean residual for g = best affine, m + 0.3 sin(x1) and expert-1-only: |z| <= 1.79 in all 9 cases.\nCaveat: the density form N(y; m_k, S_k) requires S_k > 0, but line 262 assumes only C_k > 0. Concrete case: remove the measurement noise and keep the 1e-10 jitter. Then lambda_min(S_k) is about 1e-10 (printed as 0.0000) for periodic, local_periodic, RBF and linear_trend, and cond(S) reaches 1.2e10 (b_bayes_risk.log, B5 counterfactual). In that case y|x has no Lebesgue density, although m(x) and V(x) remain valid. In the prototype the noise gives lambda_min(S_k) >= 0.1000, and the code asserts min eig(S) > 0, so every number in the doc is unaffected.",
+   "fix": "At line 262, assume Sigma_k > 0, which gives both C_k > 0 and S_k > 0. Alternatively, state that when S_k is singular the boxed formula is a mixture of possibly degenerate Gaussian laws.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-04",
+   "claim_ref": "Doc lines 371-393 (§5: V(x) at 375, R_Bayes = E tr V/M, E_x[w_k] = pi_k, boxed decomposition at 386-391)",
+   "claim": "V(x) = sum_k w_k [S_k + (m_k - m)(m_k - m)^T]. R_Bayes = E_x[tr V(x)]/M. E_x[w_k(x)] = pi_k. R_Bayes = R_oracle + (1/M) E_x[sum_k w_k ||m_k - m||^2].",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Pointwise identities and Monte Carlo on the 3 nonzero-mean instances. Prototype estimate from 4.2M fresh generative histories.",
+   "evidence": "Correct; this is the law of total variance for a finite mixture. Results: (a) the per-x split tr V/M = within + identification holds to 3.6e-15. (b) E[tr V]/M vs realized squared error: paired z = +0.49, -1.81, +1.83. (c) Within part vs R_oracle: z = -1.27, +0.36, +1.70. (d) Prototype: R_Bayes = 0.608656 +- 0.000021 = R_oracle 0.588321 (exact) + identification 0.020335 +- 0.000021. The remark that a closed-form V(x) does not make its history integral elementary (line 381) is also correct.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-05",
+   "claim_ref": "Doc lines 395-418 (§6: expansion at 398-402, model class at 405-416)",
+   "claim": "-1/2 (x-mu)^T C^-1 (x-mu) = x^T Q x + q^T x + c'. The Bayes predictor lies exactly in the class sum_k softmax_k(W^T phi(x))(A_k x + b_k) with phi = [1, x_i, x_i x_j (i<=j)]. This shows expressiveness, not minimality.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Symbolic: sympy S4a (Q = -P/2, q = P mu, c' = -1/2 mu^T P mu) and S4b (feature-coefficient map, including the factor 2 on off-diagonal entries and the linear row P mu). Numeric: reconstruction of the posterior on the nonzero-mean instances.",
+   "evidence": "Correct. QDA posteriors are quadratic-logistic, and the predictor is a mixture of experts with a quadratic softmax gate (Jacobs et al. 1991; Jordan & Jacobs 1994). The general-mean expansion with 21 = 1+L+L(L+1)/2 features (L=5) reproduces the posterior to 2.5e-15 to 4.1e-15. The doc's disclaimer at line 416 that this is not a minimality proof is accurate (see math_part2-10).",
+   "fix": "Optionally give Q_k = -P_k/2, q_k = P_k mu_{x,k} and c'_k explicitly. The prototype code silently relies on q_k = 0.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_symbolic_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/gmix.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_numeric_checks.log"
+   ]
+  },
+  {
+   "id": "math_part2-06",
+   "claim_ref": "Prototype code (original/closed_form_pipeline.py lines 56-63, 66-73, 75-81, 91-99, 193, 219, 237-239) versus the general formulas in §4/§6/§7/§7.1; doc line 581 (5.55e-15 gate check)",
+   "claim": "Implicit claim that the prototype implements the §4-§7.1 formulas. Line 581: 'quadratic gate expansion vs direct Gaussian-likelihood posterior: max weight error 5.55e-15'.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "Ran the prototype functions (imported only for comparison) on random nonzero-mean instances and compared them with my independent general-mean implementation (gmix.py). Also ran the same functions on the same covariances with mu_k = 0.",
+   "evidence": "The code is correct only when all mu_k = 0, which is the case in the prototype. Where the zero-mean assumption enters:\n- posterior() and exact_gate_coefficients() have no linear rows P_k mu_k and no -1/2 mu^T P mu constant.\n- bayes_prediction() has no intercepts b_k.\n- sample() adds no mean.\n- mixture_cov = sum pi_k Sigma_k (line 193) has no between-mean spread term, so it needs all mu_k equal, not just mubar = 0.\n- The analytic linear predictor has no intercept.\n- The 7.1 penalty uses d = b_hat.\nOn nonzero-mean instances:\n- the gate's max|dw| is 0.998, 1.000 and 0.999 (mean 0.22-0.31);\n- max|m_proto - m_true| is 5.46, 4.77 and 5.76;\n- the d = b_hat penalty is off by -0.224, -0.112 and -0.699.\nWith mu_k = 0 the same functions agree with the general code to <= 4.4e-15. Part 2 never states that all mu_k = 0 (§9 lists only kernels). The 5.55e-15 check compares two zero-mean code paths on 256 histories, so it validates only the special case. For the prototype itself, the general-mean predictor matches the code to 3.2e-14 on 220k histories, so the reported numbers are unaffected.",
+   "fix": "State in §9 that all mechanisms have mu_k = 0. Either assert zero means in the code or implement the mean terms (q_k = P_k mu_{x,k}, c'_k, b_k, the between-mean spread in Cbar/Bbar/Dbar, and d = b_hat + A_hat mubar_x - mubar_y). Describe the 5.55e-15 check as a check of the zero-mean specialization.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/gmix.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_numeric_checks.log"
+   ]
+  },
+  {
+   "id": "math_part2-07",
+   "claim_ref": "Doc lines 427-480 (§7: moments at 431-447, g_lin at 454, R_lin at 460, gain at 470-472, chain at 478, remarks at 480)",
+   "claim": "Cbar, Bbar and Dbar follow from the law of total covariance. g_lin = mubar_y + Bbar Cbar^-1 (x - mubar_x). R_lin = tr(Dbar - Bbar Cbar^-1 Bbar^T)/M. R_0 - R_lin = tr(Bbar Cbar^-1 Bbar^T)/M. R_oracle <= R_Bayes <= R_lin <= R_0. Zero linear gain does not imply unpredictability. K=1 implies R_Bayes = R_lin.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Symbolic: sympy (S5). Monte Carlo on the 3 nonzero-mean instances (2M per mechanism, post-stratified). Explicit K=1 and K=3 equality cases. An L=M=1 example with Bbar = 0, evaluated by adaptive quadrature in log space and cross-checked by MC.",
+   "evidence": "Correct; these are the best-linear-predictor normal equations (Brockwell & Davis 1991, §2.5) plus total covariance. Results:\n- Moment z-scores: max|z| 3.61 over 57 entries per instance (calibrated, KS p = 0.66).\n- R_lin: z = -0.45, -0.69, +0.84. R_0: z = -0.45, -1.55, +1.80.\n- The gain identity is exact to 1e-12.\n- The chain holds in all instances and in the prototype: 0.588321 <= 0.608656 <= 0.773920 <= 1.049333.\n- K=1: max|m - g_lin| = 4.4e-16.\n- K=1 is sufficient but not necessary: with K=3 and Sigma_k = c_k Sigma, R_oracle = R_Bayes = R_lin = 1.2186332459.\n- Line 480's remark holds concretely: with C = (1, 4), B = (0.5, -0.5), pi = (1/2, 1/2), Bbar = 0 gives R_lin = R_0 = 1, while R_Bayes = 0.957285 (MC 0.9574 +- 0.0010) and R_oracle = 0.84375.",
+   "fix": "Optionally add: K=1 is sufficient, not necessary; R_Bayes = R_lin if and only if m is affine almost surely (proposition P5).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/c_propositions.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_numeric_checks.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/c_propositions.log"
+   ]
+  },
+  {
+   "id": "math_part2-08",
+   "claim_ref": "Doc lines 482-496 (§7.1: d at 486, identity at 489-492) and §8.2 lines 513-517",
+   "claim": "R(g_hat) = R_lin + (||d||^2 + tr[(A_hat - A) Cbar (A_hat - A)^T])/M with d = b_hat + A_hat mubar_x - mubar_y, valid for Gaussian mixtures. The trained 136-parameter linear model has risk 0.774608281, excess 0.000687962 and gain 26.1809%. The OLS population target is g_lin.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Symbolic: sympy S7 (general identity) and S7b (the prototype's d = b_hat under zero means). Numeric: two independent routes on nonzero-mean OLS fits (doc formula vs raw second moments) plus MC. High precision: mpmath at 50 digits using the saved trained coefficients.",
+   "evidence": "Correct. The identity holds for any distribution with finite second moments, which is stronger than 'also for Gaussian mixtures'. Nonzero-mean OLS fits (n=300): the formula matches the raw-moment route to <= 8.9e-16, with MC z = -0.66, -0.44, +0.98. The prototype's d = b_hat is exact because mubar_x = mubar_y = 0. Prototype values: R(g_hat) = 0.77460828130858747855 (mpmath) vs reported 0.7746082813085876. The excess is 0.000687962033270131, of which the intercept term ||b_hat||^2/M contributes 2.52e-5 and the slope term 6.63e-4. Gain = 0.261809135. The count 136 = 17 x 8 is correct; with zero means the exact intercept is 0, so 128 parameters suffice here.",
+   "fix": "None. Optionally note that the identity holds for any finite-second-moment distribution.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_symbolic_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/a_numeric_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-09",
+   "claim_ref": "Doc lines 528-539 (§8.3: CE identity at 535; population limit at 537)",
+   "claim": "E[-log q(Z|x)] - H(Z|x) = E_x[KL(w(x)||q(x))] >= 0. In the population, full-optimization and suitable-regularization limit, the gate converges to the posterior, the experts to the conditional linear means, and their combination to the Bayes predictor.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Symbolic: sympy (S8). Pointwise and Monte Carlo checks on the 3 instances. Softmax gauge test. Population CE excess of the trained gate on 210k stratified histories.",
+   "evidence": "Correct; this is Gibbs' inequality, i.e. strict propriety of the log score (Gneiting & Raftery 2007). The limit claim holds because the model class is realizable (math_part2-05); the gate is identified only up to the shift W -> W + u 1^T. Results: (a) the per-x identity holds to <= 1.8e-15. (b) MC z = +0.80, -1.34, +0.06. (c) Shift invariance holds to 8e-15. (d) The trained gate stays in the zero-sum subspace (max row sum 1.2e-12). (e) Its population CE excess is E[KL(w||q)] = 0.01968 +- 0.00013 nats, so the limit is not reached, as the doc itself says at line 539.",
+   "fix": "Optionally state that the gate is identified only modulo the softmax gauge.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_symbolic_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/c_propositions.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_numeric_checks.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/c_propositions.log"
+   ]
+  },
+  {
+   "id": "math_part2-10",
+   "claim_ref": "Doc lines 521-526 (§8.3 counts: 153 / 1071 / 952 / 2023) and line 416 (not a minimality proof)",
+   "claim": "Features: 1+16+136 = 153. Gate: 153 x 7 = 1071. Experts: 7 x 17 x 8 = 952. Total: 2023 parameters.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "Arithmetic. Exact reduced and structured predictors built from my covariances and compared with m(x) on 210k histories. Singular-value ranks of B_k and of P_k - P_white - alpha I. Paired evaluation of the trained student with its theoretically-zero parameters set to zero.",
+   "evidence": "The arithmetic is correct, and the doc disclaims minimality (line 416). In this zero-mean prototype, 433 of the 2023 parameters are exactly redundant for the Bayes predictor:\n- 112 linear gate rows (P_k mu_k = 0);\n- 56 intercepts;\n- 137 for the softmax gauge;\n- 128 white-expert slopes (A_white = 0).\nThat leaves 1590 = 6x137 + 6x128, and the reduced predictor reproduces m to 4.8e-14. Using exact low rank (expert ranks 0,1,1,2,8,8,2; the periodic and trend gate quadratic forms are alpha I + rank 2) gives 1004 parameters (experts 390, gates 614), exact to 2.9e-13. 14 scalars determine the whole predictor. Because training keeps the gate in the zero-sum gauge, only 918 of the 1071 gate parameters are effective.\nThe trained values of theoretically-zero parameters are not zero: linear gate rows have RMS 0.105 (max 0.295) and intercepts reach 0.038. Setting them to zero lowers the student's approximation error from 0.004145 to 0.003818 (paired -3.28e-4 +- 1.1e-5, i.e. -7.9%).",
+   "fix": "Present 2023 as the size of the generic class, not as what this problem needs, and mention the exact structural counts 1590 and 1004. Impose the zero-mean structural zeros (no linear gate rows, no intercepts); this also improves accuracy.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-11",
+   "claim_ref": "Doc §2.1 table (lines 264-278) and §9 settings (lines 543-551); task R14 (generator vs covariance)",
+   "claim": "The prototype covariances encode the stated mechanisms: white noise; AR(+-0.85) with stationary initialization; cos-kernel periodic with period 8; local periodic (cos x RBF, ell = 12); RBF with ell = 3; random trend 0.6 + 0.4 t_s s_s; plus noise 0.1 + 1e-10.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Generative simulation written without the prototype bank, which was imported only at the end for comparison. Generators: AR recursions with stationary start, random Fourier coefficients, Gaussian intercept and slope, and process convolution of white noise for RBF and for the amplitude-modulated local-periodic carrier. Sample sizes: N = 250,000 and an independent N2 = 2,000,000 windows per mechanism. Tests: Gaussian LRT on 300 df, entrywise z, and power checks against slightly perturbed kernels. Kernel identities proved in sympy (S9a-d).",
+   "evidence": "The independent covariances equal the prototype's to 1.8e-15. Per-mechanism LRT p-values are 0.41-0.96 at N and 0.16-0.76 at N2. Pooled LRT: 2030.8 on 2100 df (p = 0.857) and 2089.2 (p = 0.562). The power check rejects tiny perturbations (phi 0.85 -> 0.855, ell 3 -> 3.03, period 8 -> 8.05, envelope 12 -> 12.6, noise 0.1 -> 0.11, slope variance 0.4 -> 0.42): LRT 533 to 66,493 (p <= 3e-15) at N, and 2,319 to 539,063 at N2. Two isolated large entries, max|z| = 4.16 (AR+, N) and 4.01 (white, N2), do not recur across replicates, and mean z^2 and the LRTs are consistent with the null. The discretized process-convolution covariance equals the kernel to 4.4e-16.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/mechanisms.py",
+    "/home/user/ts-forecasting/verification/math_part2/b1_generative_covariance.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b1_generative_covariance.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/a_symbolic_checks.log"
+   ]
+  },
+  {
+   "id": "math_part2-12",
+   "claim_ref": "Doc §10 table (lines 557-566); task R14/B2",
+   "claim": "The analytic Bayes predictor is implemented correctly. Reported test MSEs: 1.051700, 0.770755, 0.771364, 0.602353, 0.606163, 0.582482.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Compared my independent predictor (gmix.py + mechanisms.py) with the prototype's bayes_prediction on 220k histories, including 10k off-distribution ones. Re-evaluated the prototype test set, regenerated with the prototype's own sampler and seed 20261204 (comparison-only import).",
+   "evidence": "Predictor agreement: max|dm| = 3.2e-14, max|dV| = 4.0e-14, max|dw| = 2.2e-14, max|d experts| = 2.4e-13. Bank matrices match: covariance 1.8e-15, A 1.6e-14, S 8.3e-16, precision 6.2e-14, logdet 7.1e-15. On the regenerated test set all six reported test MSEs are reproduced. For example, Bayes MSE is 0.6023532811101708 and the history integral is 0.6099048003969646 vs reported ...645.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/c_testset_check.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/c_testset_check.log"
+   ]
+  },
+  {
+   "id": "math_part2-13",
+   "claim_ref": "Doc §10 table, analytic column (lines 557-566), and line 570 (26.1809%)",
+   "claim": "R_0 = 1.049333, R_lin = 0.773920, R_oracle = 0.588321. The analytic improvement over the mean baseline is 26.1809%.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Rebuilt the closed forms from the kernel definitions in mpmath at 50 digits. Exact rational value of R_0 in sympy.",
+   "evidence": "R_0 = 787/750 + 1e-10 exactly (1.0493333334333...). R_lin = 0.77392031927531734791. R_oracle = 0.58832052286024829726. The reported float64 values differ from these by <= 2.0e-16. Per-mechanism oracle risks: white 1.1; AR+- 0.8218861178; periodic 0.1123456791; local_periodic 0.3002234366; RBF 0.8193690217; trend 0.1425332869. Gain = 0.261809135.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/a_symbolic_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-14",
+   "claim_ref": "Doc line 568 (R_Bayes history-integral estimate 0.609905, SE 0.002452)",
+   "claim": "The Bayes population risk, estimated by a history integral, is 0.609905 with Monte Carlo SE 0.002452.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Used 4.2M mechanism-stratified fresh generative histories plus 1M plain mixture histories. Three estimators: plain E[tr V]/M, stratified E[tr V]/M, and an unbiased control variate R_oracle (exact) + E[identification term].",
+   "evidence": "R_Bayes = 0.608656 +- 0.000021 (control variate), 0.608608 +- 0.000053 (stratified) and 0.608789 +- 0.000346 (plain). The realized squared error of the Bayes mean is 0.608626 +- 0.000277. The reported 0.609905 differs by +0.00125 (z = +0.51). The reported SE matches the plain per-history SD (0.3464/sqrt(20000) = 0.00245). The reported Bayes test MSE 0.602353 sits at z = -1.32. The control variate has 62x lower variance than the plain estimator (SE 0.00031 vs 0.00245 at n = 20000).",
+   "fix": "Optionally report R_Bayes = 0.60866 +- 0.00002 using the control-variate estimator (proposition P4).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-15",
+   "claim_ref": "Doc lines 386-393 (identification cost) and §11 item 2",
+   "claim": "R_Bayes - R_oracle = (1/M) E[sum_k w_k ||m_k - m||^2] is the cost of not knowing the mechanism.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Evaluated the exact pairwise identity (P2) on 4.2M stratified histories, together with a per-true-mechanism decomposition and the posterior confusion matrix.",
+   "evidence": "The identification cost is 0.020335 +- 0.000021, which is 3.3% of R_Bayes and 11.0% of R_lin - R_oracle. The 21 pair terms sum to exactly the same value. The largest pairs are periodic-local_periodic (22.9%), RBF-linear_trend (18.3%), AR+-RBF (13.1%) and local_periodic-RBF (12.1%), together 66.4%. Posterior confusion: AR+ histories put mean weight 0.22 on RBF, and periodic and local_periodic put 0.19 on each other.",
+   "fix": "Optionally add the pair breakdown. It tells a synthetic-data designer which mechanism pairs to separate (§11 item 2).",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-16",
+   "claim_ref": "Doc §10 lines 557-575 (test-set MSEs; approximation terms 0.004081 and 0.168768 at line 574)",
+   "claim": "The test-set MSEs and approximation-term estimates (gated 0.004081, linear 0.168768) quantify the students' quality.",
+   "verdict": "verified_with_caveat",
+   "severity": "low",
+   "method": "Re-evaluated the prototype test set with my independent predictor and compared every number with its population value (closed form, or the 4.2M-history estimate), with SEs. Also computed paired differences on the same test set.",
+   "evidence": "All test numbers are consistent with the population values. However, the test set is uniformly easy for the history-using nonlinear predictors, because they share the same future innovations:\n- Bayes: -0.00630 (z = -1.33).\n- Gated: -0.00669 (z = -1.40).\n- Oracle: -0.00584 (z = -1.27).\n- Linear predictors: -0.0032.\nOn these histories, realized Bayes MSE minus tr V/M is -0.00755 +- 0.00405.\nPaired differences are on target. Gated minus Bayes is 0.003809 +- 0.000507 vs population 0.004199 (z = -0.77). Bayes minus oracle is 0.019872 +- 0.001092 vs 0.020335.\nApproximation terms: gated test 0.004081 +- 0.000113 vs population 0.004199 +- 0.000008 (z = -1.04); linear test 0.168768 +- 0.001442 vs population 0.166001 +- 0.000053 (z = +1.92).\nThe gated student's population risk is 0.612855, so it closes 97.46% of the R_lin - R_Bayes gap (0.165264). The doc already warns that analytic and test values need not agree digit for digit (line 566), so this is a presentation caveat only.",
+   "fix": "List population values next to the test MSEs (gated R = 0.61286, R_Bayes = 0.60866). Compare students with paired test differences and their SEs rather than absolute levels.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/c_testset_check.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/c_testset_check.log",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-17",
+   "claim_ref": "Doc line 262 and §9 line 545 (observation noise guarantees C_k > 0; the 1e-10 stabilizer is included explicitly)",
+   "claim": "Positive observation noise guarantees C_k > 0. The 1e-10 stabilizer is explicitly included in the covariance.",
+   "verdict": "verified",
+   "severity": "info",
+   "method": "Eigenvalue audit of C_k, S_k, Sigma_k and Cbar with and without the noise. Sensitivity of every risk, and of the predictor on 210k histories, to removing the jitter.",
+   "evidence": "With noise 0.1: lambda_min(C_k) >= 0.1000 (cond <= 114), lambda_min(S_k) >= 0.1000, and lambda_min(Cbar) = 0.291. Removing the 1e-10 jitter changes R_0, R_lin and R_oracle by 1.00e-10, 1.17e-10 and 1.29e-10, and changes m, V and w by <= 7.3e-9. Without the noise, periodic, local_periodic, RBF and linear_trend have lambda_min(C) of about 1e-10 (cond up to 1.1e11). So the noise, not the jitter, is what guarantees positive definiteness, as line 262 says.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/b_bayes_risk.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b_bayes_risk.log"
+   ]
+  },
+  {
+   "id": "math_part2-18",
+   "claim_ref": "Doc §2 and §2.2 (lines 231-288)",
+   "claim": "X|Z=k ~ N(mu_k, Sigma_k) via X = mu_Z + G_Z xi. Windows of a linear-Gaussian state-space model are jointly Gaussian. A Markov-switching model expands into exponentially many Gaussian regime paths.",
+   "verdict": "prior_art",
+   "severity": "info",
+   "method": "Literature check. AR(1) checked as a state-space instance, symbolically (S9a) and by generative simulation (B1).",
+   "evidence": "These are standard results: linear-Gaussian state space (Durbin & Koopman 2012) and switching state-space mixtures over K^T regime paths (Kim & Nelson 1999). The AR(1) instance gives phi^|i-j| (S9a), and B1 LRT p-values are 0.41/0.57 for AR+ and 0.41/0.16 for AR- (N/N2). The doc correctly treats negative AR as distinct from a sampled OU process, since a sampled OU process has positive lag-1 correlation.",
+   "fix": "None.",
+   "artifacts": [
+    "/home/user/ts-forecasting/verification/math_part2/a_symbolic_checks.py",
+    "/home/user/ts-forecasting/verification/math_part2/logs/b1_generative_covariance.log"
+   ]
+  }
+ ],
+ "new_propositions": [
+  {
+   "statement": "P1 (closed-form expert-approximation certificate). Take the exact gate w and arbitrary affine experts m~_k(x) = A~_k x + b~_k. Then E||sum_k w_k m~_k - m||^2/M <= (1/M) sum_k pi_k [ ||(b~_k - b_k) + (A~_k - A_k) mu_{x,k}||^2 + tr((A~_k - A_k) C_k (A~_k - A_k)^T) ]. The bound needs no sampling.",
+   "proof_status": "proved",
+   "notes": "Proof: apply Jensen (||.||^2 is convex under the weights w_k(x)), then use E_x[w_k(x) f(x)] = pi_k E[f(x)|Z=k]. Numeric check, rank-r truncation of the RBF and local_periodic experts (certificate vs actual excess risk): r=1: 6.27e-2 vs 5.17e-2; r=2: 4.65e-3 vs 3.75e-3; r=3: 1.87e-3 vs 1.50e-3; r=4: 1.40e-5 vs 1.11e-5. Trained experts with the exact gate: 0.002996 vs 0.002491. Logs: logs/b_bayes_risk.log (A6) and logs/c_propositions.log."
+  },
+  {
+   "statement": "P1b (gate-error bound via Pinsker). Take exact experts and any gate q(x) in the simplex, and let g_q = sum_k q_k m_k. Then, pointwise, ||g_q - m||^2 <= ||q - w||_1^2 max_k ||m_k - m||^2 <= 2 KL(w||q) max_k ||m_k - m||^2. This links the §8.3 cross-entropy excess to the MSE loss, weighted by the expert spread.",
+   "proof_status": "proved",
+   "notes": "Proof: since sum_k (q_k - w_k) = 0, centre at m; then apply Hölder and Pinsker. Trained gate: 0.001766 <= 0.026898 <= 0.044178, holding pointwise on all 210k histories. The bound is loose by 15-25x. The population E[KL(w||q)] is 0.01968. Script: c_propositions.py."
+  },
+  {
+   "statement": "P2 (pairwise identification cost). sum_k w_k ||m_k - m||^2 = sum_{k<j} w_k w_j ||m_k - m_j||^2. Hence R_Bayes - R_oracle = sum_{k<j} E[w_k w_j ||m_k - m_j||^2]/M, a sum of non-negative per-pair confusion costs.",
+   "proof_status": "proved",
+   "notes": "The variance of a discrete distribution equals half the mean squared pairwise difference. Checked by sympy S6 and numerically to 8e-15. In the prototype the 21 pairs sum to 0.020335, and the top four pairs (periodic/local_periodic, RBF/trend, AR+/RBF, local_periodic/RBF) carry 66.4%."
+  },
+  {
+   "statement": "P3 (exact low-rank structure). rank A_k = rank B_k, which is at most the rank of the latent future-history cross-covariance. If the latent covariance has rank r_k and the noise is isotropic sigma^2 I, then P_k - sigma^-2 I has rank <= r_k (Woodbury). A latent AR(1) gives a rank-1 B_k (Markov property). The prototype's exact Bayes predictor therefore needs 1004 free parameters instead of 2023.",
+   "proof_status": "proved (structure); counts verified numerically",
+   "notes": "Expert ranks are 0,1,1,2,8,8,2. RBF and local_periodic are full rank 8 but have fast-decaying spectra: rank-4 truncation costs only 1.1e-5 in risk. The structured predictor matches m to 2.9e-13. The whole family is fixed by 14 scalars. Log: logs/b_bayes_risk.log (A6)."
+  },
+  {
+   "statement": "P4 (unbiased variance-reduced estimator of R_Bayes). R_hat = R_oracle (closed form) + (mechanism-stratified mean of ident(x)), where ident(x) = sum_k w_k(x) ||m_k(x) - m(x)||^2/M. R_hat is unbiased for R_Bayes.",
+   "proof_status": "proved",
+   "notes": "Unbiasedness follows from E_x[sum_k w_k tr S_k] = sum_k pi_k tr S_k (tower property). Per-history SD is 0.044, against 0.346 for plain tr V/M, a variance ratio of 62. Result: R_Bayes = 0.608656 +- 0.000021 from 4.2M histories. At n = 20000 this estimator would give SE 0.00031 instead of 0.00245."
+  },
+  {
+   "statement": "P5 (equality conditions). R_Bayes = R_lin if and only if m(x) is affine P_x-almost surely. R_oracle = R_Bayes if and only if m_Z(x) = m(x) almost surely (zero identification cost). K=1 is sufficient for R_Bayes = R_lin but not necessary. Zero linear gain (Bbar = 0) does not imply R_Bayes = R_0.",
+   "proof_status": "proved",
+   "notes": "Proof: by the §5 identity, R_lin - R_Bayes = E||g_lin - m||^2/M, and R_Bayes - R_oracle = E[ident]. Example 1: K=3 with Sigma_k = c_k Sigma gives R_oracle = R_Bayes = R_lin = 1.2186332459. Example 2: L=M=1, C = (1, 4), B = (0.5, -0.5), pi = (1/2, 1/2) gives R_lin = R_0 = 1, R_Bayes = 0.957285 (MC 0.9574 +- 0.0010) and R_oracle = 0.84375. Logs: logs/a_numeric_checks.log and logs/c_propositions.log."
+  },
+  {
+   "statement": "P6 (zero-mean symmetry). If all mu_k = 0, then w(-x) = w(x) and m(-x) = -m(x). The exact gate therefore has no linear features and the experts have no intercepts, which gives 168 structural zeros in the 2023-parameter model.",
+   "proof_status": "proved",
+   "notes": "The numeric deviations are exactly 0.0. The trained student violates the symmetry (linear gate rows have RMS 0.105). Imposing it reduces the approximation error by 7.9% (0.004145 -> 0.003818, paired -3.28e-4 +- 1.1e-5). Logs: logs/c_propositions.log and logs/b_bayes_risk.log."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/verification/math_part2/logs"
+}

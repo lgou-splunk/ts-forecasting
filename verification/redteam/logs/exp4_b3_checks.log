@@ -1,0 +1,42 @@
+(1) Same physical trend process (a~N(0,.6), slope/step sd = sqrt(.4)/15, noise .1), context L':
+   Lp |  oracle       bankBayes trendExpert   drift | bank slope sd/step | P(trend) mean | bankBayes-oracle
+   16 |  0.1422   0.1606±0.0011      0.1422  0.1492 |             0.0422 |         0.867 | +0.0184±0.0008
+   24 |  0.1259   0.1403±0.0010      0.1274  0.1277 |             0.0275 |         0.947 | +0.0145±0.0008
+   32 |  0.1174   0.1351±0.0012      0.1201  0.1181 |             0.0204 |         0.971 | +0.0177±0.0011
+   48 |  0.1104   0.1253±0.0011      0.1136  0.1107 |             0.0135 |         0.986 | +0.0149±0.0010
+   64 |  0.1079   0.1229±0.0012      0.1118  0.1080 |             0.0100 |         0.991 | +0.0150±0.0011
+
+(2) Measurement-noise (SNR) mismatch: true noise variance nu, bank assumes 0.1
+    mech    nu |  oracle       bankBayes    zero    last | excess over oracle | P(true mech)
+     AR+  0.01 |  0.7104   0.7559±0.0051  1.0084  0.9848 | +0.0455±0.0018    | 0.424
+     AR+  0.10 |  0.8164   0.8444±0.0053  1.0959  1.1597 | +0.0280±0.0014    | 0.666
+     AR+  0.30 |  1.0383   1.0830±0.0060  1.2797  1.5428 | +0.0447±0.0020    | 0.646
+     AR+  1.00 |  1.8125   1.9460±0.0089  2.0090  2.9618 | +0.1335±0.0041    | 0.168
+    per8  0.01 |  0.0113   0.0121±0.0000  0.9994  1.9936 | +0.0008±0.0000    | 0.919
+    per8  0.10 |  0.1121   0.1288±0.0006  1.0917  2.1838 | +0.0167±0.0004    | 0.770
+    per8  0.30 |  0.3374   0.5746±0.0030  1.3131  2.6006 | +0.2372±0.0028    | 0.310
+    per8  1.00 |  1.1147   1.9103±0.0087  1.9943  3.9877 | +0.7956±0.0076    | 0.010
+    RBF3  0.01 |  0.6410   0.7239±0.0058  1.0106  1.2147 | +0.0829±0.0026    | 0.867
+    RBF3  0.10 |  0.8140   0.8489±0.0060  1.0954  1.4032 | +0.0349±0.0019    | 0.696
+    RBF3  0.30 |  1.0743   1.1468±0.0071  1.2908  1.8121 | +0.0725±0.0026    | 0.165
+    RBF3  1.00 |  1.8466   1.9804±0.0094  2.0035  3.1912 | +0.1338±0.0038    | 0.004
+
+(3) Prior-weight mismatch (mechanism set correct, weights wrong)
+  white-heavy    MSE bank(uniform pi)=0.9346  Bayes(true pi)=0.9312  ID-oracle=0.9212 | excess (paired) +0.0034±0.0002, E||m_u-m_t||^2/M=0.0036 <= chi2 bound 0.0041 <= global bound 1.636 (Delta=2.64)
+  smooth-heavy   MSE bank(uniform pi)=0.6093  Bayes(true pi)=0.6043  ID-oracle=0.5839 | excess (paired) +0.0050±0.0003, E||m_u-m_t||^2/M=0.0054 <= chi2 bound 0.0113 <= global bound 21.277 (Delta=3.50)
+  periodic-heavy MSE bank(uniform pi)=0.2813  Bayes(true pi)=0.2765  ID-oracle=0.2582 | excess (paired) +0.0049±0.0003, E||m_u-m_t||^2/M=0.0051 <= chi2 bound 0.0106 <= global bound 9.313 (Delta=3.16)
+
+(4) History-law distance vs transfer (single-mechanism AR+ predictor x -> A x)
+  scale twin c=1.25: TV(P_x, Q_x) = 0.4672 (exact, chi-square)   excess risk of A x = 0 (exact)
+  scale twin c=1.50: TV(P_x, Q_x) = 0.7415 (exact, chi-square)   excess risk of A x = 0 (exact)
+  scale twin c=2.00: TV(P_x, Q_x) = 0.9446 (exact, chi-square)   excess risk of A x = 0 (exact)
+  scale twin c=3.00: TV(P_x, Q_x) = 0.9971 (exact, chi-square)   excess risk of A x = 0 (exact)
+  break at origin   : TV(P_x, Q_x) = 0 (identical laws)           excess risk of A x = E||Ax||^2/M = 0.2781
+  MC check (200000 windows): MSE(Ax) - MSE(oracle=0) under the break law = 0.2763
+
+(5) iid vs block SE for rolling windows (ETTh1 OT, test split, RevIN+bankBayes and last value)
+  RevIN+bankBayes  mean +0.01944  iid SE 0.00052  block SE: 24h 0.00131 (x2.5), 168h 0.00149 (x2.9), 336h 0.00190 (x3.7)
+  last value       mean +0.01758  iid SE 0.00048  block SE: 24h 0.00113 (x2.4), 168h 0.00156 (x3.3), 336h 0.00207 (x4.3)
+  difference       mean +0.00186  iid SE 0.00039  block SE: 24h 0.00075 (x1.9), 168h 0.00086 (x2.2), 336h 0.00075 (x1.9)
+
+wrote /home/user/ts-forecasting/verification/redteam/results/exp4_b3_checks.json

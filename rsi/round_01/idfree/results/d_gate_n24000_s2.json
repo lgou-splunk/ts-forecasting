@@ -1,0 +1,135 @@
+{
+  "method": "d_gate_mse",
+  "n_train": 24000,
+  "seed": 2,
+  "results": {
+    "fd_check": {
+      "directional": 2.8975144392131136e-08,
+      "coordinate": 6.748880057553143e-08
+    },
+    "true_experts__init_zero": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6379789627200627,
+        "mse_se": 0.00161048612980665,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.029800815086002748,
+        "excess_se": 0.0005165553736861848,
+        "approx": 0.030548034094585765,
+        "approx_se": 0.00028039084572282585,
+        "approx_by_mechanism": {
+          "white": 0.0364404081445714,
+          "AR_positive_OU": 0.06490540154088191,
+          "AR_negative": 0.015991667654627964,
+          "periodic": 0.011770728658368453,
+          "local_periodic": 0.02977903915349301,
+          "RBF": 0.03709846196109257,
+          "linear_trend": 0.017817344708545717
+        }
+      },
+      "optimizer": {
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "nit": 3000,
+        "nfev": 3298,
+        "fun": 0.5880935255391216,
+        "grad_max_abs": 1.7453112597631863e-06,
+        "seconds": 148.7,
+        "train_approx": 0.02357618492491089
+      }
+    },
+    "true_experts__init_rand0": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6394744980000593,
+        "mse_se": 0.0016091394079858455,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.031296350365999266,
+        "excess_se": 0.0005258966966157474,
+        "approx": 0.03165984179087706,
+        "approx_se": 0.00029045820712969106,
+        "approx_by_mechanism": {
+          "white": 0.03048436291850457,
+          "AR_positive_OU": 0.06776711265357507,
+          "AR_negative": 0.015869133113667996,
+          "periodic": 0.01296101217075016,
+          "local_periodic": 0.032000465179152386,
+          "RBF": 0.04219271474211506,
+          "linear_trend": 0.020275043588212943
+        }
+      },
+      "optimizer": {
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "nit": 3000,
+        "nfev": 3316,
+        "fun": 0.5930562112230074,
+        "grad_max_abs": 1.0654954402648551e-06,
+        "seconds": 119.1,
+        "train_approx": 0.023595863182578218
+      }
+    },
+    "gmm_experts__init_zero": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6383342768998719,
+        "mse_se": 0.001603266854437123,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.0301561292658119,
+        "excess_se": 0.0004959661228329092,
+        "approx": 0.030067135772681032,
+        "approx_se": 0.0002584004115002848,
+        "approx_by_mechanism": {
+          "white": 0.03911883830703999,
+          "AR_positive_OU": 0.05351310920793134,
+          "AR_negative": 0.0203394143181666,
+          "periodic": 0.01241861258032418,
+          "local_periodic": 0.0286488816976166,
+          "RBF": 0.0389087535228107,
+          "linear_trend": 0.01751401042652419
+        }
+      },
+      "optimizer": {
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "nit": 3000,
+        "nfev": 3270,
+        "fun": 0.5866978757325181,
+        "grad_max_abs": 3.2306128070303636e-06,
+        "seconds": 104.3,
+        "train_approx": 0.023228021517055737
+      }
+    },
+    "gmm_experts__init_gmr_gate": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6368750827321408,
+        "mse_se": 0.0015980956248825404,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.028696935098080727,
+        "excess_se": 0.0004877669946204609,
+        "approx": 0.02909299646112195,
+        "approx_se": 0.0002513419675173974,
+        "approx_by_mechanism": {
+          "white": 0.030432894368584592,
+          "AR_positive_OU": 0.0552233895010943,
+          "AR_negative": 0.022975303399120756,
+          "periodic": 0.013145180065178248,
+          "local_periodic": 0.029612525457850303,
+          "RBF": 0.035343654348487366,
+          "linear_trend": 0.016961615800462966
+        }
+      },
+      "optimizer": {
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "nit": 3000,
+        "nfev": 3307,
+        "fun": 0.5812784043079506,
+        "grad_max_abs": 7.2167402299958185e-06,
+        "seconds": 87.7,
+        "train_approx": 0.023176466226279932
+      }
+    }
+  }
+}

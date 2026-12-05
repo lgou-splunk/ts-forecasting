@@ -1,0 +1,39 @@
+=== A7: Bayes gain G = Var E[y|x]
+(a) mpmath (no w1 form):  G = 0.17085870231122877036;  E[(E[y|x,k])^2] = 0.625 (exact 5/8)
+(b) Gauss-Hermite,  60 nodes per class: G = 0.170850837407341
+(b) Gauss-Hermite, 120 nodes per class: G = 0.170858757372338
+(b) Gauss-Hermite, 240 nodes per class: G = 0.170858702276558
+s2=0.1: R_0 = R_lin = 0.725000, R_Bayes = R_0 - G = 0.554141, relative gain G/R_0 = 23.5667%
+s2=1.0: R_0 = R_lin = 1.625000, R_Bayes = R_0 - G = 1.454141, relative gain G/R_0 = 10.5144%
+
+=== A7: exact certificates c^T Sigma^{-1} c over odd polynomial features (lower bounds on G)
+moments: E x^2 = 5/2, E x^4 = 51/2, E x^6 = 975/2, E xy = 0, E x^3 y = -9/2
+  features x^1..x^1: gain = 0  (0.000000 = 0.00% of G)
+  features x^1..x^3: gain = 135/1516  (0.089050 = 52.12% of G)
+  features x^1..x^5: gain = 37935/283112  (0.133993 = 78.42% of G)
+  features x^1..x^7: gain = 0.1553657850  (0.155366 = 90.93% of G)
+  features x^1..x^9: gain = 0.1648536803  (0.164854 = 96.49% of G)
+  features x^1..x^11: gain = 0.1686960292  (0.168696 = 98.73% of G)
+  features x^1..x^13: gain = 0.1700549837  (0.170055 = 99.53% of G)
+  features x^1..x^15: gain = 0.1704355734  (0.170436 = 99.75% of G)
+
+=== A7 Monte Carlo, SeedSequence(4242), N = 4,000,000 per s2 (4 chunks of 1e6), iid SE
+s2=0.1: E[xy] = -0.00031 +- 0.00090 | R_0 (E y^2) = 0.72390 +- 0.00061 (exact 0.72500) | R_Bayes = 0.55367 +- 0.00058 (exact 0.55414)
+        gain: paired 0.17024 +- 0.00032 (z=-1.92); Rao-Blackwell E m^2 = 0.17075 +- 0.00012 (z=-0.90); relative gain 23.481% +- 0.045%
+        orthogonality of y - m(x): x: z=-1.22, x^3/10: z=-0.81, sign(x): z=-1.65, x*1{|x|<1}: z=-1.41, x*exp(-x^2/8): z=-1.54
+        same test functions on y - 0 (zero linear predictor): x: z=-0.3, x^3/10: z=-296.7, sign(x): z=+481.2, x*1{|x|<1}: z=+645.4, x*exp(-x^2/8): z=+440.2
+s2=1.0: E[xy] = -0.00034 +- 0.00117 | R_0 (E y^2) = 1.62763 +- 0.00120 (exact 1.62500) | R_Bayes = 1.45606 +- 0.00112 (exact 1.45414)
+        gain: paired 0.17158 +- 0.00051 (z=+1.41); Rao-Blackwell E m^2 = 0.17096 +- 0.00012 (z=+0.82); relative gain 10.559% +- 0.031%
+        orthogonality of y - m(x): x: z=-0.35, x^3/10: z=-1.27, sign(x): z=-0.24, x*1{|x|<1}: z=-0.26, x*exp(-x^2/8): z=+0.31
+        same test functions on y - 0 (zero linear predictor): x: z=-0.3, x^3/10: z=-243.5, sign(x): z=+316.5, x*1{|x|<1}: z=+363.6, x*exp(-x^2/8): z=+322.0
+
+=== Fixed joint Gaussian, singular C: gain = tr(B C^+ B^T), check against OLS residual (MC)
+  trial 0: rank C = 3, gain tr(BC^+B^T) = 6.02773 vs Var y - sig_e^2 = 6.02773; OLS residual 0.24957 vs D - gain = 0.25000
+  trial 1: rank C = 3, gain tr(BC^+B^T) = 0.84991 vs Var y - sig_e^2 = 0.84991; OLS residual 0.24894 vs D - gain = 0.25000
+  trial 2: rank C = 3, gain tr(BC^+B^T) = 1.50030 vs Var y - sig_e^2 = 1.50030; OLS residual 0.24922 vs D - gain = 0.25000
+  trial 3: rank C = 3, gain tr(BC^+B^T) = 3.57462 vs Var y - sig_e^2 = 3.57462; OLS residual 0.24924 vs D - gain = 0.25000
+  trial 4: rank C = 3, gain tr(BC^+B^T) = 2.48675 vs Var y - sig_e^2 = 2.48675; OLS residual 0.25116 vs D - gain = 0.25000
+  trial 5: rank C = 3, gain tr(BC^+B^T) = 11.08560 vs Var y - sig_e^2 = 11.08560; OLS residual 0.24990 vs D - gain = 0.25000
+max relative residual mismatch: 4.63e-03
+
+[elapsed 3.7s]

@@ -1,0 +1,20 @@
+[shard 0] 1/128 elapsed 9s
+/home/user/ts-forecasting/rsi/round_01/theory/p1_lib.py:794: RuntimeWarning: invalid value encountered in scalar divide
+  amp_b = np.abs(b) @ np.abs(c) / abs(num)
+/home/user/ts-forecasting/rsi/round_01/theory/p1_lib.py:795: RuntimeWarning: invalid value encountered in scalar divide
+  amp_G = np.abs(c) @ np.abs(G) @ np.abs(c) / den
+/home/user/ts-forecasting/rsi/round_01/theory/p1_lib.py:800: RuntimeWarning: invalid value encountered in scalar divide
+  raw=float(num ** 2 / den), c=c, used=used, sc=sc)
+[shard 0] 11/128 elapsed 129s
+[shard 0] 21/128 elapsed 220s
+[shard 0] 31/128 elapsed 251s
+[shard 0] 41/128 elapsed 349s
+[shard 0] 51/128 elapsed 388s
+[shard 0] 61/128 elapsed 422s
+[shard 0] 71/128 elapsed 463s
+[shard 0] 81/128 elapsed 484s
+[shard 0] 91/128 elapsed 495s
+[shard 0] 101/128 elapsed 503s
+[shard 0] 111/128 elapsed 509s
+[shard 0] 121/128 elapsed 512s
+[shard 0] done 128 in 515s

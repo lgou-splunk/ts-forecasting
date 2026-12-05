@@ -1,0 +1,28 @@
+{
+ "n_mc": 40000,
+ "p": 918,
+ "rank_H": 918,
+ "rank_I_ce": 918,
+ "tr_H_Iinv_CE": 309.1998605809181,
+ "tr_Hinv_V_MSE": 2310.0799856673952,
+ "asym_excess_per_step": {
+  "24000": {
+   "CE_gate": 0.001610415940525615,
+   "MSE_gate": 0.012031666592017683
+  },
+  "96000": {
+   "CE_gate": 0.0004026039851314038,
+   "MSE_gate": 0.0030079166480044208
+  }
+ },
+ "mean_spread_per_step": 0.02027387521161333,
+ "mean_ratio_spread_to_noise": 0.04778783317674365,
+ "info_fraction_HVinvH_vs_ICE": {
+  "max": 0.6043564170896185,
+  "median": 0.10941490146427182,
+  "mean": 0.14154163814565557,
+  "q10": 0.036205246259786675,
+  "q90": 0.27906083255368946
+ },
+ "note": "p = 918 gauge-fixed gate parameters; asymptotic predictions, not finite-sample results"
+}

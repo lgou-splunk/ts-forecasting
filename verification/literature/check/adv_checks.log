@@ -1,0 +1,113 @@
+
+==============================================================================
+0. Environment: where this computation runs
+==============================================================================
+  python                 3.13.18
+  numpy                  2.3.5
+  scipy                  1.17.0
+  kernel                 6.18.44-fc-v1252
+  machine                x86_64
+  logical_cpus           4
+  cpu_model              Intel(R) Xeon(R) Processor @ 2.10GHz
+  cpu_flag_hypervisor    True
+  mem_total              16473424 kB
+  systemd_detect_virt    docker
+  gpu_device_nodes       []
+  blas_threads           2
+  loadavg_at_start       ['0.33', '2.49', '4.34']
+  note: '-fc-' kernel + 'hypervisor' CPU flag => guest VM (Firecracker-style microVM);
+        systemd-detect-virt reports the container layer. No GPU device nodes.
+        The language model itself does not run here; only the tool commands do.
+
+==============================================================================
+1. Independent GMR / QDA-posterior recomputation (spot-check of verifier check A)
+==============================================================================
+  max |spec covariance - prototype covariance| over 7 mechanisms = 3.5e-18
+  n                        5000
+  spec_vs_proto_cov_gap    3.469446951953614e-18
+  max_abs_w                3.2529534621517087e-14
+  max_abs_m                3.863576125695545e-14
+  max_abs_Vdiag            6.150635556423367e-14
+
+==============================================================================
+2. Alternative state-space realisations vs Gaussian conditioning (spot-check of B)
+==============================================================================
+  periodic       n=4000  |dloglik|max=1.07e-13  |dpred|max=2.62e-14
+  linear_trend   n=4000  |dloglik|max=3.73e-14  |dpred|max=3.55e-15
+  AR_negative    n=4000  |dloglik|max=3.20e-14  |dpred|max=2.66e-15
+
+==============================================================================
+3. Sec. 7.1 identity: exact symbolic instance (sympy, rationals)
+==============================================================================
+  atoms=6, dim x=2, dim y=2, symbolic predictor (6 free symbols)
+  R_lin = 905225/783576  (exact rational)
+  expand(E||y - Ahat x - bhat||^2/M - identity RHS) = 0
+
+==============================================================================
+4. Parameter counting and softmax shift redundancy (saved gate)
+==============================================================================
+  feature_matrix_rank                        153
+  n_features                                 153
+  gate_identifiable                          918
+  expert_params                              952
+  total_identifiable                         1870
+  qda_generative_params                      1070
+  qda_redundancy                             152
+  saved_gate_rel_class_sum_penalised_rows    2.4136948160158474e-13
+
+==============================================================================
+5. KernelSynth bank: duplicates and numerical rank (C_k > 0 ?)
+==============================================================================
+  bank entries = 33, distinct Gram matrices on the 1024-grid = 31
+  ordered programs: B=33 -> 635,799,615;  distinct base kernels B=31 -> 465,575,701
+    ExpSineSquared(length_scale=1, periodicity=0.0234) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -1.1e-15
+    ExpSineSquared(length_scale=1, periodicity=0.0469) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -5.7e-16
+    ExpSineSquared(length_scale=1, periodicity=0.0938) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.8e-16
+    ExpSineSquared(length_scale=1, periodicity=0.164) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -3.6e-16
+    ExpSineSquared(length_scale=1, periodicity=0.328) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.7e-16
+    ExpSineSquared(length_scale=1, periodicity=0.656) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.3e-16
+    ExpSineSquared(length_scale=1, periodicity=0.00684) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -3.5e-15
+    ExpSineSquared(length_scale=1, periodicity=0.0137) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -1.8e-15
+    ExpSineSquared(length_scale=1, periodicity=0.0293) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -9.0e-16
+    ExpSineSquared(length_scale=1, periodicity=0.0586) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -4.9e-16
+    ExpSineSquared(length_scale=1, periodicity=0.356) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.9e-16
+    ExpSineSquared(length_scale=1, periodicity=0.713) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.6e-16
+    ExpSineSquared(length_scale=1, periodicity=0.00391) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -5.6e-15
+    ExpSineSquared(length_scale=1, periodicity=0.0254) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -9.7e-16
+    ExpSineSquared(length_scale=1, periodicity=0.0508) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -5.0e-16
+    ExpSineSquared(length_scale=1, periodicity=0.00391) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -5.6e-15
+    ExpSineSquared(length_scale=1, periodicity=0.00586) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -4.0e-15
+    ExpSineSquared(length_scale=1, periodicity=0.0117) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.1e-15
+    ExpSineSquared(length_scale=1, periodicity=0.00391) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -5.6e-15
+    ExpSineSquared(length_scale=1, periodicity=0.0391) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -7.4e-16
+    ExpSineSquared(length_scale=1, periodicity=0.00977) rank(1024-grid, rtol 1e-10) =    21   lam_min/lam_max = -2.6e-15
+    DotProduct(sigma_0=0)                            rank(1024-grid, rtol 1e-10) =     1   lam_min/lam_max = -3.2e-16
+    DotProduct(sigma_0=1)                            rank(1024-grid, rtol 1e-10) =     2   lam_min/lam_max = -5.4e-16
+    DotProduct(sigma_0=10)                           rank(1024-grid, rtol 1e-10) =     2   lam_min/lam_max = -7.1e-16
+    RBF(length_scale=0.1)                            rank(1024-grid, rtol 1e-10) =    26   lam_min/lam_max = -3.4e-16
+    RBF(length_scale=1)                              rank(1024-grid, rtol 1e-10) =     7   lam_min/lam_max = -3.9e-16
+    RBF(length_scale=10)                             rank(1024-grid, rtol 1e-10) =     3   lam_min/lam_max = -6.8e-16
+    RationalQuadratic(alpha=0.1, length_scale=1)     rank(1024-grid, rtol 1e-10) =    17   lam_min/lam_max = -3.2e-16
+    RationalQuadratic(alpha=1, length_scale=1)       rank(1024-grid, rtol 1e-10) =     9   lam_min/lam_max = -4.1e-16
+    RationalQuadratic(alpha=10, length_scale=1)      rank(1024-grid, rtol 1e-10) =     7   lam_min/lam_max = -4.2e-16
+    WhiteKernel(noise_level=0.1)                     rank(1024-grid, rtol 1e-10) =  1024   lam_min/lam_max =  1.0e+00
+    WhiteKernel(noise_level=1)                       rank(1024-grid, rtol 1e-10) =  1024   lam_min/lam_max =  1.0e+00
+    1**2                                             rank(1024-grid, rtol 1e-10) =     1   lam_min/lam_max = -1.9e-15
+  base kernels with numerically singular 1024x1024 covariance: 31/33
+  random programs (n=400): fraction with numerically singular covariance: 64-point window 0.682 +- 0.023;  1024-grid 0.825 +- 0.019
+
+==============================================================================
+6. Appendix A: exact Bhattacharyya coefficient and spectral rate
+==============================================================================
+  r=0.3: max rel |BC_exact - A_n| over n in (1,2,5,10,20) = 6.6e-16; max |endpoint var - q| = 1.1e-16; spectral rate = 0.043088848121 vs 0.5*log(1+r^2) = 0.043088848121
+  r=0.6: max rel |BC_exact - A_n| over n in (1,2,5,10,20) = 2.6e-16; max |endpoint var - q| = 1.1e-16; spectral rate = 0.153742349874 vs 0.5*log(1+r^2) = 0.153742349874
+  r=0.9: max rel |BC_exact - A_n| over n in (1,2,5,10,20) = 2.6e-15; max |endpoint var - q| = 0.0e+00; spectral rate = 0.296663422639 vs 0.5*log(1+r^2) = 0.296663422639
+
+==============================================================================
+7. Szego-Kolmogorov formula: dependence on the spectral normalisation (AR(1))
+==============================================================================
+  AR(1) a=0.7, innovation variance q=1.0; gamma(0) = 1.960784
+  convention 1: gamma(0) check 1.960784; exp(mean log f1) = 0.159155 (= q/2pi); 2*pi*exp(mean log f1) = 1.000000 (= q)
+  convention 2: gamma(0) check 1.960784; exp(mean log f2) = 1.000000 (= q)
+
+wrote /home/user/ts-forecasting/verification/literature/check/adv_checks_results.json  (55.5 s)

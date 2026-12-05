@@ -1,0 +1,42 @@
+{
+  "method": "d_gate_mse",
+  "n_train": 24000,
+  "seed": 2,
+  "results": {
+    "fd_check": {
+      "directional": 2.8975144392131136e-08,
+      "coordinate": 6.748880057553143e-08
+    },
+    "true_experts__init_truth": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6367729673237881,
+        "mse_se": 0.0016001120406729718,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.028594819689728112,
+        "excess_se": 0.0005032813845091563,
+        "approx": 0.029055128610096955,
+        "approx_se": 0.00026828898611656345,
+        "approx_by_mechanism": {
+          "white": 0.02734396210082705,
+          "AR_positive_OU": 0.05879469938740393,
+          "AR_negative": 0.019908999969554666,
+          "periodic": 0.013593456067265065,
+          "local_periodic": 0.02931696648054344,
+          "RBF": 0.03556624462432069,
+          "linear_trend": 0.01886344768588699
+        }
+      },
+      "optimizer": {
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "nit": 3000,
+        "nfev": 3316,
+        "fun": 0.5830405656041674,
+        "grad_max_abs": 3.3124487448623533e-06,
+        "seconds": 83.1,
+        "train_approx": 0.022384984692562185
+      }
+    }
+  }
+}

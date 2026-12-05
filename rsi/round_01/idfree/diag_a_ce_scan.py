@@ -56,7 +56,7 @@ def run(n, seed, T):
     report("prototype_train_gate_lam1e-5_it800", W, dict(nit=opt["iterations"], message=opt["message"]))
     for lam in (1e-5, 1e-6, 1e-7, 0.0):
         f = ce_objective(Fs, ids, KT, lam)
-        th, info = lbfgs(f, np.zeros(Fs.shape[1] * KT), maxiter=8000, ftol=1e-14, gtol=1e-10)
+        th, info = lbfgs(f, np.zeros(Fs.shape[1] * KT), maxiter=4000, ftol=1e-14, gtol=1e-10)
         Wr = st.to_raw(th.reshape(Fs.shape[1], KT))
         report(f"centred_lam{lam:g}_tight", Wr, dict(nit=info["nit"], message=info["message"], fun=info["fun"]))
     return out

@@ -1,0 +1,125 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "kernel": "6.18.44-fc-v1252",
+    "machine": "x86_64",
+    "logical_cpus": 4,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cpu_flag_hypervisor": true,
+    "mem_total": "16473424 kB",
+    "systemd_detect_virt": "docker",
+    "gpu_device_nodes": [],
+    "blas_threads": "2",
+    "loadavg_at_start": [
+      "0.33",
+      "2.49",
+      "4.34"
+    ]
+  },
+  "s1_gmr_independent": {
+    "n": 5000,
+    "spec_vs_proto_cov_gap": 3.469446951953614e-18,
+    "max_abs_w": 3.2529534621517087e-14,
+    "max_abs_m": 3.863576125695545e-14,
+    "max_abs_Vdiag": 6.150635556423367e-14
+  },
+  "s2_state_space_alt": {
+    "periodic": {
+      "max_abs_loglik": 1.0658141036401503e-13,
+      "max_abs_pred": 2.6201263381153694e-14
+    },
+    "linear_trend": {
+      "max_abs_loglik": 3.730349362740526e-14,
+      "max_abs_pred": 3.552713678800501e-15
+    },
+    "AR_negative": {
+      "max_abs_loglik": 3.197442310920451e-14,
+      "max_abs_pred": 2.6645352591003757e-15
+    }
+  },
+  "s3_symbolic_identity": {
+    "R_lin": "905225/783576",
+    "difference": "0"
+  },
+  "s4_counts": {
+    "feature_matrix_rank": 153,
+    "n_features": 153,
+    "gate_identifiable": 918,
+    "expert_params": 952,
+    "total_identifiable": 1870,
+    "qda_generative_params": 1070,
+    "qda_redundancy": 152,
+    "saved_gate_rel_class_sum_penalised_rows": 2.4136948160158474e-13
+  },
+  "s5_kernelsynth": {
+    "bank_entries": 33,
+    "distinct": 31,
+    "ordered_programs_B33": 635799615,
+    "ordered_programs_B31": 465575701,
+    "singular_base_kernels_1024": 31,
+    "base_kernel_ranks": {
+      "ExpSineSquared(length_scale=1, periodicity=0.0234)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0469)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0938)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.164)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.328)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.656)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.00684)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0137)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0293)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0586)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.356)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.713)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.00391)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0254)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0508)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.00586)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0117)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.0391)": 21,
+      "ExpSineSquared(length_scale=1, periodicity=0.00977)": 21,
+      "DotProduct(sigma_0=0)": 1,
+      "DotProduct(sigma_0=1)": 2,
+      "DotProduct(sigma_0=10)": 2,
+      "RBF(length_scale=0.1)": 26,
+      "RBF(length_scale=1)": 7,
+      "RBF(length_scale=10)": 3,
+      "RationalQuadratic(alpha=0.1, length_scale=1)": 17,
+      "RationalQuadratic(alpha=1, length_scale=1)": 9,
+      "RationalQuadratic(alpha=10, length_scale=1)": 7,
+      "WhiteKernel(noise_level=0.1)": 1024,
+      "WhiteKernel(noise_level=1)": 1024,
+      "1**2": 1
+    },
+    "random_programs": 400,
+    "frac_singular_64": 0.6825,
+    "frac_singular_1024": 0.825
+  },
+  "s6_bhattacharyya": {
+    "0.3": {
+      "max_rel_BC_err": 6.597528466506186e-16,
+      "max_endpoint_var_err": 1.1102230246251565e-16,
+      "spectral_rate": 0.043088848120526206,
+      "half_log_1_plus_r2": 0.043088848120526206
+    },
+    "0.6": {
+      "max_rel_BC_err": 2.566835632933361e-16,
+      "max_endpoint_var_err": 1.1102230246251565e-16,
+      "spectral_rate": 0.15374234987398058,
+      "half_log_1_plus_r2": 0.15374234987398028
+    },
+    "0.9": {
+      "max_rel_BC_err": 2.6434121019941817e-15,
+      "max_endpoint_var_err": 0.0,
+      "spectral_rate": 0.2966634226388664,
+      "half_log_1_plus_r2": 0.2966634226388672
+    }
+  },
+  "s7_szego": {
+    "conv1_exp_meanlog": 0.15915494309189543,
+    "conv1_times_2pi": 1.0000000000000004,
+    "conv2_exp_meanlog": 1.0000000000000002
+  },
+  "seconds": 55.5
+}

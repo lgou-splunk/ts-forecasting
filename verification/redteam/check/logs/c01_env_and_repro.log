@@ -1,0 +1,15 @@
+HOST FACTS
+  kernel            : 6.18.44-fc-v1252  (hostname 'vm')
+  logical CPUs      : 4 x Intel(R) Xeon(R) Processor @ 2.10GHz
+  'hypervisor' flag : True   avx512f: True   amx_tile: True
+  memory            : MemTotal: 16473424 kB; SwapTotal: 0 kB
+  firecracker init  : True   (kernel cmdline token)
+  GPU device nodes  : none (/dev/nvidia*, /dev/dri absent)
+  python 3.13.18 | numpy 2.3.5 | scipy 1.17.0
+  load average      : (0.14990234375, 1.0673828125, 3.18994140625)
+
+REPRODUCTION OF VERIFIER EXP 1 (seed 20261205)
+  exit status 0; wall 22.1 s; user+sys 33.0 s; peak RSS 746 MB
+  sha256 reproduced : 46bf8ea5ce72409b72efe0417c75b4901e6a5bb5da49f98afbb144c5ff0b4b93
+  sha256 verifier   : 46bf8ea5ce72409b72efe0417c75b4901e6a5bb5da49f98afbb144c5ff0b4b93
+  claimed prefix/suffix 46bf8ea5...4b93 ; identical = True

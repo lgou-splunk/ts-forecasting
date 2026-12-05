@@ -1,0 +1,6 @@
+05:54:46 (a) full n=96000 seed=0: excess=0.00095+-0.00008 approx=0.00102  E1=0.00060 E2=0.00042  CEgate+true experts approx=0.00042
+05:56:19 (a) reduced n=96000 seed=0: excess=0.00082+-0.00007 approx=0.00089  E1=0.00050 E2=0.00039  CEgate+true experts approx=0.00039
+05:57:32 (a) full n=96000 seed=1: excess=0.00092+-0.00008 approx=0.00095  E1=0.00055 E2=0.00039  CEgate+true experts approx=0.00039
+05:58:43 (a) reduced n=96000 seed=1: excess=0.00086+-0.00007 approx=0.00089  E1=0.00053 E2=0.00035  CEgate+true experts approx=0.00035
+05:59:49 (a) full n=96000 seed=2: excess=0.00097+-0.00008 approx=0.00108  E1=0.00064 E2=0.00044  CEgate+true experts approx=0.00044
+06:00:50 (a) reduced n=96000 seed=2: excess=0.00090+-0.00008 approx=0.00101  E1=0.00060 E2=0.00040  CEgate+true experts approx=0.00040

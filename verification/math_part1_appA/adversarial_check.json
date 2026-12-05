@@ -1,0 +1,140 @@
+{
+ "dimension": "math_part1_appA",
+ "report_path": "/home/user/ts-forecasting/verification/math_part1_appA/check",
+ "checks": [
+  {
+   "finding_id": "math_part1_appA-01",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof re-derived. For Y in L2 and m=E[Y|H]: E[(Y-m)(m-g)] = E[(m-g)E[Y-m|H]] = 0 when g(H) is in L2. Otherwise both sides are +inf. Taking g = EY gives the law of total variance, so R_0 - R*_H = Var E[Y|H]. This is the standard L2-projection result, so prior_art is correct. The verifier's exact-rational check re-ran bit-for-bit from a copy (check/repro; run_checks.py)."
+  },
+  {
+   "finding_id": "math_part1_appA-02",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof. If sigma(G) is contained in sigma(H), then E[Y|G] = E[E[Y|H]|G], and Pythagoras gives R*_G - R*_H = E(E[Y|H]-E[Y|G])^2 = Var E[Y|H] - Var E[Y|G]. The counterexample arithmetic re-derived: Y=U+V, H=U, G=V gives R*_G = Var U = 1 and R*_H = Var V = 4, so the difference is -3, while E(U-V)^2 = 5. The suggested fix only spells out the doc's shorthand 'G is contained in H'. Info level."
+  },
+  {
+   "finding_id": "math_part1_appA-03",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof/static. The set-theoretic iff in A3 is correct as written, and the verifier says so. The caveat that does real work is (iv). A3 puts the parameter theta inside omega, so recovering Z_t alone is not sufficient. Example: Z_{t+1}=theta Z_t with H = X_t only; the fibre condition fails although Z_t is recovered. With a history of two or more points theta = X_t/X_{t-1} is identified, so the counterexample needs a one-point history; A3's generic H(omega) allows that. Point (ii) (Blackwell/Doob-Dynkin measurability) is correct but concerns a measurable predictor, a stronger claim than the doc makes. It is a side note, not part of the caveat. Point (iii) matches the doc's own sentence on the almost-sure version. Kept at low."
+  },
+  {
+   "finding_id": "math_part1_appA-04",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof. q(n+1)-p(n+1) = c * prod_{i=0..n}(n+1-i) = c(n+1)!. X_{t+1}+X_{t-1} = 2cos(w) X_t by sum-to-product. The linear-trend recursion is the second difference of X equal to 0. The verifier's sympy log reproduced bit-for-bit. Prior_art (interpolation, linear recurrences) is right. See the missed issue on unknown frequency (Prony), a cleaner statement of line 117."
+  },
+  {
+   "finding_id": "math_part1_appA-05",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "info",
+   "reasoning": "Proof plus exact arithmetic. Cov(f,eps) = E[f E[eps|H_t]] = 0, which gives Var X = Var f + sigma^2 and Skill = 1 - sigma^2/Var X. The verifier's finite-law numbers check by hand: Var f = 7.56, sigma^2 = 1.225, Var X = 8.785 = 1757/200, Skill = 216/251. The listed 'caveats' are not conditions the doc leaves out. E[Y^2] < inf is A2's standing assumption (line 49), and A5 applies A2 with Y = X_{t+1}. Z_t determined by history and E[eps|H_t]=0 are stated explicitly. gamma<1 is implicit in gamma/(1-gamma), and R_0 = 0 is a degenerate case. The E[eps|Z_t]=0 counterexample shows a stated assumption is needed, not that one is missing; the verifier concedes 'the document correctly conditions on H_t'. What remains is presentational: Skill is never defined (it equals 1 - R*/R_0)."
+  },
+  {
+   "finding_id": "math_part1_appA-06",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Closed form re-derived: E[sin(alpha+eps)] = sin(alpha) e^{-sigma^2/2}. Numerically sin(sin 1.1) e^{-0.25} = 0.777826 x 0.778801 = 0.605773. This matches the verifier's exact 0.60578 and its MC 0.60542 +- 0.00022; iterated f gives 0.77783."
+  },
+  {
+   "finding_id": "math_part1_appA-07",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified_with_caveat",
+   "corrected_severity": "info",
+   "reasoning": "Proof plus new numeric counterexample.\n- Re-derived: X_{t+h} = a^h X_t + sum_j a^j eps_{t+h-j}, and with martingale-difference innovations R*_h = q(1-a^{2h})/(1-a^2).\n- The stationarity half of the caveat is a false alarm. Line 149 says '平稳 AR(1)' (stationary AR(1)), so the verifier's non-stationary example (0.094 vs 0.273) tests a case the doc excludes.\n- The innovation half is valid. Counterexample (indep_misc.py (c), SeedSequence(777), 4e6 steps): a=0.85 with white-noise but non-MDS innovations eps_t = eta_t + 0.5(eta_{t-1}^2 - 1). Var = 1.5 = q, and lag 1-3 autocorrelations are below 5e-4.\n- The held-out MSE of a X_t is 1.4986+-0.0019 (= q). A nonlinear correction a X_t + beta(e_t^2 - m) reaches 1.3662+-0.0018, a gain of 0.1324+-0.0012, so R*_1 < q.\n- Fix: require E[eps_{t+k}|H_t]=0 (iid or MDS innovations); stationarity is already stated."
+  },
+  {
+   "finding_id": "math_part1_appA-08",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof. Var(2^h X|obs) = 4^h delta^2, and 2^h delta <= eps iff h <= log2(eps/delta), which needs eps >= delta. The doc's remark that this is an absolute-error horizon is correct: relative skill against the non-stationary marginal is 1 - delta^2/Var X_t for every h. The doc writes the linear map, so the mod-1 contrast is an optional clarification."
+  },
+  {
+   "finding_id": "math_part1_appA-09",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Independent quadrature and fresh-seed MC (indep_A7.py).\n- G without using the w1 form (mpmath 30 dps, [sum_k pi_k E[y|x,k] N_k]^2/p): 0.17085870231122877. Gauss-Hermite with 240 nodes per class gives 0.17085870228, and E[(E[y|x,k])^2] = 0.625 exactly.\n- MC with SeedSequence(4242), 4e6 samples per sigma^2:\n  - sigma^2=0.1: E[xy] = -0.00031+-0.00090; R_Bayes = 0.55367+-0.00058 (exact 0.55414); gain paired 0.17024+-0.00032 (z=-1.9), Rao-Blackwell 0.17075+-0.00012 (z=-0.9).\n  - sigma^2=1: E[xy] = -0.00034+-0.00117; gain paired 0.17158+-0.00051 (z=+1.4), Rao-Blackwell 0.17096+-0.00012 (z=+0.8).\n- Relative gains of 23.567% and 10.514% are confirmed.\n- The residual y - m(x) is orthogonal to 5 test functions (|z| <= 1.65). The same functions reject the zero predictor with |z| up to 645."
+  },
+  {
+   "finding_id": "math_part1_appA-10",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof re-derived: ker C is contained in ker B, so the rows of B lie in range C, and the gain is tr(BC^+B^T) >= ||B||_F^2/||C||_2.\n\nIndependent numeric check: 6 random designs x = Au (5-dim x, rank-3 C), y = b^T u + 0.5e. Here tr(BC^+B^T) equals Var y - 0.25 to printed precision, and the OLS residual (4e5 samples) is within 0.5% of 0.25.\n\nI agree that the A7 counterexample only demonstrates the mixture half of the doc's sentence."
+  },
+  {
+   "finding_id": "math_part1_appA-11",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Exact rational recomputation. E x^2 = 5/2, E x^4 = 51/2, E x^6 = 975/2, E xy = 0, E x^3 y = -9/2. The span(x, x^3) gain is 135/1516 = 0.089050, or 52.12% of G. Extending the feature set (missed issue 4) gives exact certificates that rise to G."
+  },
+  {
+   "finding_id": "math_part1_appA-12",
+   "outcome": "modified",
+   "reproduced": true,
+   "corrected_verdict": "verified",
+   "corrected_severity": "info",
+   "reasoning": "Proof/static. Sampling an OU process at spacing Delta gives an AR(1) with a = e^{-theta Delta} in (0,1), and the stationary OU is the exponential-covariance GP. The doc's sentence names 'its (the OU's) discretely sampled Gaussian AR(1)', which already restricts a to (0,1), and 'can describe the same process' (可以描述同一过程) only asserts existence, which holds for the stationary OU. The negative-a remark tests a claim the doc does not make. A8 also lies outside the assigned A2-A7 list."
+  },
+  {
+   "finding_id": "math_part1_appA-13",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof: X_t is N(0,1) under both values of J (stationary), so X_t is independent of J and E[X_{t+1}|X_t] = 0. Independent MC (indep_appA_mc.py, 21 independent cells of 4e5 paths each): E X_{n+1}^2 ranges over 0.9942-1.0053, with sum z^2 = 30.7 on 21 df (p=0.08)."
+  },
+  {
+   "finding_id": "math_part1_appA-14",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof re-derived: Cov(X_a,X_b) = r^{|a-b|} 1{|a-b| even}. beta = r^2 e_{n-1} solves the normal equations for every n >= 1: row k <= n-1 gives r^{n+1-k} 1{n+1-k even}, and row n gives 0. Hence R_lin = 1 - r^4.\n\nIndependent OLS on the full history (n=8, 1e6 fresh paths per r):\n- Lag-2 coefficient 0.0918 / 0.3601 / 0.8094 against r^2 = 0.09 / 0.36 / 0.81; every other |coef| <= 0.003.\n- In-sample MSE 0.9906 / 0.8705 / 0.3433 against 1-r^4 = 0.9919 / 0.8704 / 0.3439."
+  },
+  {
+   "finding_id": "math_part1_appA-15",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Proof re-derived: log p+/p- = sum[(x_{j+1}+r x_j)^2 - (x_{j+1}-r x_j)^2]/(2q) = 2rQ_n/q under equal priors. Then m_n = r X_n tanh(rQ_n/q) and R*_n = q + r^2 E[X_n^2 sech^2].\n\nNumeric check: the brute-force (X_{n+1}-m_n)^2 - q on fresh paths matches the exact Delta_n in all 21 cells (sum z^2 = 23.4 on 21 df). The one 2.99-sigma cell (r=0.6, n=32) was re-run with 3 new seeds and gave z = +0.33, +0.59, -1.49.\n\nMinor: the suggested fix to state the equal prior is already satisfied, since the doc says J is chosen with equal probability (等概率选择)."
+  },
+  {
+   "finding_id": "math_part1_appA-16",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Symbolic and MC-free checks.\n- Independent sympy for general n = 1..12: Pbar is diagonal, A_n^4 = det P+ det P- / det(Pbar)^2 = q^2(1+r^2)^{-2(n-1)}, and (Pbar^{-1})_{nn} = q.\n- The whole chain was checked by two independent quadrature formulas: F2, a true-law Fourier formula with no tilting and no HM<=GM step, and F1, the tilted form.\n  - They agree to <= 2.2e-15 relative in 18 of 21 cells with n <= 64. The remaining three cells agree to <= 4.8e-9, limited by cancellation in F2 where Delta_n is tiny.\n- Delta_1 = 0.0706658854 / 0.1404667304 / 0.0432419831 matches the verifier's 2-D quadrature.\n- ratio_n < 1 holds provably (missed issue 1)."
+  },
+  {
+   "finding_id": "math_part1_appA-17",
+   "outcome": "upheld",
+   "reproduced": true,
+   "reasoning": "Deterministic exact ratio_n (F1) plus independent MC.\n- Against the verifier's 33 Rao-Blackwell cells: max |z| = 2.22, sum z^2 = 43.7 on 33 df (p=0.10), mean z = -0.17. The P_e table: max |z| = 2.49, sum z^2 = 43.2 (p=0.11).\n- Rate confirmed to n=65536. The local slope from 16384 to 65536 is -0.0431029 / -0.1537564 / -0.2966775, against -(1/2)log(1+r^2) = -0.043089 / -0.153742 / -0.296663.\n- sqrt(n)*ratio = 4.55265 / 2.84059 / 2.52035 against the limit 4.55371 / 2.84085 / 2.52055. The relative gap is -2.3e-4 / -8.9e-5 / -8.2e-5 and shrinks like 1/n.\n- Direct MC (SeedSequence(31337), 4e5 paths per cell) confirms the rare-event warning: at r=0.9, n=64 it returns 3.1e-17 with ESS 2, against exact 1.495e-10. It agrees with exact values in all 16 cells with ESS >= 1000 (max |z| = 1.93).\n- Minor: the verifier's MC sqrt(n)*ratio at n=1024, r=0.6 (2.845) is 2.2 SE high. The exact value 2.8249 approaches the limit from below. The psi bounds behind the 'proved' claim were only grid-checked; missed issue 2 supplies the proofs.\n- The verifier's pipeline re-ran bit-for-bit: all 6 logs and results_appA_mc.json are identical, in 135 s wall with peak RSS 1.4 GB.\n- All computation ran locally in this cloud container: 4 vCPU Xeon @ 2.10 GHz, 15.7 GiB RAM, no GPU, BLAS capped at 2 threads. Total 214 s; see run_summary.txt."
+  }
+ ],
+ "missed_issues": [
+  {
+   "claim_ref": "Appendix A.3-A.4 (lines 742-797); Part 3 R08",
+   "issue": "A stronger and cleaner statement is available. R*_n - q has an exact one-dimensional integral representation with an O(n) real recursion. It gives: (i) a two-line proof of the doc's bound, with strict inequality; (ii) exact values without Monte Carlo; (iii) a rigorous route to the sqrt(n) asymptotics. For this example, the 'history integral' of R08 reduces to a 1-D quadrature.",
+   "severity": "info",
+   "evidence": "Derivation (indep_appA_exact.py docstring):\n- Formula: R*_n - q = r^2 q^{3/2}(1+r^2)^{-(n-1)/2} * int_0^inf sech(pi t/2) g_n(t) dt, with g_n = theta_n^{-1} prod_{j=0..n} theta_j^{-1/2}.\n- Recursion: theta_0 = 1 and theta_j = 1 + c_j t^2/theta_{j-1}, where c_j = (r/q)^2 d_{j-1} d_j, d = (q, v, ..., v, q) and v = q/(1+r^2).\n- It follows from sech(w) = int (1/2) sech(pi t/2) e^{iwt} dt and from E[z_n^2 e^{it z'Sz}] = [(I-2itS)^{-1}]_{nn} det(I-2itS)^{-1/2}, whose tridiagonal pivots are real and >= 1.\n- Bound: since theta_j >= 1 we have 0 < g_n <= 1, and int_0^inf sech(pi t/2) dt = 1, which gives the doc's bound.\n\nIndependent cross-check: a second, true-law formula Delta_n = 2r^2 int_0^inf t/(2sinh(pi t/2)) Re E_{p+}[X_n^2 e^{itW}] dt agrees to <= 2.2e-15 relative (n <= 64, 18 of 21 cells).\n\nExact Delta_n for n = 1, 2, 4, ..., 64:\n- r=0.3: 0.070666, 0.067137, 0.058954, 0.046095, 0.028997, 0.012249, 0.0024639.\n- r=0.6: 0.14047, 0.12470, 0.084535, 0.040667, 0.0099879, 6.7708e-4, 3.7475e-6.\n- r=0.9: 0.043242, 0.036199, 0.018134, 0.0049053, 3.8254e-4, 2.6249e-6, 1.4950e-10.\n- The ratio to the bound falls from 0.9045 to 0.4762 (r=0.3), 0.7621 to 0.3271 (r=0.6), and 0.6446 to 0.2917 (r=0.9).\n\nAsymptotics: the pivots converge to theta* = (1+sqrt(1+4ct^2))/2 with c = r^2/(1+r^2)^2. Laplace's method then gives ratio_n ~ sqrt(pi/2)(1+r^2)/(r sqrt n), confirmed to a relative gap of 1e-4 at n=65536 (logs_indep_appA_exact.txt)."
+  },
+  {
+   "claim_ref": "Verifier finding math_part1_appA-17 and new propositions 2-3 (rigor)",
+   "issue": "The 'proved' two-sided Theta(n^{-1/2}) bound rests on the inequalities 0.41898/max(1,s) <= psi(s) = E sech(sZ) <= min(1, sqrt(pi/2)/s). The verifier's evidence only checks these on a 3001-point grid, which is not a proof. Separately, NP3 (the sqrt(n)*ratio limit) is labelled heuristic although it is provable. Both conclusions are true; this is a gap in presentation, not in substance.",
+   "severity": "nit",
+   "evidence": "Proofs (indep_misc.py docstring):\n- Upper bound: psi(s) = (1/s) int sech(u) phi(u/s) du <= phi(0) pi/s = sqrt(pi/2)/s.\n- Lower bound for s >= 1: psi(s) >= (phi(1)/s) int_{-1}^{1} sech = 2 phi(1) gd(1)/s.\n- Lower bound for s < 1: psi is non-increasing, so psi(s) >= psi(1).\n- The constant is 2 phi(1) gd(1) = 0.418982, and psi(1) = 0.741264.\n- Spot check at 4000 random s: min psi/LB = 1.77, max psi/UB = 1.000000.\n\nNP3 follows from Laplace's method on the exact integral in missed issue 1, or from an LLN for S_n/sqrt(n) plus uniform integrability via the chi^2_m lower bound. The exact values converge to the limit with an O(1/n) gap."
+  },
+  {
+   "claim_ref": "Part 1 A4, line 117 ('this is not the same guarantee under unknown frequency, noise or frequency drift' / 两个精确历史值足以递推，但这不是未知频率、噪声或频率漂移情形下的同一保证)",
+   "issue": "Cleaner statement: unknown frequency alone does not break exact extrapolation. For a single noiseless sinusoid with unknown omega, three consecutive values with X_{t-1} != 0 determine the whole future (Prony): cos(omega) = (X_t + X_{t-2})/(2 X_{t-1}). A sum of K noiseless sinusoids satisfies an order-2K linear recurrence that is identifiable from finitely many values. The real obstructions are noise, drift and unknown model order, not unknown omega as such. The doc's sentence is literally true, since two values are not enough, but it reads as if unknown frequency destroys identifiability.",
+   "severity": "info",
+   "evidence": "sympy gives X_t + X_{t-2} - 2cos(w) X_{t-1} = 0 identically. Numeric test (SeedSequence(777)): over 10,000 random (A, B, omega), extrapolating X_3..X_12 from X_0..X_2 alone has max relative error 1.3e-12 (indep_misc.py (f))."
+  },
+  {
+   "claim_ref": "Part 1 A7 (lines 163-186), Part 2 section 7 linear certificate; verifier finding math_part1_appA-11",
+   "issue": "The verifier's cubic certificate can be strengthened. Exact odd-polynomial moment certificates c^T Sigma^{-1} c rise to the full Bayes gain. For Gaussian mixtures, polynomials are dense in L2(P_x) because finite exponential moments exist, so these closed-form, training-free lower bounds on R_0 - R_Bayes converge to it. This is relevant to R08.",
+   "severity": "info",
+   "evidence": "Exact rational values from mixture moments (E x^{2m} = (2m-1)!!(1+4^m)/2, E x^{2m-1} y = (2m-1)!!(1-4^{m-1})/2; indep_A7.py), as a share of G = 0.1708587:\n- span{x}: 0.\n- up to x^3: 135/1516, 52.12% of G.\n- up to x^5: 37935/283112, 78.42%.\n- up to x^7: 0.155366, 90.93%.\n- up to x^9: 96.49%.\n- up to x^11: 98.73%.\n- up to x^13: 99.53%.\n- up to x^15: 0.170436, 99.75%."
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+(a) exact quantities
+  Occam term -1/2 log|C_j| minus white's: white -0.00, AR+ +6.98, AR- +6.98, per8 +14.79, locper +12.18, RBF3 +10.66, trend +15.91
+  AR+ windows x1.0: E[l_white - l_AR+] = -6.979, SD = 5.17
+  AR+ windows x5.0: E[l_white - l_AR+] = -6.979, SD = 129.22
+
+(b) Monte Carlo, pooled over the 7 mechanisms (N=10000 each)
+  c=0.2: MAP acc 0.247 | mean max w 0.776 | confidently wrong 0.007 | realised/predicted var 0.26 | white: bank vs zero +0.2513±0.0052 (normalised) = +23.0%, w_trend 0.70, w_per8 0.25
+  c=0.5: MAP acc 0.510 | mean max w 0.806 | confidently wrong 0.003 | realised/predicted var 0.46 | white: bank vs zero +0.1766±0.0043 (normalised) = +16.0%, w_trend 0.13, w_per8 0.07
+  c=1.0: MAP acc 0.861 | mean max w 0.862 | confidently wrong 0.001 | realised/predicted var 1.00 | white: bank vs zero +0.0102±0.0009 (normalised) = +0.9%, w_trend 0.00, w_per8 0.00
+  c=5.0: MAP acc 0.350 | mean max w 0.992 | confidently wrong 0.614 | realised/predicted var 20.20 | white: bank vs zero +0.0000±0.0000 (normalised) = +0.0%, w_trend 0.00, w_per8 0.00

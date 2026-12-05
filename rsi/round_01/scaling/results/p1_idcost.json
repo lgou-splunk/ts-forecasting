@@ -1,0 +1,56 @@
+{
+ "ar_L16": {
+  "identification_cost_between": 0.015212176007373972,
+  "se": 0.00010986723930584671,
+  "R_oracle_known_theta": 1.0080508687170566,
+  "R_Bayes_lowvar": 1.0232630447244306,
+  "R_Bayes_lowvar_se": 0.00010986723930584671,
+  "R_Bayes_predvar_check_abs_diff": 0.0,
+  "min_between": 3.090675299022294e-08
+ },
+ "ar_L64": {
+  "identification_cost_between": 0.0038965148887888487,
+  "se": 4.3148106457703094e-05,
+  "R_oracle_known_theta": 1.0080508687170566,
+  "R_Bayes_lowvar": 1.0119473836058455,
+  "R_Bayes_lowvar_se": 4.3148106457703094e-05,
+  "R_Bayes_predvar_check_abs_diff": 0.0,
+  "min_between": 8.034174547866257e-09
+ },
+ "ar_L256": {
+  "identification_cost_between": 0.0010048272295802802,
+  "se": 1.6333079795114378e-05,
+  "R_oracle_known_theta": 1.0080508687170566,
+  "R_Bayes_lowvar": 1.0090556959466368,
+  "R_Bayes_lowvar_se": 1.6333079795114378e-05,
+  "R_Bayes_predvar_check_abs_diff": 0.0,
+  "min_between": 3.043643115319128e-10
+ },
+ "ar_L1024": {
+  "identification_cost_between": 0.00025655909161199843,
+  "se": 5.500586380845935e-06,
+  "R_oracle_known_theta": 1.0080508687170566,
+  "R_Bayes_lowvar": 1.0083074278086686,
+  "R_Bayes_lowvar_se": 5.500586380845935e-06,
+  "R_Bayes_predvar_check_abs_diff": 0.0,
+  "min_between": 7.757008924080822e-10
+ },
+ "sin_L16": {
+  "identification_cost_between": 0.041253571608531374,
+  "se": 5.9411597073010646e-05,
+  "R_oracle_known_theta": 0.11244344761090669,
+  "R_Bayes_lowvar": 0.15369701921943807,
+  "R_Bayes_lowvar_se": 5.9411597073010646e-05,
+  "R_Bayes_predvar_check_abs_diff": 0.0,
+  "min_between": 0.0015859924266343473
+ },
+ "sin_L64": {
+  "identification_cost_between": 0.005986817394478683,
+  "se": 8.033493866629696e-06,
+  "R_oracle_known_theta": 0.10311919088996736,
+  "R_Bayes_lowvar": 0.10910600828444604,
+  "R_Bayes_lowvar_se": 8.033493866629696e-06,
+  "R_Bayes_predvar_check_abs_diff": 0.0,
+  "min_between": 0.0005177862985813343
+ }
+}

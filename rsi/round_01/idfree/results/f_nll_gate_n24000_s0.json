@@ -1,0 +1,78 @@
+{
+  "method": "f_nll",
+  "mode": "gate",
+  "n_train": 24000,
+  "seed": 0,
+  "results": {
+    "fd_check": {
+      "directional": 3.966146161580243e-08,
+      "coordinate": 7.900709823283154e-08
+    },
+    "zero": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6116555852525339,
+        "mse_se": 0.0015102272827785344,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.003477437618473906,
+        "excess_se": 0.00016118194453397714,
+        "approx": 0.0034872666393716526,
+        "approx_se": 5.133259192732985e-05,
+        "approx_by_mechanism": {
+          "white": 0.004317558662395528,
+          "AR_positive_OU": 0.00544208423392239,
+          "AR_negative": 0.0017649254770524705,
+          "periodic": 0.0018718043466282052,
+          "local_periodic": 0.004822989238179414,
+          "RBF": 0.0039021389855130417,
+          "linear_trend": 0.0022807595747452647
+        }
+      },
+      "optimizer": {
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "nit": 1854,
+        "nfev": 2028,
+        "fun": 6.371654256609782,
+        "grad_max_abs": 1.05728872845401e-06,
+        "seconds": 134.5,
+        "train_approx": 0.003116336620664753,
+        "val_mse": 0.6123903756407225,
+        "val_approx": 0.0036053881166589748
+      }
+    },
+    "truth": {
+      "test": {
+        "n": 200000,
+        "mse": 0.6116776214991966,
+        "mse_se": 0.0015101934734383425,
+        "bayes_mse": 0.60817814763406,
+        "excess": 0.0034994738651366185,
+        "excess_se": 0.00016155884815344652,
+        "approx": 0.0034723061391528053,
+        "approx_se": 5.103997828721895e-05,
+        "approx_by_mechanism": {
+          "white": 0.004296505901009743,
+          "AR_positive_OU": 0.0053573231282779115,
+          "AR_negative": 0.0017891738539321412,
+          "periodic": 0.0018704474102422999,
+          "local_periodic": 0.004820886996213978,
+          "RBF": 0.003885235517187759,
+          "linear_trend": 0.002278220839593301
+        }
+      },
+      "optimizer": {
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "nit": 3000,
+        "nfev": 3263,
+        "fun": 6.371672522608609,
+        "grad_max_abs": 4.536349356160892e-07,
+        "seconds": 275.7,
+        "train_approx": 0.0030798921854119808,
+        "val_mse": 0.6123938414292991,
+        "val_approx": 0.0035788511510164533
+      }
+    }
+  }
+}

@@ -2,23 +2,22 @@
 
 Quadratic-feature softmax gate (153 standardized features x K) and K affine experts (17 x 8), all trained
 jointly on the training MSE by L-BFGS with the analytic gradient of common.moe_objective (checked by central
-finite differences at the start of every run).  lam = 1e-8 ridge on the standardized non-intercept gate
-weights only (keeps the softmax-gauge direction well posed; negligible otherwise).
+finite differences at the start of every run).  LAM = ridge on the standardized non-intercept gate weights
+only: LAM = 1e-8 is the "plain" variant (keeps the softmax-gauge direction well posed, negligible otherwise);
+a larger LAM chosen on the VALIDATION set (diag_b_curves.py) is the "regularised" variant.
 
 Initialisations
   rand0..rand4 : gate W_std ~ N(0, 1/F); experts = pooled OLS + N(0, 0.1^2)
   gmm          : the GMR predictor of method (c) for the same (K, n, seed) (exactly representable)
   truth        : (K=7 only, DIAGNOSTIC, privileged) exact Bayes coefficients -> statistical floor of MSE training
-Selection rule (legitimate): lowest final training objective among rand0..4 + gmm.  Test results of every
-initialisation are reported (spread), but nothing is selected on test data.
+Selection rules (both legitimate, neither uses test data): (i) lowest final training objective among
+rand0..4 + gmm; (ii) lowest MSE on the separate 50k validation set.  Test results of every initialisation are
+reported (spread).
 
-usage: python run_b_e2e.py N_TRAIN K SEED ARCH(full|reduced) MAXITER INIT [INIT ...]
+usage: python run_b_e2e.py N_TRAIN K SEED ARCH(full|reduced) MAXITER LAM INIT [INIT ...]
 """
 import sys
 from common import *  # noqa: F401,F403
-
-LAM = 1e-8
-
 
 def run_one(X, Y, K, init, seed, arch, maxiter, T, st, Fs, D, f, unpack, mb_train, ols):
     lin = icp = (arch == "full")
@@ -61,6 +60,9 @@ def run_one(X, Y, K, init, seed, arch, maxiter, T, st, Fs, D, f, unpack, mb_trai
     Wr = st.to_raw(Ws)
     g_test = moe_predict(T.X, Wr, E, lin, icp)
     ev = evaluate(g_test, T)
+    V = val_set()
+    gv = moe_predict(V.X, Wr, E, lin, icp)
+    info.update(val_mse=float(np.mean((V.Y - gv) ** 2)), val_approx=float(np.mean((gv - V.m) ** 2)))
     g_tr = moe_predict(X, Wr, E, lin, icp)
     train_mse = float(np.mean((Y - g_tr) ** 2))
     info.update(train_mse=train_mse,
@@ -71,7 +73,8 @@ def run_one(X, Y, K, init, seed, arch, maxiter, T, st, Fs, D, f, unpack, mb_trai
 
 def main():
     n, K, seed, arch, maxiter = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], int(sys.argv[5])
-    inits = sys.argv[6:]
+    LAM = float(sys.argv[6])
+    inits = sys.argv[7:]
     lin = icp = (arch == "full")
     T = test_set()
     X, Y, ids = train_set(seed, n)
@@ -90,7 +93,8 @@ def main():
     mb = bayes_prediction(X, BANK, PI)[0]
     bayes_train_mse = float(np.mean((Y - mb) ** 2))
     ols = np.linalg.lstsq(D, Y, rcond=None)[0]
-    path = os.path.join(RES, f"b_e2e_{arch}_K{K}_n{n}_s{seed}.json")
+    tag = f"b_e2e_{arch}_lam{LAM:g}_K{K}_n{n}_s{seed}"
+    path = os.path.join(RES, tag + ".json")
     out = load_json(path) if os.path.exists(path) else dict(method="b_e2e", arch=arch, n_train=n, K=K, seed=seed,
                                                            lam=LAM, runs={})
     out["fd_check"] = fd
@@ -99,10 +103,9 @@ def main():
     for init in inits:
         r, Wr, E = run_one(X, Y, K, init, seed, arch, maxiter, T, st, Fs, D, f, unpack, mb, ols)
         out["runs"][init] = r
-        np.savez_compressed(os.path.join(PAR, f"b_e2e_{arch}_K{K}_n{n}_s{seed}_{init}.npz"), W=Wr, E=E,
-                            linear=lin, intercept=icp)
+        np.savez_compressed(os.path.join(PAR, f"{tag}_{init}.npz"), W=Wr, E=E, linear=lin, intercept=icp)
         o = r["optimizer"]
-        log(f"(b) {arch} K={K} n={n} s={seed} init={init}: J={o['fun']:.6f} trainExcess={o['train_excess_vs_bayes']:.5f} "
+        log(f"(b) {arch} lam={LAM:g} K={K} n={n} s={seed} init={init}: J={o['fun']:.6f} trainExcess={o['train_excess_vs_bayes']:.5f} "
             f"test excess={r['test']['excess']:.5f}+-{r['test']['excess_se']:.5f} approx={r['test']['approx']:.5f} "
             f"nit={o['nit']} {o['seconds']}s {o['message'][:40]}")
         save_json(out, path)

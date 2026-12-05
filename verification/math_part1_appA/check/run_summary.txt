@@ -1,0 +1,14 @@
+host: vm | Linux 6.18.44-fc-v1252 | CPU: Intel(R) Xeon(R) Processor @ 2.10GHz x 4 vCPU | RAM: 15.7 GiB | load avg at start: 2.21 3.21 4.30 | Python 3.13.18 | all computation runs locally in this container (no GPU, no remote compute)
+indep_appA_exact.py      exit=0  wall=   10.4s  peak child RSS so far=     81 MB  -> logs_indep_appA_exact.txt
+indep_appA_mc.py         exit=0  wall=    6.0s  peak child RSS so far=    255 MB  -> logs_indep_appA_mc.txt
+indep_A7.py              exit=0  wall=    3.8s  peak child RSS so far=    567 MB  -> logs_indep_A7.txt
+indep_misc.py            exit=0  wall=   58.6s  peak child RSS so far=    567 MB  -> logs_indep_misc.txt
+verifier run_all.py (repro) exit=0  wall=  135.3s  peak child RSS so far=   1408 MB
+   repro logs_A2_A3.txt              : IDENTICAL to verifier log (timing lines excluded)
+   repro logs_symbolic_A4_A5_A6.txt  : IDENTICAL to verifier log (timing lines excluded)
+   repro logs_numeric_A5_A6.txt      : IDENTICAL to verifier log (timing lines excluded)
+   repro logs_A7.txt                 : IDENTICAL to verifier log (timing lines excluded)
+   repro logs_appA_symbolic.txt      : IDENTICAL to verifier log (timing lines excluded)
+   repro logs_appA_mc.txt            : IDENTICAL to verifier log (timing lines excluded)
+   repro results_appA_mc.json        : max |difference| = 0.0
+total wall time 214.3s

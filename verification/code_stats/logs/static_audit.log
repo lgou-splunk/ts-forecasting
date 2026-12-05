@@ -1,0 +1,16 @@
+S1 {'code_identical_modulo_trailing_whitespace': True, 'code_identical_bytewise': False, 'c3_json_identical': True}
+S2 table/inline numbers vs JSON: True n = 25 mismatches: []
+S2 sec10 states 'reload max diff = 0': True ; JSON has a reload field: False
+S3 parameter counts: {'features': 153, 'gate': 1071, 'experts': 952, 'total': 2023, 'linear': 136, 'gate_identifiable': 918, 'exact_solution_nonzero_gate': 822, 'exact_solution_nonzero_experts': 896}
+S4 reload check on the 7 saved examples: max|diff| = 0.0 ; predict_from_saved called inside main(): False
+S5 doc test set (20k): MSE[gated]-MSE[bayes] = 0.003809 +- 0.000507 (paired SE); marginal SEs 0.004767, 0.004722
+S5 doc test set (20k): MSE[bayes]-MSE[oracle] = 0.019872 +- 0.001092 (paired SE); marginal SEs 0.004722, 0.004605
+S5 doc test set (20k): MSE[lin_formula]-MSE[bayes] = 0.168401 +- 0.002742 (paired SE); marginal SEs 0.005371, 0.004722
+S5 doc test set (20k): MSE[lin_trained]-MSE[lin_formula] = 0.000609 +- 0.000176 (paired SE); marginal SEs 0.005376, 0.005371
+S5 section-7.1 penalty (exact, conditional on fitted weights) = 0.000687962; paired test estimate 0.000609 +- 0.000176; z = -0.45
+S5 7.1 identity, direct population risk of fitted affine map = 0.774608281309; R_lin + penalty = 0.774608281309; diff = -2.01e-16
+S5 gated approximation term on doc test set: (0.0040814775314293355, 0.00011295796903134456)
+S6 {'max_abs_w_code_vs_scipy': 3.608224830031759e-14, 'max_abs_logw_code_vs_scipy': 2.8421709430404007e-12, 'max_abs_w_gate_vs_posterior_all20k': 2.020605904817785e-14, 'max_abs_logw_gate_vs_code_all20k': 1.0231815394945443e-12, 'frac_rows_min_weight_below_1e12': 0.7103}
+S7 white-only control: max|B_white| = 0.0 max|A_white| = 0.0 ; control mean on periodic/constant/ramp inputs = 0.0
+S8 {'spawn_keys': [[0], [1], [2]], 'entropy_same': True, 'max_abs_offdiag_corr_200k': 0.001758160472120526, 'identical_first_state': False} (|corr| ~ 1/sqrt(2e5) = 0.0022 expected under independence)
+wrote /home/user/ts-forecasting/verification/code_stats/results/static_audit.json

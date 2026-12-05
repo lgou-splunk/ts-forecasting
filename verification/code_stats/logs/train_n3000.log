@@ -1,0 +1,11 @@
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n3000_s0: 38.4s it=800 success=False gmax=4.55e-05 loss=0.203309 trainCE_student=0.18320 trainCE_bayes=0.34479 msg=STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+n3000_s1: 52.5s it=800 success=False gmax=3.45e-05 loss=0.192225 trainCE_student=0.17057 trainCE_bayes=0.33256 msg=STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+n3000_s2: 57.9s it=800 success=False gmax=4.38e-05 loss=0.207742 trainCE_student=0.18540 trainCE_bayes=0.35131 msg=STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+n3000_s3: 47.9s it=800 success=False gmax=3.13e-05 loss=0.198051 trainCE_student=0.17418 trainCE_bayes=0.34794 msg=STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n3000_s0: exists, skipped
+n3000_s1: exists, skipped
+n3000_s2: exists, skipped
+n3000_s3: exists, skipped
+n3000_s4: 24.0s it=800 success=False gmax=3.89e-05 loss=0.210477 trainCE_student=0.18770 trainCE_bayes=0.35673 msg=STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT

@@ -77,4 +77,82 @@ A6  parameter counts: doc model vs what the exact Bayes predictor needs (this ze
 ==========================================================================================
 B4  R_Bayes = E_x[tr V(x)]/M with fresh generative histories: stratified 600000 per mechanism (4200000 total) + plain mixture 1000000
 ==========================================================================================
-   ... white done (31s)
+   ... white done (25s)
+   ... AR_positive_OU done (34s)
+   ... AR_negative done (42s)
+   ... periodic done (51s)
+   ... local_periodic done (63s)
+   ... RBF done (73s)
+   ... linear_trend done (81s)
+
+   R_Bayes (stratified, E[trV]/M)       = 0.608608 +- 0.000053
+   R_Bayes (R_oracle exact + E[ident])  = 0.608656 +- 0.000021
+   R_Bayes (plain mixture, E[trV]/M)    = 0.608789 +- 0.000346  (realized E||y-m||^2/M: 0.609207 +- 0.000674)
+   realized squared error of Bayes mean (stratified) = 0.608626 +- 0.000277; paired E[sqerr - trV/M] = +1.86e-05 +- 2.81e-04
+   within part E[sum_k w_k trS_k]/M = 0.588272 +- 0.000048 (exact R_oracle 0.588321)
+   per-history SD of the estimators: plain trV/M 0.3464; stratified trV/M 0.1086; stratified control variate (R_oracle + ident) 0.0440  -> variance ratio plain/CV = 62; implied SE at n=20000: 0.00245 / 0.00077 / 0.00031
+   reported history-integral estimate   0.609905 +- 0.002452: difference +0.001297, z = +0.53
+   reported Bayes test MSE              0.602353 +- 0.004722: difference -0.006254, z = -1.32
+   identification cost R_Bayes - R_oracle = 0.020335 +- 0.000021 (3.3% of R_Bayes; 11.0% of R_lin - R_oracle)
+   chain: R_oracle 0.588321 <= R_Bayes 0.608608 <= R_lin 0.773920 <= R_0 1.049333
+
+   pairwise identification cost  E[w_k w_j ||m_k - m_j||^2]/M  (sum over pairs = identification cost):
+     periodic        - local_periodic  0.004656 +- 0.000007  share  22.9%  cum  22.9%
+     RBF             - linear_trend    0.003722 +- 0.000010  share  18.3%  cum  41.2%
+     AR_positive_OU  - RBF             0.002671 +- 0.000004  share  13.1%  cum  54.3%
+     local_periodic  - RBF             0.002455 +- 0.000010  share  12.1%  cum  66.4%
+     AR_positive_OU  - local_periodic  0.001579 +- 0.000006  share   7.8%  cum  74.2%
+     AR_positive_OU  - linear_trend    0.001568 +- 0.000005  share   7.7%  cum  81.9%
+     white           - AR_negative     0.001051 +- 0.000004  share   5.2%  cum  87.0%
+     white           - AR_positive_OU  0.001007 +- 0.000004  share   4.9%  cum  92.0%
+     periodic        - RBF             0.000283 +- 0.000001  share   1.4%  cum  93.4%
+     periodic        - linear_trend    0.000254 +- 0.000001  share   1.2%  cum  94.6%
+     local_periodic  - linear_trend    0.000239 +- 0.000001  share   1.2%  cum  95.8%
+     AR_positive_OU  - AR_negative     0.000227 +- 0.000002  share   1.1%  cum  96.9%
+     AR_positive_OU  - periodic        0.000166 +- 0.000001  share   0.8%  cum  97.7%
+     white           - local_periodic  0.000159 +- 0.000002  share   0.8%  cum  98.5%
+     AR_negative     - linear_trend    0.000089 +- 0.000001  share   0.4%  cum  99.0%
+     AR_negative     - local_periodic  0.000074 +- 0.000001  share   0.4%  cum  99.3%
+     white           - RBF             0.000049 +- 0.000000  share   0.2%  cum  99.6%
+     AR_negative     - RBF             0.000033 +- 0.000000  share   0.2%  cum  99.7%
+     AR_negative     - periodic        0.000028 +- 0.000000  share   0.1%  cum  99.9%
+     white           - periodic        0.000014 +- 0.000000  share   0.1%  cum  99.9%
+     white           - linear_trend    0.000012 +- 0.000000  share   0.1%  cum 100.0%
+     sum of pairs = 0.020335 (ident column 0.020335)
+
+   per-true-mechanism decomposition (conditional on Z=k; stratified samples):
+     Z=k              E[trV]/M  tr S_k/M    ident  sqerr_or    bayes    gated   lin_an   E[w_j | Z=k] (confusion row)
+     white             1.08199   1.10000  0.00668   1.10081  1.11021  1.11643  1.28712   [0.916 0.039 0.041 0.    0.002 0.001 0.   ]
+     AR_positive_OU    0.81699   0.82189  0.02523   0.82046  0.84566  0.85088  0.94101   [0.039 0.669 0.009 0.006 0.017 0.22  0.04 ]
+     AR_negative       0.83365   0.82189  0.00587   0.82203  0.82659  0.83148  0.94354   [0.041 0.009 0.941 0.002 0.002 0.001 0.005]
+     periodic          0.18158   0.11235  0.02136   0.11226  0.12865  0.12983  0.21628   [0.    0.006 0.002 0.77  0.191 0.008 0.023]
+     local_periodic    0.31727   0.30022  0.03190   0.30045  0.33268  0.33658  0.61354   [0.002 0.017 0.002 0.191 0.757 0.022 0.009]
+     RBF               0.79234   0.81937  0.02746   0.81972  0.85700  0.86468  1.07569   [0.001 0.22  0.001 0.008 0.022 0.692 0.057]
+     linear_trend      0.23644   0.14253  0.02385   0.14240  0.15959  0.15987  0.34008   [0.    0.041 0.005 0.023 0.009 0.057 0.866]
+     (E[trV]/M is the posterior-expected loss; 'bayes','gated','lin_an','sqerr_or' are realized MSEs given Z=k; max SE of realized entries 0.0013, of E[trV]/M and ident entries 0.00018)
+
+   other predictors on the same fresh histories (population estimates, stratified):
+     zero-mean baseline (R_0)         MC 1.049314 +- 0.000467 vs closed form 1.049333  z = -0.04
+     analytic best linear (R_lin)     MC 0.773893 +- 0.000327 vs closed form 0.773920  z = -0.08
+     ID oracle (R_oracle)             MC 0.588303 +- 0.000266 vs closed form 0.588321  z = -0.06
+     trained linear (exact via 7.1)   MC 0.774578 +- 0.000328 vs closed form 0.774608  z = -0.09
+     trained gated student R(g) = R_Bayes + E||g-m||^2/M = 0.612806 +- 0.000055;  realized 0.612820 +- 0.000279;  reported test MSE 0.606163 +- 0.004767
+     R(gated) via control-variate R_Bayes + approximation term = 0.612855; share of the gap R_lin - R_Bayes closed by the trained gated student: 0.9746  (R_lin - R_Bayes = 0.165264; gated excess over Bayes = 0.004199)
+     approximation term E||g-m||^2/M: gated 0.004199 +- 0.000008 (reported on test set 0.004081); trained linear 0.165920 +- 0.000094 (reported 0.168768; closed form R(g_hat) - R_Bayes = 0.166001 +- 0.000053); analytic linear 0.165232 (R_lin - R_Bayes = 0.165313)
+
+==========================================================================================
+B2  comparison with the PROTOTYPE (imported only now)
+==========================================================================================
+   max |covariance_proto - covariance_indep| over 7 mechanisms = 1.81e-15
+   max |C_proto - C_indep| over 7 mechanisms = 1.81e-15
+   max |A_proto - A_indep| over 7 mechanisms = 1.58e-14
+   max |S_proto - S_indep| over 7 mechanisms = 8.33e-16
+   max |precision_proto - precision_indep| over 7 mechanisms = 6.23e-14
+   max |logdet_proto - logdet_indep| = 7.11e-15
+   saved trained_model.npz covariance vs independent: 1.81e-15
+   bayes_prediction on 220000 shared histories (incl. 10k off-distribution): max|dm| = 3.15e-14, max|dV| = 3.97e-14, max|dw| = 2.24e-14, max|d experts| = 2.40e-13
+   prototype exact_gate_coefficients (mu=0 special case) vs independent posterior on the same inputs: max|dw| = 3.47e-14
+   prototype test set (regenerated with its own sampler, seed 20261204): independent Bayes predictor MSE 0.6023532811101708 (reported 0.6023532811101708); history-integral 0.6099048003969646 (reported 0.6099048003969645)
+   that test set's own sampling error: its integral estimate deviates from the 4.2M value by +0.001297 = +0.53 of its reported SE; its MSE by -0.006254 = -1.32 SE
+
+Total elapsed 103s; peak RSS 1388 MB; machine: 4 logical CPUs visible, BLAS threads 2

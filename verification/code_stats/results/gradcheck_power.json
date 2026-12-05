@@ -1,0 +1,72 @@
+{
+ "G0_none": {
+  "prototype_point": {
+   "error": 1.0867091948529861e-11,
+   "caught": false
+  },
+  "trained_optimum": {
+   "error": 7.191407978010891e-15,
+   "caught": false
+  }
+ },
+ "G1_regularizer_missing_in_gradient": {
+  "prototype_point": {
+   "error": 7.189682361269378e-08,
+   "caught": false
+  },
+  "trained_optimum": {
+   "error": 9.16425123509299e-06,
+   "caught": true
+  }
+ },
+ "G2_bias_row_penalized_in_gradient_only": {
+  "prototype_point": {
+   "error": 6.410366300280135e-10,
+   "caught": false
+  },
+  "trained_optimum": {
+   "error": 5.770068853305327e-06,
+   "caught": true
+  }
+ },
+ "G3_uniform_probs_in_gradient": {
+  "prototype_point": {
+   "error": 0.0006750521731556137,
+   "caught": true
+  },
+  "trained_optimum": {
+   "error": 0.0048977445907810065,
+   "caught": true
+  }
+ },
+ "G4_gradient_scaled_1.001": {
+  "prototype_point": {
+   "error": 4.241928732730792e-06,
+   "caught": true
+  },
+  "trained_optimum": {
+   "error": 1.0011063071763926e-08,
+   "caught": false
+  }
+ },
+ "G5_one_coordinate_off_by_1e-3": {
+  "prototype_point": {
+   "error": 2.2196485756353912e-07,
+   "caught": true
+  },
+  "trained_optimum": {
+   "error": 2.2197573184406654e-07,
+   "caught": true
+  }
+ },
+ "G6_one_coordinate_off_by_1e-5": {
+  "prototype_point": {
+   "error": 2.208890154120624e-09,
+   "caught": false
+  },
+  "trained_optimum": {
+   "error": 2.2197644379345297e-09,
+   "caught": false
+  }
+ }
+}

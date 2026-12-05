@@ -1,0 +1,73 @@
+================================================================================================
+CK1-a  per-mechanism oracle risk tr(S_k)/M: Schur complement (50 digits) vs analytic routes
+================================================================================================
+   white           Schur 1.1000000001   analytic 1.1000000001   |diff| 0.0   verifier-printed 1.1
+   AR_pos          Schur 0.8218861177907561216621   analytic 0.8218861177907561216621   |diff| 1.34e-51   verifier-printed 0.8218861178
+   AR_neg          Schur 0.8218861177907561216621   analytic 0.8218861177907561216621   |diff| 1.34e-51   verifier-printed 0.8218861178
+   periodic        Schur 0.1123456791245389422343   analytic 0.1123456791245389422343   |diff| 1.84e-51   verifier-printed 0.1123456791
+   local_periodic  Schur 0.3002234366376382528168   verifier-printed 0.3002234366
+   RBF             Schur 0.8193690217152740012287   verifier-printed 0.8193690217
+   linear_trend    Schur 0.1425332868627746412322   analytic 0.1425332868627746412322   |diff| 3.34e-52   verifier-printed 0.1425332869
+   periodic: Phi_h^T Phi_h = 8.0, -1.04e-50, 8.0 (two full periods -> 8 I); hence tr S/M = s2 + s2/(s2+8) = 0.1123456791245389422343 (= 0.1 + 1/81 when s2 = 0.1: 0.112345679012346)
+
+================================================================================================
+CK1-b  R_0 (exact rational), R_lin and R_oracle (50 digits) vs reported float64 values
+================================================================================================
+   R_0 = (6*1 + mean_t[0.6 + 0.4 (t/15)^2]) / 7 + 0.1 = 787/750 (+ 1e-10) = 1.049333333433333333333
+   R_0       50-digit 1.049333333433333333333333   reported 1.0493333334333332   |diff| 9.59e-17
+   R_lin     50-digit 0.7739203192753173479075782   reported 0.7739203192753175   |diff| 1.11e-16
+   R_oracle  50-digit 0.5883205228602482972623162   reported 0.5883205228602485   |diff| 1.99e-16
+   R_oracle using the analytic routes for 5 of 7 mechanisms: 0.5883205228602482972623162
+   gain identity R_0 - R_lin = 0.275413014158015985
+
+================================================================================================
+CK1-c  PD margins (finding 17) and the S_k-singularity caveat (finding 03)
+================================================================================================
+-- prototype: noise 0.1 + jitter 1e-10
+   white           lmin(C) 1.1000e+00 cond(C) 1.000e+00 | lmin(S) 1.1000e+00 cond(S) 1.000e+00  S>0: True
+   AR_pos          lmin(C) 1.8185e-01 cond(C) 4.507e+01 | lmin(S) 1.8398e-01 cond(S) 2.100e+01  S>0: True
+   AR_neg          lmin(C) 1.8185e-01 cond(C) 4.507e+01 | lmin(S) 1.8398e-01 cond(S) 2.100e+01  S>0: True
+   periodic        lmin(C) 1.0000e-01 cond(C) 8.100e+01 | lmin(S) 1.0000e-01 cond(S) 1.494e+00  S>0: True
+   local_periodic  lmin(C) 1.0000e-01 cond(C) 7.161e+01 | lmin(S) 1.0000e-01 cond(S) 9.027e+00  S>0: True
+   RBF             lmin(C) 1.0000e-01 cond(C) 6.796e+01 | lmin(S) 1.0000e-01 cond(S) 4.501e+01  S>0: True
+   linear_trend    lmin(C) 1.0000e-01 cond(C) 1.139e+02 | lmin(S) 1.0000e-01 cond(S) 4.388e+00  S>0: True
+   mixture Cbar lmin 0.2908
+-- counterfactual: noise 0, jitter 1e-10 (verifier's 'concrete case')
+   white           lmin(C) 1.0000e+00 cond(C) 1.000e+00 | lmin(S) 1.0000e+00 cond(S) 1.000e+00  S>0: True
+   AR_pos          lmin(C) 8.1854e-02 cond(C) 9.891e+01 | lmin(S) 8.3868e-02 cond(S) 4.347e+01  S>0: True
+   AR_neg          lmin(C) 8.1854e-02 cond(C) 9.891e+01 | lmin(S) 8.3868e-02 cond(S) 4.347e+01  S>0: True
+   periodic        lmin(C) 9.9998e-11 cond(C) 8.000e+10 | lmin(S) 1.0000e-10 cond(S) 1.500e+00  S>0: True
+   local_periodic  lmin(C) 1.0000e-10 cond(C) 7.061e+10 | lmin(S) 1.0022e-10 cond(S) 7.108e+07  S>0: True
+   RBF             lmin(C) 1.2262e-10 cond(C) 5.461e+10 | lmin(S) 2.0006e-10 cond(S) 1.190e+10  S>0: True
+   linear_trend    lmin(C) 1.0000e-10 cond(C) 1.129e+11 | lmin(S) 1.0000e-10 cond(S) 4.996e+00  S>0: True
+   mixture Cbar lmin 0.1908
+   exact fact: Sigma_k >= jit*I  =>  S_k (Schur complement) >= jit*I > 0, so with the 1e-10 stabiliser
+   every S_k is positive definite and N(y; m_k, S_k) IS a density (ill-conditioned, not singular).
+   Exact counterexample to 'C_k > 0 implies S_k > 0': noise-free trend a + b t, Var a = Var b = 1,
+   history t=(0,1), future t=2: det C = 1 > 0 but S = D - B C^-1 B^T = 0 exactly (y = 2 x_2 - x_1).
+
+   jitter sensitivity (finding 17):
+   dR_0 (remove 1e-10) = 1.0000e-10
+   dR_lin (remove 1e-10) = 1.1695e-10
+   dR_oracle (remove 1e-10) = 1.2915e-10
+
+================================================================================================
+CK1-d  finding 07 / P5b example: L=M=1, C=(1,4), B=(0.5,-0.5), D=(1,1), pi=(1/2,1/2)
+================================================================================================
+   Bbar = 0.5*0.5 + 0.5*(-0.5) = 0 -> R_lin = R_0 = 1;  R_oracle = (0.75 + 0.9375)/2 = 0.84375
+   R_Bayes = 1 - E[m(x)^2] = 0.957285 (quad err 6.4e-15)  [verifier: 0.957285]
+
+================================================================================================
+CK1-e  structure behind the 1590 / 1004 counts (finding 10)
+================================================================================================
+   P_white = I/(1+s2): max|P_white - I/(1+s2)| = 1.1e-16; alpha = 9.090909
+   white           rank B_k (rel tol 1e-9) = 0; sigma_min(B_k) = 0.00e+00; rank(P_k - P_white - alpha I) =  0; smallest |eig| = 9.09e+00
+   AR_pos          rank B_k (rel tol 1e-9) = 1; sigma_min(B_k) = 7.79e-18; rank(P_k - P_white - alpha I) = 16; smallest |eig| = 4.50e+00
+   AR_neg          rank B_k (rel tol 1e-9) = 1; sigma_min(B_k) = 7.79e-18; rank(P_k - P_white - alpha I) = 16; smallest |eig| = 4.50e+00
+   periodic        rank B_k (rel tol 1e-9) = 2; sigma_min(B_k) = 2.13e-17; rank(P_k - P_white - alpha I) =  2; smallest |eig| = 8.26e-16
+   local_periodic  rank B_k (rel tol 1e-9) = 8; sigma_min(B_k) = 2.54e-06; rank(P_k - P_white - alpha I) = 12; smallest |eig| = 5.04e-15
+   RBF             rank B_k (rel tol 1e-9) = 8; sigma_min(B_k) = 5.18e-09; rank(P_k - P_white - alpha I) = 15; smallest |eig| = 2.26e-09
+   linear_trend    rank B_k (rel tol 1e-9) = 2; sigma_min(B_k) = 4.98e-17; rank(P_k - P_white - alpha I) =  2; smallest |eig| = 7.00e-16
+   low-rank count: experts sum r(8+16-r) = 390; gates 4x137 + 2x(1 const + 1 alpha + 31 rank-2 sym) = 614; total 1004
+   unstructured count: 2023 - 7x16 (linear gate rows) - 7x8 (intercepts) - 137 (gauge) - 128 (white expert) = 1590
+   exact zeros: max|b_k| = 0.0e+00, max|A_white| = 0.0e+00

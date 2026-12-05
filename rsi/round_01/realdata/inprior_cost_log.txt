@@ -1,0 +1,128 @@
+ETTh1 {
+ "g_haar_proto_EB": {
+  "nMSE": 0.9856589919878973,
+  "diff_vs_f": 0.2788977911703543,
+  "diff_se": 0.0018245604821810564
+ },
+ "hA_lib_EB_dataset": {
+  "nMSE": 1.1080161083620816,
+  "diff_vs_f": 0.4012549075445386,
+  "diff_se": 0.0024606705322920996
+ },
+ "hB_lib_EB_series(avg over 7 series priors)": {
+  "nMSE": 1.3226147419588477,
+  "diff_vs_f": 0.6158535411413049,
+  "diff_se": 0.003078033310312957
+ },
+ "d_ols(selected, pooled)": {
+  "nMSE": 1.8077273868544237,
+  "diff_vs_f": 1.100966186036881,
+  "diff_se": 0.00492218845264167
+ },
+ "d2_mlp(selected)": {
+  "nMSE": 1.643270081953241,
+  "diff_vs_f": 0.9365088811356982,
+  "diff_se": 0.00409393327361192
+ },
+ "i_learned_iK4series(avg over 7 series)": {
+  "nMSE": 1.5901619573230943,
+  "diff_vs_f": 0.883400756505551,
+  "diff_se": 0.0036144435791509878
+ }
+}
+ETTh2 {
+ "g_haar_proto_EB": {
+  "nMSE": 1.239573302158679,
+  "diff_vs_f": 0.5328121013411361,
+  "diff_se": 0.0029769403881468918
+ },
+ "hA_lib_EB_dataset": {
+  "nMSE": 1.3763736239526334,
+  "diff_vs_f": 0.6696124231350905,
+  "diff_se": 0.003917896947266781
+ },
+ "hB_lib_EB_series(avg over 7 series priors)": {
+  "nMSE": 1.303046845540587,
+  "diff_vs_f": 0.5962856447230439,
+  "diff_se": 0.0029803591058209463
+ },
+ "d_ols(selected, pooled)": {
+  "nMSE": 1.2921373657431177,
+  "diff_vs_f": 0.5853761649255746,
+  "diff_se": 0.002802244241836753
+ },
+ "d2_mlp(selected)": {
+  "nMSE": 1.4655696581016033,
+  "diff_vs_f": 0.7588084572840604,
+  "diff_se": 0.0035298101105102476
+ },
+ "i_learned_iK4series(avg over 7 series)": {
+  "nMSE": 2.0506419708084493,
+  "diff_vs_f": 1.3438807699909063,
+  "diff_se": 0.00521049823616845
+ }
+}
+ETTm1 {
+ "g_haar_proto_EB": {
+  "nMSE": 1.23750058005142,
+  "diff_vs_f": 0.5307393792338769,
+  "diff_se": 0.003035696107904945
+ },
+ "hA_lib_EB_dataset": {
+  "nMSE": 1.4296372935444503,
+  "diff_vs_f": 0.7228760927269073,
+  "diff_se": 0.003922669748633488
+ },
+ "hB_lib_EB_series(avg over 7 series priors)": {
+  "nMSE": 1.42938318227081,
+  "diff_vs_f": 0.7226219814532671,
+  "diff_se": 0.003540578105209041
+ },
+ "d_ols(selected, pooled)": {
+  "nMSE": 1.6422079599908355,
+  "diff_vs_f": 0.9354467591732923,
+  "diff_se": 0.004172565353234674
+ },
+ "d2_mlp(selected)": {
+  "nMSE": 2.0841483465921047,
+  "diff_vs_f": 1.377387145774562,
+  "diff_se": 0.006174228432815665
+ },
+ "i_learned_iK4series(avg over 7 series)": {
+  "nMSE": 1.973267299633879,
+  "diff_vs_f": 1.266506098816336,
+  "diff_se": 0.005843812821858873
+ }
+}
+ETTm2 {
+ "g_haar_proto_EB": {
+  "nMSE": 1.222769406114455,
+  "diff_vs_f": 0.5160082052969119,
+  "diff_se": 0.003016760076529428
+ },
+ "hA_lib_EB_dataset": {
+  "nMSE": 1.22179922124386,
+  "diff_vs_f": 0.5150380204263171,
+  "diff_se": 0.0032213475133961336
+ },
+ "hB_lib_EB_series(avg over 7 series priors)": {
+  "nMSE": 1.441487646183653,
+  "diff_vs_f": 0.7347264453661101,
+  "diff_se": 0.0027197438661372545
+ },
+ "d_ols(selected, pooled)": {
+  "nMSE": 1.190512886292989,
+  "diff_vs_f": 0.483751685475446,
+  "diff_se": 0.002332786956531866
+ },
+ "d2_mlp(selected)": {
+  "nMSE": 1.3711052243769597,
+  "diff_vs_f": 0.6643440235594168,
+  "diff_se": 0.003133441394407596
+ },
+ "i_learned_iK4series(avg over 7 series)": {
+  "nMSE": 1.9044459633371258,
+  "diff_vs_f": 1.1976847625195828,
+  "diff_se": 0.005474864110959988
+ }
+}

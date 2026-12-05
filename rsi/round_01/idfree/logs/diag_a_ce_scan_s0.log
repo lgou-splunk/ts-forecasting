@@ -1,0 +1,6 @@
+05:35:54 (a-scan) n=24000 s=0 exact_gate: trainCE=0.34541 gate+trueExperts=0.00000 gate+OLS=0.00240  nit=
+05:36:12 (a-scan) n=24000 s=0 prototype_train_gate_lam1e-5_it800: trainCE=0.32503 gate+trueExperts=0.00181 gate+OLS=0.00424 CONVERGENCE: RELATIVE REDUCTIO nit=626
+05:37:00 (a-scan) n=24000 s=0 centred_lam1e-05_tight: trainCE=0.32503 gate+trueExperts=0.00181 gate+OLS=0.00424 CONVERGENCE: RELATIVE REDUCTIO nit=1717
+05:37:50 (a-scan) n=24000 s=0 centred_lam1e-06_tight: trainCE=0.32440 gate+trueExperts=0.00197 gate+OLS=0.00442 CONVERGENCE: RELATIVE REDUCTIO nit=1932
+05:38:46 (a-scan) n=24000 s=0 centred_lam1e-07_tight: trainCE=0.32439 gate+trueExperts=0.00199 gate+OLS=0.00445 CONVERGENCE: RELATIVE REDUCTIO nit=1983
+05:39:40 (a-scan) n=24000 s=0 centred_lam0_tight: trainCE=0.32439 gate+trueExperts=0.00200 gate+OLS=0.00445 CONVERGENCE: RELATIVE REDUCTIO nit=2044

@@ -1,0 +1,2 @@
+06:40:44 (b) full lam=1e-08 K=7 n=96000 s=0 init=gmm: J=0.601947 trainExcess=-0.00534 test excess=0.00918+-0.00028 approx=0.00923 nit=1000 176.0s STOP: TOTAL NO. OF ITERATIONS REACHED LI
+06:44:09 (b) full lam=1e-08 K=7 n=96000 s=0 init=truth: J=0.601881 trainExcess=-0.00542 test excess=0.01027+-0.00030 approx=0.01024 nit=1000 203.2s STOP: TOTAL NO. OF ITERATIONS REACHED LI

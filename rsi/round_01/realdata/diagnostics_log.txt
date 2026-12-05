@@ -1,0 +1,25 @@
+[    1.5s] ETTh1 D1 done
+[    1.8s] ETTh1 D2 f_proto_uniform {'train': 0.0007, 'val': 0.001, 'test': 0.0007}
+[    2.0s] ETTh1 D2 g_proto_EB {'train': 0.0065, 'val': 0.0069, 'test': 0.0085}
+[    2.7s] ETTh1 D2 h0_lib_uniform {'train': 0.0012, 'val': 0.0015, 'test': 0.0014}
+[    3.6s] ETTh1 D2 hA_lib_EB_dataset {'train': 0.0094, 'val': 0.0099, 'test': 0.0114}
+[    3.8s] ETTh1 D2 learned per-series {'train': 0.0089, 'val': 0.0102, 'test': 0.0105}
+[    4.6s] ETTh2 D1 done
+[    4.8s] ETTh2 D2 f_proto_uniform {'train': 0.0041, 'val': 0.0043, 'test': 0.0031}
+[    5.0s] ETTh2 D2 g_proto_EB {'train': 0.0059, 'val': 0.0061, 'test': 0.0052}
+[    5.8s] ETTh2 D2 h0_lib_uniform {'train': 0.0065, 'val': 0.0072, 'test': 0.0059}
+[    6.6s] ETTh2 D2 hA_lib_EB_dataset {'train': 0.0079, 'val': 0.0094, 'test': 0.0067}
+[    6.8s] ETTh2 D2 learned per-series {'train': 0.0106, 'val': 0.0163, 'test': 0.0119}
+[    9.8s] ETTm1 D1 done
+[   10.3s] ETTm1 D2 f_proto_uniform {'train': 0.004, 'val': 0.0049, 'test': 0.006}
+[   10.7s] ETTm1 D2 g_proto_EB {'train': 0.0095, 'val': 0.009, 'test': 0.0125}
+[   12.5s] ETTm1 D2 h0_lib_uniform {'train': 0.0075, 'val': 0.0083, 'test': 0.0101}
+[   14.7s] ETTm1 D2 hA_lib_EB_dataset {'train': 0.0091, 'val': 0.0091, 'test': 0.0121}
+[   15.2s] ETTm1 D2 learned per-series {'train': 0.0242, 'val': 0.0267, 'test': 0.0338}
+[   18.7s] ETTm2 D1 done
+[   19.2s] ETTm2 D2 f_proto_uniform {'train': 0.0063, 'val': 0.0052, 'test': 0.0048}
+[   19.7s] ETTm2 D2 g_proto_EB {'train': 0.0045, 'val': 0.0048, 'test': 0.0043}
+[   21.6s] ETTm2 D2 h0_lib_uniform {'train': 0.0101, 'val': 0.0081, 'test': 0.0078}
+[   23.8s] ETTm2 D2 hA_lib_EB_dataset {'train': 0.0055, 'val': 0.0063, 'test': 0.0055}
+[   24.3s] ETTm2 D2 learned per-series {'train': 0.0124, 'val': 0.0143, 'test': 0.0143}
+[   24.5s] done

@@ -1,0 +1,8 @@
+05:50:15 (e-select) 2k relu adam: val MSE=0.67989 (val Bayes 0.60990) {'n_iter': 178, 'seconds': 13.3}
+05:53:34 (e-select) 2k relu lbfgs: val MSE=0.67865 (val Bayes 0.60990) {'n_iter': 2793, 'seconds': 198.9}
+05:53:55 (e-select) 2k tanh adam: val MSE=0.66624 (val Bayes 0.60990) {'n_iter': 169, 'seconds': 20.2}
+05:59:07 (e-select) 2k tanh lbfgs: val MSE=0.67252 (val Bayes 0.60990) {'n_iter': 3000, 'seconds': 311.8}
+05:59:23 (e-select) 20k relu adam: val MSE=0.65719 (val Bayes 0.60990) {'n_iter': 44, 'seconds': 15.8}
+06:12:52 (e-select) 20k relu lbfgs: val MSE=1.01624 (val Bayes 0.60990) {'n_iter': 3000, 'seconds': 808.4}
+06:13:02 (e-select) 20k tanh adam: val MSE=0.66554 (val Bayes 0.60990) {'n_iter': 42, 'seconds': 9.6}
+06:22:47 (e-select) 20k tanh lbfgs: val MSE=1.06349 (val Bayes 0.60990) {'n_iter': 3000, 'seconds': 585.5}

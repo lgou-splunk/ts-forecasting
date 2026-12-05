@@ -1,0 +1,9 @@
+07:32:42 family=ar L=1024 N=6000 sampled
+07:38:02 theory: J=101.603 R_oracle(known theta)=1.00805 s_mean=1.512 I in [845.5,4.723e+04]  (319.9s)
+07:38:27 reference coarse: 816 nodes, 25.3s
+07:39:18 reference fine: 1632 nodes, 50.9s
+07:39:18 R_ref = 1.00719 +- 0.00171 (var) / 1.00956 +- 0.00855 (mse); grid conv mean sq diff 2.152e-28 (thr 1.007e-02), max|dm| 1.750e-13
+07:39:49 [uniform] K_1% = 6.18 (listed 7.0) band 5.78-6.56; theory 6.63; K(KL<=0.01) = 75.27; 28 K values, 31.0s
+07:40:03 [jeffreys] K_1% = 4.51 (listed 5.0) band 4.37-4.65; theory 4.58; K(KL<=0.01) = 34.50; 23 K values, 14.7s
+07:40:18 [sensitivity] K_1% = 4.56 (listed 5.0) band 4.40-4.70; theory 4.51; K(KL<=0.01) = 34.63; 23 K values, 14.5s
+07:40:18 saved /home/user/ts-forecasting/rsi/round_01/scaling/results/p1_ar_L1024.json  total 456.3s

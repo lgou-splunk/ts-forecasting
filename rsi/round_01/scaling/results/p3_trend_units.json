@@ -1,0 +1,652 @@
+{
+ "sigma_beta_fixed": 0.04216370213557839,
+ "rows": [
+  {
+   "L": 16,
+   "prototype": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.1425332868627746,
+    "KL_last16plus8_vs_L16_prior": 0.0
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.14253328686277467,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  },
+  {
+   "L": 32,
+   "prototype": {
+    "per_step_slope_sd": 0.020401791355925028,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.16321433084740022,
+    "trend_oracle_risk": 0.11647425924669765,
+    "KL_last16plus8_vs_L16_prior": 0.28995709388347635
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 2.3084444444444445,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.11734507002568129,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  },
+  {
+   "L": 64,
+   "prototype": {
+    "per_step_slope_sd": 0.010038976698947237,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.0803118135915779,
+    "trend_oracle_risk": 0.10719115365267627,
+    "KL_last16plus8_vs_L16_prior": 0.6985831565820853
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 7.656,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.1074301351911531,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  },
+  {
+   "L": 128,
+   "prototype": {
+    "per_step_slope_sd": 0.004979964819162803,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.03983971855330242,
+    "trend_oracle_risk": 0.10335359011194664,
+    "KL_last16plus8_vs_L16_prior": 0.9378468003619105
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 29.27377777777778,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.1034118970254446,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  },
+  {
+   "L": 256,
+   "prototype": {
+    "per_step_slope_sd": 0.0024802177726810817,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.019841742181448654,
+    "trend_oracle_risk": 0.10161879849525011,
+    "KL_last16plus8_vs_L16_prior": 1.0242648636619798
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 116.2,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.10163300459397649,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  },
+  {
+   "L": 512,
+   "prototype": {
+    "per_step_slope_sd": 0.0012376820587743167,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.009901456470194534,
+    "trend_oracle_risk": 0.10079521772943947,
+    "KL_last16plus8_vs_L16_prior": 1.0485135105537822
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 464.81511111111115,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.10079871303166249,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  },
+  {
+   "L": 1024,
+   "prototype": {
+    "per_step_slope_sd": 0.0006182361016946978,
+    "window_start_var": 1.0,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.004945888813557582,
+    "trend_oracle_risk": 0.10039410358128023,
+    "KL_last16plus8_vs_L16_prior": 1.0547551964870472
+   },
+   "fixed_unit": {
+    "per_step_slope_sd": 0.04216370213557839,
+    "window_start_var": 1861.096,
+    "forecast_origin_var": 0.6,
+    "slope_contribution_at_h8_sd": 0.33730961708462714,
+    "trend_oracle_risk": 0.1003949698218568,
+    "KL_last16plus8_vs_L16_prior": 3.552713678800501e-15
+   }
+  }
+ ],
+ "mc": [
+  {
+   "L": 16,
+   "N_per_mechanism": 6000,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5883205228602486,
+     "identification_cost": 0.020342882020146266,
+     "identification_cost_se": 0.00021172771360425055,
+     "R_Bayes": 0.6086634048803948,
+     "R_Bayes_se": 0.00021172771360425055,
+     "R_Bayes_empirical_mse": 0.6125625323691766,
+     "R_Bayes_empirical_mse_se": 0.0027902004508694417,
+     "id_cost_by_mechanism": {
+      "white": 0.007206734658167987,
+      "AR_positive_OU": 0.025648992762682777,
+      "AR_negative": 0.005641584086479357,
+      "periodic": 0.021848269763142095,
+      "local_periodic": 0.030915403929727404,
+      "RBF": 0.026264415115216943,
+      "linear_trend": 0.0248747738256073
+     },
+     "mean_posterior_on_true": {
+      "white": 0.9126158636358197,
+      "AR_positive_OU": 0.6614569265342676,
+      "AR_negative": 0.9386001972869799,
+      "periodic": 0.7673317002328062,
+      "local_periodic": 0.7559593156546727,
+      "RBF": 0.6965558508902802,
+      "linear_trend": 0.8644696561212136
+     },
+     "trend_oracle": 0.1425332868627746
+    },
+    "fixed_unit": {
+     "R_oracle": 0.5883205228602486,
+     "identification_cost": 0.02034288202014627,
+     "identification_cost_se": 0.00021172771360425052,
+     "R_Bayes": 0.6086634048803948,
+     "R_Bayes_se": 0.00021172771360425052,
+     "R_Bayes_empirical_mse": 0.6125625323691766,
+     "R_Bayes_empirical_mse_se": 0.0027902004508694417,
+     "id_cost_by_mechanism": {
+      "white": 0.007206734658167987,
+      "AR_positive_OU": 0.025648992762682777,
+      "AR_negative": 0.005641584086479357,
+      "periodic": 0.021848269763142095,
+      "local_periodic": 0.030915403929727404,
+      "RBF": 0.026264415115216943,
+      "linear_trend": 0.024874773825607325
+     },
+     "mean_posterior_on_true": {
+      "white": 0.9126158636358197,
+      "AR_positive_OU": 0.6614569265342676,
+      "AR_negative": 0.9386001972869799,
+      "periodic": 0.7673317002328062,
+      "local_periodic": 0.7559593156546727,
+      "RBF": 0.6965558508902802,
+      "linear_trend": 0.8644696561212134
+     },
+     "trend_oracle": 0.14253328686277467
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -3.627283404107924e-18,
+   "paired_diff_se": 6.722013672375326e-19,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 1.2720740801865083e-20,
+    "AR_positive_OU": -3.1889097457021085e-18,
+    "AR_negative": -2.877517387936654e-19,
+    "periodic": -2.4687283467494937e-19,
+    "local_periodic": -8.312216655722201e-20,
+    "RBF": 1.2489438691515194e-18,
+    "linear_trend": -2.2845991952980908e-17
+   }
+  },
+  {
+   "L": 32,
+   "N_per_mechanism": 6000,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5829101070899084,
+     "identification_cost": 0.003035684049089533,
+     "identification_cost_se": 6.270416325372835e-05,
+     "R_Bayes": 0.5859457911389979,
+     "R_Bayes_se": 6.270416325372835e-05,
+     "R_Bayes_empirical_mse": 0.5874331227782262,
+     "R_Bayes_empirical_mse_se": 0.002685310927702956,
+     "id_cost_by_mechanism": {
+      "white": 0.0006541240291200658,
+      "AR_positive_OU": 0.005245974358127155,
+      "AR_negative": 0.0006588889333127245,
+      "periodic": 0.003422902788686928,
+      "local_periodic": 0.0027834957884543218,
+      "RBF": 0.006800976466437181,
+      "linear_trend": 0.0016834259794883588
+     },
+     "mean_posterior_on_true": {
+      "white": 0.9899560371700794,
+      "AR_positive_OU": 0.8709184802123237,
+      "AR_negative": 0.9941109266380451,
+      "periodic": 0.9551635593758334,
+      "local_periodic": 0.9702744304108761,
+      "RBF": 0.8709165978744152,
+      "linear_trend": 0.9788553592003485
+     },
+     "trend_oracle": 0.11647425924669765
+    },
+    "fixed_unit": {
+     "R_oracle": 0.5830345086297631,
+     "identification_cost": 0.0031853721159069825,
+     "identification_cost_se": 7.083635033150426e-05,
+     "R_Bayes": 0.5862198807456701,
+     "R_Bayes_se": 7.083635033150426e-05,
+     "R_Bayes_empirical_mse": 0.58763614700473,
+     "R_Bayes_empirical_mse_se": 0.002686328288026869,
+     "id_cost_by_mechanism": {
+      "white": 0.0006541226782669024,
+      "AR_positive_OU": 0.00536933005796423,
+      "AR_negative": 0.000658099063394734,
+      "periodic": 0.0034203882638631504,
+      "local_periodic": 0.002778197374340007,
+      "RBF": 0.007090239834944774,
+      "linear_trend": 0.0023272275385750785
+     },
+     "mean_posterior_on_true": {
+      "white": 0.9899560383965127,
+      "AR_positive_OU": 0.8708241067014354,
+      "AR_negative": 0.9941245181709716,
+      "periodic": 0.9585964607967007,
+      "local_periodic": 0.9704423510921892,
+      "RBF": 0.8707945640446555,
+      "linear_trend": 0.9821817463860133
+     },
+     "trend_oracle": 0.11734507002568129
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -0.00027408960667216144,
+   "paired_diff_se": 2.4508550180070637e-05,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 1.35085316338854e-09,
+    "AR_positive_OU": -0.00012335569983707562,
+    "AR_negative": 7.898699179904381e-07,
+    "periodic": 2.514524823778102e-06,
+    "local_periodic": 5.298414114314617e-06,
+    "RBF": -0.00028926336850759277,
+    "linear_trend": -0.0006438015590867196
+   }
+  },
+  {
+   "L": 64,
+   "N_per_mechanism": 6000,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5811001340248563,
+     "identification_cost": 0.00041491735514991224,
+     "identification_cost_se": 1.5059574479541824e-05,
+     "R_Bayes": 0.5815150513800061,
+     "R_Bayes_se": 1.5059574479541824e-05,
+     "R_Bayes_empirical_mse": 0.5791922555907593,
+     "R_Bayes_empirical_mse_se": 0.0026803054230484413,
+     "id_cost_by_mechanism": {
+      "white": 3.4649984309863172e-06,
+      "AR_positive_OU": 0.0011857150787095297,
+      "AR_negative": 7.505624119901574e-07,
+      "periodic": 0.00011988372002616347,
+      "local_periodic": 4.6678420603361035e-05,
+      "RBF": 0.0014713681051929993,
+      "linear_trend": 7.656060067435612e-05
+     },
+     "mean_posterior_on_true": {
+      "white": 0.9997789649639396,
+      "AR_positive_OU": 0.9680136624641931,
+      "AR_negative": 0.9999930290634341,
+      "periodic": 0.9915899515453988,
+      "local_periodic": 0.9991494302400806,
+      "RBF": 0.9677918084441754,
+      "linear_trend": 0.9927525577039501
+     },
+     "trend_oracle": 0.10719115365267627
+    },
+    "fixed_unit": {
+     "R_oracle": 0.5811342742446387,
+     "identification_cost": 0.00040950407414042626,
+     "identification_cost_se": 1.5112675439090753e-05,
+     "R_Bayes": 0.5815437783187791,
+     "R_Bayes_se": 1.5112675439090753e-05,
+     "R_Bayes_empirical_mse": 0.5792243003168679,
+     "R_Bayes_empirical_mse_se": 0.00268031745656778,
+     "id_cost_by_mechanism": {
+      "white": 3.4649984309863172e-06,
+      "AR_positive_OU": 0.0011857139040929875,
+      "AR_negative": 7.505624115197898e-07,
+      "periodic": 0.00011108496753957076,
+      "local_periodic": 4.6568199663666004e-05,
+      "RBF": 0.0014713688851871653,
+      "linear_trend": 4.7577001657088524e-05
+     },
+     "mean_posterior_on_true": {
+      "white": 0.9997789649639396,
+      "AR_positive_OU": 0.9680137642501849,
+      "AR_negative": 0.999993029063437,
+      "periodic": 0.995283302215988,
+      "local_periodic": 0.9991551764193782,
+      "RBF": 0.9677918081637402,
+      "linear_trend": 0.9955689619661711
+     },
+     "trend_oracle": 0.1074301351911531
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -2.872693877294435e-05,
+   "paired_diff_se": 1.7543464709142864e-06,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 0.0,
+    "AR_positive_OU": 1.1746165420355212e-09,
+    "AR_negative": 4.703675056911264e-16,
+    "periodic": 8.798752486592744e-06,
+    "local_periodic": 1.102209396950325e-07,
+    "RBF": -7.79994166011018e-10,
+    "linear_trend": 2.89835990172676e-05
+   }
+  },
+  {
+   "L": 128,
+   "N_per_mechanism": 6000,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5803293813191044,
+     "identification_cost": 5.3709749802302925e-05,
+     "identification_cost_se": 7.306089141179497e-06,
+     "R_Bayes": 0.5803830910689067,
+     "R_Bayes_se": 7.306089141179497e-06,
+     "R_Bayes_empirical_mse": 0.5781265019852819,
+     "R_Bayes_empirical_mse_se": 0.0026429159902835245,
+     "id_cost_by_mechanism": {
+      "white": 2.5423055275157738e-18,
+      "AR_positive_OU": 0.00019384573623081066,
+      "AR_negative": 9.930096417013448e-14,
+      "periodic": 9.169412313455367e-06,
+      "local_periodic": 4.975875630688729e-07,
+      "RBF": 0.00015782180915097004,
+      "linear_trend": 1.4633703258512038e-05
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 0.9959614042736649,
+      "AR_negative": 0.999999999999207,
+      "periodic": 0.9964113652954578,
+      "local_periodic": 0.9999851563589218,
+      "RBF": 0.9967231393685917,
+      "linear_trend": 0.9968628801837558
+     },
+     "trend_oracle": 0.10335359011194664
+    },
+    "fixed_unit": {
+     "R_oracle": 0.5803377108781756,
+     "identification_cost": 5.179044930953581e-05,
+     "identification_cost_se": 7.304092097162966e-06,
+     "R_Bayes": 0.5803895013274852,
+     "R_Bayes_se": 7.304092097162966e-06,
+     "R_Bayes_empirical_mse": 0.5781337141775529,
+     "R_Bayes_empirical_mse_se": 0.002642918885245414,
+     "id_cost_by_mechanism": {
+      "white": 2.5423055275157738e-18,
+      "AR_positive_OU": 0.00019384573623081066,
+      "AR_negative": 9.930096417013448e-14,
+      "periodic": 4.206783738654488e-06,
+      "local_periodic": 4.975875630688729e-07,
+      "RBF": 0.00015782180915097004,
+      "linear_trend": 6.161228383943144e-06
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 0.9959614042736649,
+      "AR_negative": 0.999999999999207,
+      "periodic": 0.9987660380759737,
+      "local_periodic": 0.9999851563589218,
+      "RBF": 0.9967231393685917,
+      "linear_trend": 0.999179871445871
+     },
+     "trend_oracle": 0.1034118970254446
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -6.4102585784957605e-06,
+   "paired_diff_se": 4.222665219066747e-07,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 0.0,
+    "AR_positive_OU": 0.0,
+    "AR_negative": 0.0,
+    "periodic": 4.96262857480088e-06,
+    "local_periodic": 0.0,
+    "RBF": 0.0,
+    "linear_trend": 8.472474874568895e-06
+   }
+  },
+  {
+   "L": 256,
+   "N_per_mechanism": 3000,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5799702078935508,
+     "identification_cost": 1.2284162839095362e-06,
+     "identification_cost_se": 2.8026751501586556e-07,
+     "R_Bayes": 0.5799714363098347,
+     "R_Bayes_se": 2.8026751501586556e-07,
+     "R_Bayes_empirical_mse": 0.5769382529203719,
+     "R_Bayes_empirical_mse_se": 0.003745223280355599,
+     "id_cost_by_mechanism": {
+      "white": 4.2741743324382107e-44,
+      "AR_positive_OU": 5.60087346458799e-08,
+      "AR_negative": 7.468353768126753e-28,
+      "periodic": 3.2893954260363156e-06,
+      "local_periodic": 5.1190995949595635e-33,
+      "RBF": 3.3535971488651143e-07,
+      "linear_trend": 4.918150111798048e-06
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 0.9999979323258925,
+      "AR_negative": 1.0,
+      "periodic": 0.998737406098045,
+      "local_periodic": 1.0,
+      "RBF": 0.9999958121881465,
+      "linear_trend": 0.9985047526611509
+     },
+     "trend_oracle": 0.10161879849525011
+    },
+    "fixed_unit": {
+     "R_oracle": 0.579972237336226,
+     "identification_cost": 2.235207243144011e-07,
+     "identification_cost_se": 8.360097314536884e-08,
+     "R_Bayes": 0.5799724608569503,
+     "R_Bayes_se": 8.360097314536884e-08,
+     "R_Bayes_empirical_mse": 0.5769379621781268,
+     "R_Bayes_empirical_mse_se": 0.003745222671698319,
+     "id_cost_by_mechanism": {
+      "white": 4.2741743324382107e-44,
+      "AR_positive_OU": 5.60087346458799e-08,
+      "AR_negative": 7.468353768126753e-28,
+      "periodic": 9.056709382507936e-07,
+      "local_periodic": 5.1190995949595635e-33,
+      "RBF": 3.3535971488651143e-07,
+      "linear_trend": 2.676056824176228e-07
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 0.9999979323258925,
+      "AR_negative": 1.0,
+      "periodic": 0.9998135788062051,
+      "local_periodic": 1.0,
+      "RBF": 0.9999958121881465,
+      "linear_trend": 0.9996425135411955
+     },
+     "trend_oracle": 0.10163300459397649
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -1.0245471156491623e-06,
+   "paired_diff_se": 2.5955338267849007e-07,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 0.0,
+    "AR_positive_OU": 0.0,
+    "AR_negative": 0.0,
+    "periodic": 2.3837244877855216e-06,
+    "local_periodic": 0.0,
+    "RBF": 0.0,
+    "linear_trend": 4.650544429380425e-06
+   }
+  },
+  {
+   "L": 512,
+   "N_per_mechanism": 3000,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5797968152622062,
+     "identification_cost": 2.2196272013743806e-07,
+     "identification_cost_se": 7.150653023099194e-08,
+     "R_Bayes": 0.5797970372249263,
+     "R_Bayes_se": 7.150653023099194e-08,
+     "R_Bayes_empirical_mse": 0.5811099866059686,
+     "R_Bayes_empirical_mse_se": 0.0037411864943508867,
+     "id_cost_by_mechanism": {
+      "white": 8.179677551667273e-120,
+      "AR_positive_OU": 1.3338413904464865e-17,
+      "AR_negative": 4.179067461529372e-67,
+      "periodic": 8.684338513666808e-07,
+      "local_periodic": 8.826499540418344e-112,
+      "RBF": 4.2972086382816224e-15,
+      "linear_trend": 6.853051852848389e-07
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 1.0,
+      "AR_negative": 1.0,
+      "periodic": 0.9990396278611294,
+      "local_periodic": 1.0,
+      "RBF": 0.9999999999999585,
+      "linear_trend": 0.9996433443340117
+     },
+     "trend_oracle": 0.10079521772943947
+    },
+    "fixed_unit": {
+     "R_oracle": 0.5797973145910953,
+     "identification_cost": 1.4891439188245021e-08,
+     "identification_cost_se": 7.214022629331329e-09,
+     "R_Bayes": 0.5797973294825345,
+     "R_Bayes_se": 7.214022629331329e-09,
+     "R_Bayes_empirical_mse": 0.5811106482649934,
+     "R_Bayes_empirical_mse_se": 0.0037411867023763655,
+     "id_cost_by_mechanism": {
+      "white": 8.179677551667273e-120,
+      "AR_positive_OU": 1.3338413904464865e-17,
+      "AR_negative": 4.179067461529372e-67,
+      "periodic": 1.0423703305033485e-07,
+      "local_periodic": 8.826499540418344e-112,
+      "RBF": 4.2972086382816224e-15,
+      "linear_trend": 3.036956833246565e-12
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 1.0,
+      "AR_negative": 1.0,
+      "periodic": 0.9999006415079322,
+      "local_periodic": 1.0,
+      "RBF": 0.9999999999999585,
+      "linear_trend": 0.9999999997398895
+     },
+     "trend_oracle": 0.10079871303166249
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -2.9225760817610143e-07,
+   "paired_diff_se": 6.818328835433762e-08,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 0.0,
+    "AR_positive_OU": 0.0,
+    "AR_negative": 0.0,
+    "periodic": 7.641968183163458e-07,
+    "local_periodic": 0.0,
+    "RBF": 0.0,
+    "linear_trend": 6.853021483280056e-07
+   }
+  },
+  {
+   "L": 1024,
+   "N_per_mechanism": 1500,
+   "versions": {
+    "prototype": {
+     "R_oracle": 0.5797116277965536,
+     "identification_cost": 6.129682666364339e-08,
+     "identification_cost_se": 2.4141087432116567e-08,
+     "R_Bayes": 0.5797116890933802,
+     "R_Bayes_se": 2.4141087432116567e-08,
+     "R_Bayes_empirical_mse": 0.5819897842482352,
+     "R_Bayes_empirical_mse_se": 0.005410897599575109,
+     "id_cost_by_mechanism": {
+      "white": 4.904238126214886e-286,
+      "AR_positive_OU": 1.7746061283071635e-44,
+      "AR_negative": 1.9613918475351934e-152,
+      "periodic": 1.1423456001769678e-07,
+      "local_periodic": 2.8047281738770693e-248,
+      "RBF": 5.244967365429144e-35,
+      "linear_trend": 3.1484322662780704e-07
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 1.0,
+      "AR_negative": 1.0,
+      "periodic": 0.99970347415449,
+      "local_periodic": 1.0,
+      "RBF": 1.0,
+      "linear_trend": 0.9988912328420748
+     },
+     "trend_oracle": 0.10039410358128023
+    },
+    "fixed_unit": {
+     "R_oracle": 0.5797117515452074,
+     "identification_cost": 6.95769857094105e-10,
+     "identification_cost_se": 6.743896462958335e-10,
+     "R_Bayes": 0.5797117522409773,
+     "R_Bayes_se": 6.743896462958335e-10,
+     "R_Bayes_empirical_mse": 0.5819896091153839,
+     "R_Bayes_empirical_mse_se": 0.005410897686804874,
+     "id_cost_by_mechanism": {
+      "white": 4.904238126214886e-286,
+      "AR_positive_OU": 1.7746061283071635e-44,
+      "AR_negative": 1.9613918475351934e-152,
+      "periodic": 4.870388999658735e-09,
+      "local_periodic": 2.8047281738770693e-248,
+      "RBF": 5.244967365429144e-35,
+      "linear_trend": 1.4320910670946748e-82
+     },
+     "mean_posterior_on_true": {
+      "white": 1.0,
+      "AR_positive_OU": 1.0,
+      "AR_negative": 1.0,
+      "periodic": 0.9999923994652886,
+      "local_periodic": 1.0,
+      "RBF": 1.0,
+      "linear_trend": 1.0
+     },
+     "trend_oracle": 0.1003949698218568
+    }
+   },
+   "paired_diff_R_Bayes_proto_minus_fixed": -6.314759696208013e-08,
+   "paired_diff_se": 2.373117923554088e-08,
+   "paired_diff_id_cost_by_mechanism": {
+    "white": 0.0,
+    "AR_positive_OU": 0.0,
+    "AR_negative": 0.0,
+    "periodic": 1.0936417101803805e-07,
+    "local_periodic": 0.0,
+    "RBF": 0.0,
+    "linear_trend": 3.1484322662780704e-07
+   }
+  }
+ ],
+ "elapsed_s": 326.92801332473755
+}

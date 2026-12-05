@@ -1,0 +1,13 @@
+{
+ "n_sets": 40,
+ "n_per_set": 20000,
+ "gated_mse_sd_across_sets": 0.005718082970302291,
+ "gated_mse_mean_reported_se": 0.004826932353103686,
+ "diff_sd_across_sets": 0.0005100080277770824,
+ "diff_mean_paired_se": 0.0005170779993220454,
+ "diff_mean": 0.004176245993728368,
+ "diff_mean_se": 8.06393496373001e-05,
+ "bayes_int_sd_across_sets": 0.0023537775205778972,
+ "bayes_int_mean_reported_se": 0.0024501927151113516
+}
+ratio (sd across sets / reported SE): gated MSE 1.185, paired diff 0.986, Bayes integral 0.961  (expected 1 +- 0.11)

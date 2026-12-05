@@ -1,0 +1,99 @@
+theory constants: linear E[pen]*n ~= 16.253 (sandwich; homoscedastic formula would give 13.157); gate E[KL]*n ~= 459.0
+
+per-n summary (mean +- sd over seeds):
+ n=  3000 seeds= 5 conv(ftol)=0 maxiter=5
+     gated_minus_bayes                        0.0434781 +- 0.0038022  [0.039143, 0.0471446]
+     approx_term                              0.043455 +- 0.0036634  [0.0392, 0.0468709]
+     gate_KL                                  0.474917 +- 0.0296912  [0.432479, 0.510081]
+     approx_true_gate_learned_experts         0.0194184 +- 0.0020474  [0.0164255, 0.0213078]
+     approx_learned_gate_true_experts         0.0217967 +- 0.0016673  [0.0198, 0.0242052]
+     expert_oracle_routing_excess_exact       0.0233088 +- 0.0026056  [0.0195283, 0.0258093]
+     linear_penalty_7_1                       0.00563805 +- 0.0009407  [0.00455678, 0.00704841]
+     hard_student_minus_bayes                 0.0561509 +- 0.0045419  [0.0513218, 0.0617387]
+     gate_iterations                          800 +- 0.0  [800, 800]
+     theory: linear pen 0.00541761; expert oracle-routing 0.0243898; gate KL 0.153
+ n=  6000 seeds= 5 conv(ftol)=3 maxiter=2
+     gated_minus_bayes                        0.0187782 +- 0.0010291  [0.0170831, 0.0198451]
+     approx_term                              0.0187596 +- 0.0012279  [0.0166764, 0.019917]
+     gate_KL                                  0.163781 +- 0.0165212  [0.14028, 0.182945]
+     approx_true_gate_learned_experts         0.00917304 +- 0.0003401  [0.00870852, 0.00955878]
+     approx_learned_gate_true_experts         0.00929637 +- 0.0008049  [0.00806622, 0.010029]
+     expert_oracle_routing_excess_exact       0.0113517 +- 0.0004632  [0.0106115, 0.0118703]
+     linear_penalty_7_1                       0.0024112 +- 0.0003157  [0.00186549, 0.00265387]
+     hard_student_minus_bayes                 0.0294638 +- 0.0016918  [0.0266579, 0.0306436]
+     gate_iterations                          785.2 +- 16.4529633  [760, 800]
+     theory: linear pen 0.00270881; expert oracle-routing 0.0119196; gate KL 0.0765
+ n= 12000 seeds= 5 conv(ftol)=5 maxiter=0
+     gated_minus_bayes                        0.0086023 +- 0.0002147  [0.00827174, 0.0088006]
+     approx_term                              0.00869759 +- 0.0001899  [0.00853403, 0.00891267]
+     gate_KL                                  0.0513068 +- 0.0015907  [0.0495242, 0.0528849]
+     approx_true_gate_learned_experts         0.00469319 +- 0.0002707  [0.00439292, 0.0050141]
+     approx_learned_gate_true_experts         0.00395872 +- 0.0001738  [0.0037587, 0.00409754]
+     expert_oracle_routing_excess_exact       0.00575227 +- 0.0003269  [0.00540005, 0.0061497]
+     linear_penalty_7_1                       0.00136133 +- 0.0003854  [0.00102956, 0.00178013]
+     hard_student_minus_bayes                 0.0187165 +- 0.0003072  [0.0184046, 0.0191093]
+     gate_iterations                          667.8 +- 20.5109727  [651, 703]
+     theory: linear pen 0.0013544; expert oracle-routing 0.00590158; gate KL 0.03825
+ n= 24000 seeds=20 conv(ftol)=20 maxiter=0
+     gated_minus_bayes                        0.00404945 +- 0.0001971  [0.00374815, 0.00450787]
+     approx_term                              0.00403705 +- 0.0001877  [0.00366675, 0.00442128]
+     gate_KL                                  0.0205073 +- 0.001015  [0.018886, 0.0223771]
+     approx_true_gate_learned_experts         0.00233302 +- 0.0001681  [0.0020659, 0.00270906]
+     approx_learned_gate_true_experts         0.00169488 +- 0.0001014  [0.00151166, 0.00195314]
+     expert_oracle_routing_excess_exact       0.00286956 +- 0.0002162  [0.00254137, 0.00331568]
+     linear_penalty_7_1                       0.000628751 +- 9.99e-05  [0.000459223, 0.000787212]
+     hard_student_minus_bayes                 0.0129181 +- 0.0003838  [0.012081, 0.0139532]
+     gate_iterations                          613.3 +- 27.2823444  [533, 652]
+     theory: linear pen 0.000677202; expert oracle-routing 0.00293556; gate KL 0.019125
+ n= 48000 seeds= 5 conv(ftol)=4 maxiter=0
+     gated_minus_bayes                        0.00194526 +- 0.0001629  [0.00171133, 0.00208697]
+     approx_term                              0.00196102 +- 0.0001114  [0.00181486, 0.00211016]
+     gate_KL                                  0.0094292 +- 0.0004815  [0.00861115, 0.00975356]
+     approx_true_gate_learned_experts         0.00114418 +- 4.42e-05  [0.00108561, 0.00120073]
+     approx_learned_gate_true_experts         0.00082997 +- 7.43e-05  [0.000718793, 0.000913525]
+     expert_oracle_routing_excess_exact       0.00142134 +- 5.89e-05  [0.00134576, 0.00148498]
+     linear_penalty_7_1                       0.000341583 +- 6.37e-05  [0.000270453, 0.000413968]
+     hard_student_minus_bayes                 0.0104295 +- 0.000279  [0.0100236, 0.0107753]
+     gate_iterations                          571.6 +- 12.6214104  [559, 592]
+     theory: linear pen 0.000338601; expert oracle-routing 0.0014615; gate KL 0.0095625
+ n= 96000 seeds= 5 conv(ftol)=5 maxiter=0
+     gated_minus_bayes                        0.0009868 +- 0.0001058  [0.000904349, 0.00116888]
+     approx_term                              0.000966091 +- 5.85e-05  [0.000884124, 0.00103465]
+     gate_KL                                  0.00481068 +- 0.0001087  [0.00462351, 0.00488403]
+     approx_true_gate_learned_experts         0.000562342 +- 5.86e-05  [0.00048562, 0.000626804]
+     approx_learned_gate_true_experts         0.000405876 +- 2.51e-05  [0.00037423, 0.000440228]
+     expert_oracle_routing_excess_exact       0.000685566 +- 6.27e-05  [0.000610888, 0.000751698]
+     linear_penalty_7_1                       0.000168616 +- 3.35e-05  [0.000135992, 0.0002211]
+     hard_student_minus_bayes                 0.00918135 +- 0.0001396  [0.00899482, 0.00938415]
+     gate_iterations                          538 +- 39.3128478  [476, 585]
+     theory: linear pen 0.0001693; expert oracle-routing 0.000729896; gate KL 0.00478125
+
+log-log slopes (OLS on seed-level points; SE from OLS residuals):
+   gated_minus_bayes                        slope -1.095 +- 0.011 (all n, 45 pts); n>=12k: -1.042
+   approx_term                              slope -1.098 +- 0.010 (all n, 45 pts); n>=12k: -1.051
+   gate_KL                                  slope -1.352 +- 0.026 (all n, 45 pts); n>=12k: -1.121
+   approx_true_gate_learned_experts         slope -1.015 +- 0.011 (all n, 45 pts); n>=12k: -1.023
+   approx_learned_gate_true_experts         slope -1.162 +- 0.014 (all n, 45 pts); n>=12k: -1.077
+   expert_oracle_routing_excess_exact       slope -1.011 +- 0.011 (all n, 45 pts); n>=12k: -1.024
+   linear_penalty_7_1                       slope -1.002 +- 0.027 (all n, 45 pts); n>=12k: -0.974
+
+document's trained model (artifact) vs 24k replicates on the common test set:
+   gated_minus_bayes      doc 0.00404188  replicates 0.00404945 +- 0.000197  z=-0.04  rank 11/20
+   approx_term            doc 0.00421488  replicates 0.00403705 +- 0.000188  z=+0.95  rank 16/20
+   gate_KL                doc 0.0194714  replicates 0.0205073 +- 0.00102  z=-1.02  rank 3/20
+   linear_penalty_7_1     doc 0.000687962  replicates 0.000628751 +- 9.99e-05  z=+0.59  rank 13/20
+   gate_iterations        doc 624  replicates 613.3 +- 27.3  z=+0.39  rank 12/20
+
+per-mechanism gated-student excess over Bayes at n=24k (mean +- sd over replicates; paired test):
+   white           excess 0.00704+-0.00113  approx 0.00700+-0.00059  KL 0.0251  expert_k exact excess (Z=k) 0.00536+-0.00059
+   AR_positive_OU  excess 0.00608+-0.00134  approx 0.00588+-0.00058  KL 0.0338  expert_k exact excess (Z=k) 0.00420+-0.00076
+   AR_negative     excess 0.00433+-0.00097  approx 0.00422+-0.00064  KL 0.0174  expert_k exact excess (Z=k) 0.00359+-0.00072
+   periodic        excess 0.00131+-0.00091  approx 0.00134+-0.00012  KL 0.0166  expert_k exact excess (Z=k) 0.00058+-0.00009
+   local_periodic  excess 0.00338+-0.00151  approx 0.00363+-0.00032  KL 0.0179  expert_k exact excess (Z=k) 0.00140+-0.00024
+   RBF             excess 0.00398+-0.00139  approx 0.00431+-0.00058  KL 0.0173  expert_k exact excess (Z=k) 0.00427+-0.00115
+   linear_trend    excess 0.00223+-0.00112  approx 0.00189+-0.00018  KL 0.0155  expert_k exact excess (Z=k) 0.00070+-0.00010
+white trajectories (common test subset): student E||g||^2/M 0.01698+-0.00104; MSE(g)-MSE(0) 0.01766+-0.00113; trained linear E||.||^2/M 0.18603
+7.1 penalty vs paired test estimate: z-scores mean +0.52, sd 1.29, max|z| 3.04 (n=20; common test set => z's are correlated)
+excess-minus-approx identity residual z: mean +0.10, sd 1.03
+doc seed re-trained here (2 BLAS threads) vs artifact: {'approx': [0.0042148757731395765, 0.0042148757731395765], 'iterations': [624, 624], 'linear_penalty': [0.0006879620332701299, 0.0006879620332701299]}
+wrote results/summary.json

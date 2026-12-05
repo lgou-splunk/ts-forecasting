@@ -1,0 +1,6 @@
+06:39:26 (f) gate init=zero n=24000 s=0: NLL=6.37165 test approx=0.00349 excess=0.00348+-0.00016 train approx=0.00312 nit=1854 134.5s
+06:44:03 (f) gate init=truth n=24000 s=0: NLL=6.37167 test approx=0.00347 excess=0.00350+-0.00016 train approx=0.00308 nit=3000 275.7s
+06:45:44 (f) gate init=zero n=24000 s=1: NLL=6.40842 test approx=0.00333 excess=0.00318+-0.00016 train approx=0.00267 nit=1430 98.9s
+06:49:08 (f) gate init=truth n=24000 s=1: NLL=6.40841 test approx=0.00332 excess=0.00318+-0.00016 train approx=0.00267 nit=2977 203.0s
+06:50:59 (f) gate init=zero n=24000 s=2: NLL=6.39096 test approx=0.00340 excess=0.00355+-0.00016 train approx=0.00275 nit=1613 108.7s
+06:54:16 (f) gate init=truth n=24000 s=2: NLL=6.39089 test approx=0.00335 excess=0.00348+-0.00016 train approx=0.00273 nit=2904 195.6s

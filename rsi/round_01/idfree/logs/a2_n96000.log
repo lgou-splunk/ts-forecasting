@@ -1,0 +1,6 @@
+05:53:01 (a') plugin_free n=96000 s=0: excess=0.00057+-0.00006 approx=0.00067
+05:53:02 (a') plugin_zero n=96000 s=0: excess=0.00048+-0.00006 approx=0.00058
+05:53:03 (a') plugin_free n=96000 s=1: excess=0.00059+-0.00006 approx=0.00064
+05:53:04 (a') plugin_zero n=96000 s=1: excess=0.00057+-0.00006 approx=0.00061
+05:53:06 (a') plugin_free n=96000 s=2: excess=0.00066+-0.00006 approx=0.00071
+05:53:07 (a') plugin_zero n=96000 s=2: excess=0.00061+-0.00006 approx=0.00067

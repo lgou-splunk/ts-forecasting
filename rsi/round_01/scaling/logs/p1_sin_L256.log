@@ -1,0 +1,8 @@
+07:41:30 family=sin L=256 N=6000 sampled
+07:41:31 theory: J=4696.714 R_oracle(known theta)=0.10078 s_mean=6.88e+05 I in [5.513e+08,5.515e+08]  (0.3s)
+07:42:18 reference coarse: 118824 nodes, 47.2s
+07:43:50 reference fine: 237648 nodes, 91.8s
+07:43:50 R_ref = 0.10204 +- 0.00000 (var) / 0.10132 +- 0.00066 (mse); grid conv mean sq diff 4.406e-29 (thr 1.020e-03), max|dm| 9.837e-14
+07:44:09 [uniform] K_1% = 1136.86 (listed 1150.0) band 1112.79-1157.63; theory 1125.13; K(KL<=0.01) = 2231.91; 48 K values, 18.9s
+07:44:29 [jeffreys] K_1% = 1136.79 (listed 1150.0) band 1113.63-1157.17; theory 1125.13; K(KL<=0.01) = 2235.18; 48 K values, 20.0s
+07:44:29 saved /home/user/ts-forecasting/rsi/round_01/scaling/results/p1_sin_L256.json  total 178.3s

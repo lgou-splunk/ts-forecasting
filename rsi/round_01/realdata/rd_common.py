@@ -112,12 +112,13 @@ def batch_mean_se(values_per_tau, batch):
     """
     v = np.asarray(values_per_tau, dtype=float)
     B = int(batch.max()) + 1
-    bm = np.stack([v[batch == b].mean(axis=0) for b in range(B)])
+    # NaN-aware (time points where every column is degenerate have no log score)
+    bm = np.stack([np.nanmean(v[batch == b], axis=0) for b in range(B)])
     se = bm.std(axis=0, ddof=1) / np.sqrt(B)
     centred = bm - bm.mean(axis=0)
     denom = np.sum(centred**2, axis=0)
     ac1 = np.sum(centred[1:] * centred[:-1], axis=0) / np.where(denom > 0, denom, 1.0)
-    return v.mean(axis=0), se, bm, ac1
+    return np.nanmean(v, axis=0), se, bm, ac1
 
 
 def coarse_batches(batch, factor):

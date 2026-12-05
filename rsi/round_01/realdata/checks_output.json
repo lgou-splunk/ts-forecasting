@@ -1,0 +1,83 @@
+{
+  "C1_seed_reproduction": {
+    "equivariant_nMSE": 0.706761200817543,
+    "seed_value": 0.706761200817544,
+    "abs_diff_equivariant": 9.992007221626409e-16,
+    "revin_nMSE": 0.7246272430730664,
+    "seed_revin": 0.7246272430730664,
+    "abs_diff_revin": 0.0
+  },
+  "C2_equivariance_max_rel_err": 7.707582218414646e-14,
+  "C3_origin_invariance": {
+    "mean_max_abs": 4.3541803051994066e-08,
+    "scale_max_rel": 1.5851679968648114e-09,
+    "shape_ll_max_abs": 7.071871976904731e-09
+  },
+  "C4_t_density_vs_marginal_ratio": {
+    "single_max_abs": 2.327027459614328e-13,
+    "mixture_max_abs": 1.8189894035458565e-12
+  },
+  "C5_inprior_calibration_library_bank_random_pi": {
+    "n_windows": 200000,
+    "coverage80": 0.8007525,
+    "se80": 0.0005849238502987404,
+    "coverage50": 0.50080125,
+    "se50": 0.0006639922538484568,
+    "coverage95": 0.950320625,
+    "se95": 0.00032089925055177657,
+    "pit_decile_freq": [
+      0.09928,
+      0.09976,
+      0.10025,
+      0.10025,
+      0.10032,
+      0.10035,
+      0.09999,
+      0.10005,
+      0.09979,
+      0.09997
+    ],
+    "ks_step1_pvalue": 0.13704174205093078
+  },
+  "C5b_prototype_prior_coverage80": {
+    "n_windows": 100000,
+    "revin_plugin": 0.7086475,
+    "revin_se": 0.0008061753572421858,
+    "haar_equivariant": 0.80043125,
+    "haar_se": 0.0006759769945666397
+  },
+  "C6_shape_density_normalisation": {
+    "proto:white": {
+      "mean_inv_density": 1.0,
+      "se": 2.6634314632698447e-18
+    },
+    "AR1(0.5)": {
+      "mean_inv_density": 0.9971492130646703,
+      "se": 0.004449615324434325
+    },
+    "proto:AR_negative": {
+      "mean_inv_density": 0.9919320846004893,
+      "se": 0.01422483821945834
+    },
+    "RW+noise(3.0)": {
+      "mean_inv_density": 1.0001939794297312,
+      "se": 0.003083915526204863
+    }
+  },
+  "C7_em_recovery": {
+    "n": 100000,
+    "tv_distance": 0.06118164189412812,
+    "est_on_true_support": [
+      0.3698,
+      0.2325,
+      0.1516,
+      0.0884,
+      0.0981
+    ],
+    "mass_off_support": 0.05959044851851181,
+    "iterations": 385,
+    "kkt_gap": 6.591784296183789e-08,
+    "mean_loglik": 5.042095066410802
+  },
+  "seconds": 49.504860639572144
+}

@@ -1,0 +1,2 @@
+05:43:06 gmm lam=1e-07: start val_approx=0.00338  best val_approx=0.00338 at it=1  final val_approx=0.03730 train_excess=-0.02552 123s
+05:46:16 rand0 lam=1e-07: start val_approx=0.21002  best val_approx=0.03625 at it=80  final val_approx=0.05861 train_excess=-0.01650 189s

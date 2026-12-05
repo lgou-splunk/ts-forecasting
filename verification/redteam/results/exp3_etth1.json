@@ -1,0 +1,773 @@
+{
+ "OT": {
+  "n_windows": {
+   "train": 8609,
+   "val": 2849,
+   "test": 2849
+  },
+  "n_constant_history": {
+   "train": 63,
+   "val": 18,
+   "test": 27
+  },
+  "train_mean": 17.1282616982271,
+  "train_sd": 9.176491024944333,
+  "table": {
+   "bankBayes (raw)": {
+    "mse": 0.038307609302883884,
+    "block_se": 0.004376216735944527,
+    "median": 0.019140431329027353
+   },
+   "bankLin (raw)": {
+    "mse": 0.4888982481288241,
+    "block_se": 0.04927536033833077,
+    "median": 0.47707803962145223
+   },
+   "RevIN+bankBayes": {
+    "mse": 0.019441896162270916,
+    "block_se": 0.0014889525639084538,
+    "median": 0.009585853673455356
+   },
+   "RevIN+bankLin": {
+    "mse": 0.022107826076333433,
+    "block_se": 0.0018836945962127482,
+    "median": 0.011933221791280323
+   },
+   "bankLS (equivariant)": {
+    "mse": 0.017442085900520255,
+    "block_se": 0.0012551078823671254,
+    "median": 0.008665219610725316
+   },
+   "OLS raw (train fit)": {
+    "mse": 0.016143904876167372,
+    "block_se": 0.0010573977764165206,
+    "median": 0.007939875417331205
+   },
+   "OLS RevIN (train fit)": {
+    "mse": 0.01659750973302718,
+    "block_se": 0.0011110092675813196,
+    "median": 0.008444412969948741
+   },
+   "last value": {
+    "mse": 0.017583940610300264,
+    "block_se": 0.0015591158014242861,
+    "median": 0.008121777642623746
+   },
+   "history mean": {
+    "mse": 0.026428955609540138,
+    "block_se": 0.002369384806563613,
+    "median": 0.013763277160974663
+   },
+   "drift": {
+    "mse": 0.042647902521763974,
+    "block_se": 0.006033840510400302,
+    "median": 0.02075459309577917
+   },
+   "local AR(1)": {
+    "mse": 0.350383578568361,
+    "block_se": 0.30974053310185373,
+    "median": 0.010703888720067965
+   },
+   "local AR(2)": {
+    "mse": 0.6156842056887104,
+    "block_se": 0.55604248650089,
+    "median": 0.011540368099210798
+   },
+   "global mean (0)": {
+    "mse": 1.9189612731002679,
+    "block_se": 0.2021423573351789,
+    "median": 1.9234092379905534
+   },
+   "SN24* (uses lags >16)": {
+    "mse": 0.04604151737580554,
+    "block_se": 0.0055880879570983965,
+    "median": 0.02289531812748013
+   }
+  },
+  "paired_RevINbankBayes_minus": {
+   "bankBayes (raw)": {
+    "mean": -0.01886571314061297,
+    "block_se": 0.003412761573989537
+   },
+   "bankLin (raw)": {
+    "mean": -0.46945635196655316,
+    "block_se": 0.049932525293100063
+   },
+   "RevIN+bankLin": {
+    "mean": -0.002665929914062514,
+    "block_se": 0.0004709480457390663
+   },
+   "bankLS (equivariant)": {
+    "mean": 0.0019998102617506622,
+    "block_se": 0.00027302275219297554
+   },
+   "OLS raw (train fit)": {
+    "mean": 0.003297991286103547,
+    "block_se": 0.0006354821627597892
+   },
+   "OLS RevIN (train fit)": {
+    "mean": 0.002844386429243738,
+    "block_se": 0.0007108851447093456
+   },
+   "last value": {
+    "mean": 0.001857955551970652,
+    "block_se": 0.0008607745334312508
+   },
+   "history mean": {
+    "mean": -0.006987059447269221,
+    "block_se": 0.0009083308172575064
+   },
+   "drift": {
+    "mean": -0.023206006359493055,
+    "block_se": 0.005017346814283964
+   },
+   "local AR(1)": {
+    "mean": -0.33094168240609,
+    "block_se": 0.309767004562681
+   },
+   "local AR(2)": {
+    "mean": -0.5962423095264395,
+    "block_se": 0.5560858428002309
+   },
+   "global mean (0)": {
+    "mean": -1.8995193769379968,
+    "block_se": 0.20280972015040352
+   },
+   "SN24* (uses lags >16)": {
+    "mean": -0.026599621213534624,
+    "block_se": 0.004754592225635234
+   }
+  },
+  "posterior_raw": {
+   "mean": [
+    0.0,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0032,
+    0.9967
+   ],
+   "map_freq": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "mean_max": 0.9966917616222287,
+   "frac_gt_0p99": 0.9708669708669708,
+   "calibration": 0.25994506487781616
+  },
+  "posterior_revin": {
+   "mean": [
+    0.214,
+    0.4026,
+    0.0008,
+    0.0023,
+    0.0029,
+    0.3704,
+    0.007
+   ],
+   "map_freq": [
+    0.206,
+    0.3963,
+    0.0004,
+    0.0,
+    0.0025,
+    0.3854,
+    0.0095
+   ],
+   "mean_max": 0.8342070538741652,
+   "frac_gt_0p99": 0.10249210249210249,
+   "calibration": 2.3097004153197025
+  },
+  "certificates_raw": {
+   "bankLin (raw)": {
+    "test_mse_direct": 0.4888982481288241,
+    "test_moment_formula": 0.4888982481288239,
+    "identity_Rlin_plus_penalty": 0.488898248128824,
+    "abs_identity_error": 1.1102230246251565e-16,
+    "val_moment_certificate": 0.10534310755033345,
+    "train_moment_certificate": 0.28771458972721725
+   },
+   "RevIN+bankLin": {
+    "test_mse_direct": 0.022107826076333433,
+    "test_moment_formula": 0.022107826076333544,
+    "identity_Rlin_plus_penalty": 0.02210782607633419,
+    "abs_identity_error": 7.563394355258879e-16,
+    "val_moment_certificate": 0.04475609576933008,
+    "train_moment_certificate": 0.07311806537683942
+   },
+   "OLS raw (train fit)": {
+    "test_mse_direct": 0.016143904876167372,
+    "test_moment_formula": 0.01614390487616754,
+    "identity_Rlin_plus_penalty": 0.01614390487616792,
+    "abs_identity_error": 5.48172618408671e-16,
+    "val_moment_certificate": 0.03359858719538111,
+    "train_moment_certificate": 0.0504402541549986
+   },
+   "last value": {
+    "test_mse_direct": 0.017583940610300264,
+    "test_moment_formula": 0.017583940610300323,
+    "identity_Rlin_plus_penalty": 0.017583940610300504,
+    "abs_identity_error": 2.393918396847994e-16,
+    "val_moment_certificate": 0.039705031420739965,
+    "train_moment_certificate": 0.06046868261977342
+   },
+   "history mean": {
+    "test_mse_direct": 0.026428955609540138,
+    "test_moment_formula": 0.026428955609540214,
+    "identity_Rlin_plus_penalty": 0.026428955609541012,
+    "abs_identity_error": 8.743006318923108e-16,
+    "val_moment_certificate": 0.052610914509296954,
+    "train_moment_certificate": 0.08772106418159746
+   },
+   "global mean (0)": {
+    "test_mse_direct": 1.9189612731002679,
+    "test_moment_formula": 1.9189612731002654,
+    "identity_Rlin_plus_penalty": 1.918961273100265,
+    "abs_identity_error": 2.886579864025407e-15,
+    "val_moment_certificate": 0.3239034873615881,
+    "train_moment_certificate": 1.00255071886079
+   }
+  },
+  "Rlin_real_moments": {
+   "train": 0.05044025415498091,
+   "val": 0.03304060940459795,
+   "test": 0.015171062081833157
+  },
+  "transfer": {
+   "prior_rel_gain_bankLin_vs_zero": 0.2624647529845324,
+   "real_rel_gain_bankLin_vs_global_mean": 0.7452276630163768,
+   "real_rel_gain_RevINbankLin_vs_history_mean": 0.163499821825986,
+   "real_rel_gain_OLS_vs_global_mean": 0.9915871648362735,
+   "real_rel_gain_OLS_vs_history_mean": 0.3891584247718113
+  },
+  "normalised_loss_heavy_tail": {
+   "normalised_space_mse_RevINbankLin": 81.25372588076362,
+   "share_from_1pct_smallest_sd": 0.9413914876384368,
+   "median_normalised_loss": 1.7262265936909529
+  },
+  "lag1_corr": {
+   "prior_mixture": 0.41559352548269035,
+   "real_test": 0.982047888964339
+  }
+ },
+ "HUFL": {
+  "n_windows": {
+   "train": 8609,
+   "val": 2849,
+   "test": 2849
+  },
+  "n_constant_history": {
+   "train": 106,
+   "val": 18,
+   "test": 28
+  },
+  "train_mean": 7.937742245659508,
+  "train_sd": 5.812749409143771,
+  "table": {
+   "bankBayes (raw)": {
+    "mse": 1.4706815246995855,
+    "block_se": 0.15718117128454848,
+    "median": 0.46560767682801
+   },
+   "bankLin (raw)": {
+    "mse": 1.887559243336643,
+    "block_se": 0.2515520626684292,
+    "median": 0.7006058097778872
+   },
+   "RevIN+bankBayes": {
+    "mse": 1.7880380458541585,
+    "block_se": 0.23302513772261857,
+    "median": 0.7233849211776906
+   },
+   "RevIN+bankLin": {
+    "mse": 2.2805764126658206,
+    "block_se": 0.318311383361409,
+    "median": 1.1470546650509565
+   },
+   "bankLS (equivariant)": {
+    "mse": 1.5398758256342686,
+    "block_se": 0.19064420463276063,
+    "median": 0.6049009925897115
+   },
+   "OLS raw (train fit)": {
+    "mse": 0.9860674050144054,
+    "block_se": 0.09281869998550751,
+    "median": 0.4010531596867847
+   },
+   "OLS RevIN (train fit)": {
+    "mse": 1.2214121103766795,
+    "block_se": 0.13233108334586433,
+    "median": 0.41588759455077673
+   },
+   "last value": {
+    "mse": 2.4527516937902365,
+    "block_se": 0.33324159760433053,
+    "median": 0.4786503271488049
+   },
+   "history mean": {
+    "mse": 2.372597581120164,
+    "block_se": 0.3260353714914603,
+    "median": 1.2446745330173892
+   },
+   "drift": {
+    "mse": 6.439549591391505,
+    "block_se": 0.9334046660833781,
+    "median": 3.057343924256709
+   },
+   "local AR(1)": {
+    "mse": 246.832266680639,
+    "block_se": 144.05883613312545,
+    "median": 1.0322295463369522
+   },
+   "local AR(2)": {
+    "mse": 71.5600232210531,
+    "block_se": 28.884654042982998,
+    "median": 1.112284488716191
+   },
+   "global mean (0)": {
+    "mse": 1.7236411600657329,
+    "block_se": 0.19193702531192253,
+    "median": 0.7824839377751207
+   },
+   "SN24* (uses lags >16)": {
+    "mse": 0.7513532704297041,
+    "block_se": 0.06770979016586282,
+    "median": 0.17284775342591585
+   }
+  },
+  "paired_RevINbankBayes_minus": {
+   "bankBayes (raw)": {
+    "mean": 0.31735652115457347,
+    "block_se": 0.07991754180423681
+   },
+   "bankLin (raw)": {
+    "mean": -0.0995211974824846,
+    "block_se": 0.03749867261165853
+   },
+   "RevIN+bankLin": {
+    "mean": -0.4925383668116619,
+    "block_se": 0.09010604257658816
+   },
+   "bankLS (equivariant)": {
+    "mean": 0.24816222021988973,
+    "block_se": 0.043669843293131
+   },
+   "OLS raw (train fit)": {
+    "mean": 0.801970640839753,
+    "block_se": 0.1483049499825979
+   },
+   "OLS RevIN (train fit)": {
+    "mean": 0.566625935477479,
+    "block_se": 0.10641532748334495
+   },
+   "last value": {
+    "mean": -0.6647136479360778,
+    "block_se": 0.10459125467359688
+   },
+   "history mean": {
+    "mean": -0.584559535266005,
+    "block_se": 0.09558198186916883
+   },
+   "drift": {
+    "mean": -4.651511545537345,
+    "block_se": 0.7020101400422822
+   },
+   "local AR(1)": {
+    "mean": -245.0442286347848,
+    "block_se": 143.96905415040766
+   },
+   "local AR(2)": {
+    "mean": -69.77198517519894,
+    "block_se": 28.925245395008247
+   },
+   "global mean (0)": {
+    "mean": 0.06439688578842573,
+    "block_se": 0.07578538013563349
+   },
+   "SN24* (uses lags >16)": {
+    "mean": 1.0366847754244546,
+    "block_se": 0.21047879962634297
+   }
+  },
+  "posterior_raw": {
+   "mean": [
+    0.004,
+    0.1261,
+    0.0002,
+    0.0023,
+    0.0048,
+    0.6206,
+    0.242
+   ],
+   "map_freq": [
+    0.0028,
+    0.0888,
+    0.0,
+    0.0007,
+    0.0025,
+    0.6494,
+    0.2559
+   ],
+   "mean_max": 0.8811793481449333,
+   "frac_gt_0p99": 0.1568971568971569,
+   "calibration": 2.1530303261197656
+  },
+  "posterior_revin": {
+   "mean": [
+    0.1205,
+    0.2852,
+    0.0004,
+    0.0026,
+    0.0079,
+    0.5761,
+    0.0072
+   ],
+   "map_freq": [
+    0.1155,
+    0.2755,
+    0.0004,
+    0.0004,
+    0.0088,
+    0.5897,
+    0.0098
+   ],
+   "mean_max": 0.8646671153707459,
+   "frac_gt_0p99": 0.07792207792207792,
+   "calibration": 1.7194377840431834
+  },
+  "certificates_raw": {
+   "bankLin (raw)": {
+    "test_mse_direct": 1.887559243336643,
+    "test_moment_formula": 1.8875592433366435,
+    "identity_Rlin_plus_penalty": 1.8875592433366433,
+    "abs_identity_error": 2.220446049250313e-16,
+    "val_moment_certificate": 1.7362611032445527,
+    "train_moment_certificate": 0.8545329231301313
+   },
+   "RevIN+bankLin": {
+    "test_mse_direct": 2.2805764126658206,
+    "test_moment_formula": 2.2805764126658206,
+    "identity_Rlin_plus_penalty": 2.280576412665821,
+    "abs_identity_error": 4.440892098500626e-16,
+    "val_moment_certificate": 2.185519136873835,
+    "train_moment_certificate": 0.9673652117533571
+   },
+   "OLS raw (train fit)": {
+    "test_mse_direct": 0.9860674050144054,
+    "test_moment_formula": 0.9860674050144047,
+    "identity_Rlin_plus_penalty": 0.9860674050144049,
+    "abs_identity_error": 4.440892098500626e-16,
+    "val_moment_certificate": 0.6422471979192514,
+    "train_moment_certificate": 0.39504378936973206
+   },
+   "last value": {
+    "test_mse_direct": 2.4527516937902365,
+    "test_moment_formula": 2.452751693790236,
+    "identity_Rlin_plus_penalty": 2.4527516937902343,
+    "abs_identity_error": 2.220446049250313e-15,
+    "val_moment_certificate": 2.142164669857412,
+    "train_moment_certificate": 0.9919694737366197
+   },
+   "history mean": {
+    "test_mse_direct": 2.372597581120164,
+    "test_moment_formula": 2.3725975811201634,
+    "identity_Rlin_plus_penalty": 2.3725975811201643,
+    "abs_identity_error": 4.440892098500626e-16,
+    "val_moment_certificate": 2.4634360992766084,
+    "train_moment_certificate": 1.0384683678123863
+   },
+   "global mean (0)": {
+    "test_mse_direct": 1.7236411600657329,
+    "test_moment_formula": 1.7236411600657326,
+    "identity_Rlin_plus_penalty": 1.7236411600657324,
+    "abs_identity_error": 4.440892098500626e-16,
+    "val_moment_certificate": 1.6414559637333137,
+    "train_moment_certificate": 1.0028692191965387
+   }
+  },
+  "Rlin_real_moments": {
+   "train": 0.3950437893697311,
+   "val": 0.5691300064652769,
+   "test": 0.8558063816363305
+  },
+  "transfer": {
+   "prior_rel_gain_bankLin_vs_zero": 0.2624647529845324,
+   "real_rel_gain_bankLin_vs_global_mean": -0.09509988915828571,
+   "real_rel_gain_RevINbankLin_vs_history_mean": 0.038784987891160916,
+   "real_rel_gain_OLS_vs_global_mean": 0.42791607217316585,
+   "real_rel_gain_OLS_vs_history_mean": 0.584393319431415
+  },
+  "normalised_loss_heavy_tail": {
+   "normalised_space_mse_RevINbankLin": 218.74550583986033,
+   "share_from_1pct_smallest_sd": 0.9363328882872969,
+   "median_normalised_loss": 1.1274838171817492
+  },
+  "lag1_corr": {
+   "prior_mixture": 0.41559352548269035,
+   "real_test": 0.9027083583675258
+  }
+ },
+ "LULL": {
+  "n_windows": {
+   "train": 8609,
+   "val": 2849,
+   "test": 2849
+  },
+  "n_constant_history": {
+   "train": 109,
+   "val": 144,
+   "test": 27
+  },
+  "train_mean": 0.7884531235540096,
+  "train_sd": 0.6302366362251923,
+  "table": {
+   "bankBayes (raw)": {
+    "mse": 0.21549378869194355,
+    "block_se": 0.02133242564808003,
+    "median": 0.1287402483558638
+   },
+   "bankLin (raw)": {
+    "mse": 0.1636886051180522,
+    "block_se": 0.013105920014929528,
+    "median": 0.11917804334426173
+   },
+   "RevIN+bankBayes": {
+    "mse": 0.12278050024788228,
+    "block_se": 0.014709799011803993,
+    "median": 0.07905688320346171
+   },
+   "RevIN+bankLin": {
+    "mse": 0.1363478376639043,
+    "block_se": 0.016585451526543057,
+    "median": 0.09033262131270411
+   },
+   "bankLS (equivariant)": {
+    "mse": 0.12254989826238426,
+    "block_se": 0.013540333577951324,
+    "median": 0.07764961348796269
+   },
+   "OLS raw (train fit)": {
+    "mse": 0.10987741587929507,
+    "block_se": 0.01253015034576879,
+    "median": 0.0686876071955148
+   },
+   "OLS RevIN (train fit)": {
+    "mse": 0.10927588444455771,
+    "block_se": 0.013125357253601996,
+    "median": 0.06826153076195754
+   },
+   "last value": {
+    "mse": 0.15348568131138043,
+    "block_se": 0.01694633716776152,
+    "median": 0.08703022549634667
+   },
+   "history mean": {
+    "mse": 0.14462415305020798,
+    "block_se": 0.01888104916521693,
+    "median": 0.09324535166018585
+   },
+   "drift": {
+    "mse": 0.3268862074506287,
+    "block_se": 0.04587514942175989,
+    "median": 0.17361073986179446
+   },
+   "local AR(1)": {
+    "mse": 46.93816371190339,
+    "block_se": 49.22870778827206,
+    "median": 0.0921572286610706
+   },
+   "local AR(2)": {
+    "mse": 2541.8148964217494,
+    "block_se": 2692.2015378617875,
+    "median": 0.1010184462965808
+   },
+   "global mean (0)": {
+    "mse": 0.31156659823462407,
+    "block_se": 0.03277661327619066,
+    "median": 0.2482014522517711
+   },
+   "SN24* (uses lags >16)": {
+    "mse": 0.1739886600727385,
+    "block_se": 0.02412519042166756,
+    "median": 0.09354713808779293
+   }
+  },
+  "paired_RevINbankBayes_minus": {
+   "bankBayes (raw)": {
+    "mean": -0.09271328844406128,
+    "block_se": 0.010660850010146631
+   },
+   "bankLin (raw)": {
+    "mean": -0.04090810487016989,
+    "block_se": 0.010109154808958772
+   },
+   "RevIN+bankLin": {
+    "mean": -0.013567337416022,
+    "block_se": 0.0027631444786748137
+   },
+   "bankLS (equivariant)": {
+    "mean": 0.00023060198549804716,
+    "block_se": 0.0027228305369657604
+   },
+   "OLS raw (train fit)": {
+    "mean": 0.012903084368587215,
+    "block_se": 0.003715383106127164
+   },
+   "OLS RevIN (train fit)": {
+    "mean": 0.013504615803324582,
+    "block_se": 0.004062567741456622
+   },
+   "last value": {
+    "mean": -0.03070518106349817,
+    "block_se": 0.003859027724783702
+   },
+   "history mean": {
+    "mean": -0.02184365280232568,
+    "block_se": 0.005396931595484013
+   },
+   "drift": {
+    "mean": -0.20410570720274643,
+    "block_se": 0.03285021651583951
+   },
+   "local AR(1)": {
+    "mean": -46.8153832116555,
+    "block_se": 49.22897182118496
+   },
+   "local AR(2)": {
+    "mean": -2541.6921159215008,
+    "block_se": 2692.2018172256808
+   },
+   "global mean (0)": {
+    "mean": -0.18878609798674179,
+    "block_se": 0.03592538597900177
+   },
+   "SN24* (uses lags >16)": {
+    "mean": -0.0512081598248562,
+    "block_se": 0.013658564689461581
+   }
+  },
+  "posterior_raw": {
+   "mean": [
+    0.0,
+    0.0176,
+    0.0001,
+    0.008,
+    0.0073,
+    0.1247,
+    0.8423
+   ],
+   "map_freq": [
+    0.0,
+    0.0077,
+    0.0,
+    0.0004,
+    0.0035,
+    0.0874,
+    0.901
+   ],
+   "mean_max": 0.8942083194457427,
+   "frac_gt_0p99": 0.17093717093717092,
+   "calibration": 0.8218759121300908
+  },
+  "posterior_revin": {
+   "mean": [
+    0.3911,
+    0.3998,
+    0.0045,
+    0.0024,
+    0.0058,
+    0.1894,
+    0.007
+   ],
+   "map_freq": [
+    0.3808,
+    0.4121,
+    0.0046,
+    0.0,
+    0.006,
+    0.1871,
+    0.0095
+   ],
+   "mean_max": 0.8467996897757579,
+   "frac_gt_0p99": 0.18357318357318358,
+   "calibration": 1.6824965574548305
+  },
+  "certificates_raw": {
+   "bankLin (raw)": {
+    "test_mse_direct": 0.1636886051180522,
+    "test_moment_formula": 0.16368860511805125,
+    "identity_Rlin_plus_penalty": 0.16368860511805108,
+    "abs_identity_error": 1.1102230246251565e-15,
+    "val_moment_certificate": 0.5044340288712936,
+    "train_moment_certificate": 0.35976101149326606
+   },
+   "RevIN+bankLin": {
+    "test_mse_direct": 0.1363478376639043,
+    "test_moment_formula": 0.13634783766390435,
+    "identity_Rlin_plus_penalty": 0.13634783766390382,
+    "abs_identity_error": 4.718447854656915e-16,
+    "val_moment_certificate": 0.21649393047815063,
+    "train_moment_certificate": 0.18823952163981256
+   },
+   "OLS raw (train fit)": {
+    "test_mse_direct": 0.10987741587929507,
+    "test_moment_formula": 0.10987741587929511,
+    "identity_Rlin_plus_penalty": 0.1098774158792946,
+    "abs_identity_error": 4.718447854656915e-16,
+    "val_moment_certificate": 0.1751638829865866,
+    "train_moment_certificate": 0.1553966812936516
+   },
+   "last value": {
+    "test_mse_direct": 0.15348568131138043,
+    "test_moment_formula": 0.1534856813113807,
+    "identity_Rlin_plus_penalty": 0.15348568131137982,
+    "abs_identity_error": 6.106226635438361e-16,
+    "val_moment_certificate": 0.1968802980173832,
+    "train_moment_certificate": 0.19712658747387435
+   },
+   "history mean": {
+    "test_mse_direct": 0.14462415305020798,
+    "test_moment_formula": 0.144624153050208,
+    "identity_Rlin_plus_penalty": 0.14462415305020765,
+    "abs_identity_error": 3.3306690738754696e-16,
+    "val_moment_certificate": 0.25192689250396944,
+    "train_moment_certificate": 0.21063440360070365
+   },
+   "global mean (0)": {
+    "test_mse_direct": 0.31156659823462407,
+    "test_moment_formula": 0.3115665982346202,
+    "identity_Rlin_plus_penalty": 0.3115665982346205,
+    "abs_identity_error": 3.552713678800501e-15,
+    "val_moment_certificate": 1.5600797354468736,
+    "train_moment_certificate": 0.9973818052986264
+   }
+  },
+  "Rlin_real_moments": {
+   "train": 0.15539668129364823,
+   "val": 0.1699656557189894,
+   "test": 0.1026896579696169
+  },
+  "transfer": {
+   "prior_rel_gain_bankLin_vs_zero": 0.2624647529845324,
+   "real_rel_gain_bankLin_vs_global_mean": 0.47462723525072126,
+   "real_rel_gain_RevINbankLin_vs_history_mean": 0.057226370642464275,
+   "real_rel_gain_OLS_vs_global_mean": 0.6473389108400115,
+   "real_rel_gain_OLS_vs_history_mean": 0.24025542371785003
+  },
+  "normalised_loss_heavy_tail": {
+   "normalised_space_mse_RevINbankLin": 278.74579629892554,
+   "share_from_1pct_smallest_sd": 0.9906651310918331,
+   "median_normalised_loss": 1.50912099350065
+  },
+  "lag1_corr": {
+   "prior_mixture": 0.41559352548269035,
+   "real_test": 0.865056597922155
+  }
+ }
+}

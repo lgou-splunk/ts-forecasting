@@ -1,0 +1,55 @@
+
+=== family ar ===
+ L     R_ref      id_cost   J       s_mean    | K1%unif [2SE band]  theory quantF | K1%jeff | K0.1%unif K0.1%jeff | K1%forecastable(unif/jeff) | K_KL0.01 unif/jeff
+   16 1.02285 0.01521     12.3     1.512 |   4.17 [4.07,4.26]   4.86   6.67 |   3.13 |    9.97    5.18 |   10.88/   5.43 |    8.14/   5.01
+   64 1.01305 0.00390     25.2     1.512 |   5.08 [4.90,5.25]   5.85   6.70 |   3.86 |   12.81    7.45 |   13.47/   7.68 |   17.77/   9.12
+  256 1.01054 0.00100     50.7     1.512 |   5.67 [5.37,5.96]   6.41   6.71 |   4.33 |   16.22   10.85 |   16.90/  11.22 |   37.93/  17.43
+ 1024 1.00719 0.00026    101.6     1.512 |   6.18 [5.78,6.56]   6.63   6.72 |   4.51 |   18.88   13.10 |   19.61/  13.54 |   75.27/  34.50
+ exponents (log K vs log L, all L):
+   uniform:1pct_R                           slope_all=0.093 slope_last2=0.062
+   uniform:0.3pct_R                         slope_all=0.125 slope_last2=0.072
+   uniform:0.1pct_R                         slope_all=0.155 slope_last2=0.110
+   uniform:1pct_forecastable                slope_all=0.144 slope_last2=0.107
+   uniform:10pct_idcost                     slope_all=0.496 slope_last2=0.515
+   uniform:historyKL_0.01                   slope_all=0.536 slope_last2=0.494
+   uniform:historyKL_0.1                    slope_all=0.582 slope_last2=0.531
+   jeffreys:1pct_R                          slope_all=0.088 slope_last2=0.029
+   jeffreys:0.3pct_R                        slope_all=0.155 slope_last2=0.063
+   jeffreys:0.1pct_R                        slope_all=0.228 slope_last2=0.136
+   jeffreys:1pct_forecastable               slope_all=0.225 slope_last2=0.135
+   jeffreys:10pct_idcost                    slope_all=0.475 slope_last2=0.496
+   jeffreys:historyKL_0.01                  slope_all=0.464 slope_last2=0.493
+   jeffreys:historyKL_0.1                   slope_all=0.504 slope_last2=0.502
+   sensitivity:1pct_R                       slope_all=0.089 slope_last2=0.030
+   sensitivity:0.3pct_R                     slope_all=0.149 slope_last2=0.054
+   sensitivity:0.1pct_R                     slope_all=0.220 slope_last2=0.150
+   sensitivity:1pct_forecastable            slope_all=0.216 slope_last2=0.146
+   sensitivity:10pct_idcost                 slope_all=0.470 slope_last2=0.496
+   sensitivity:historyKL_0.01               slope_all=0.465 slope_last2=0.478
+   sensitivity:historyKL_0.1                slope_all=0.503 slope_last2=0.501
+   jeffreys_volume                          slope_all=0.508
+   sensitivity_mean                         slope_all=-0.000
+
+=== family sin ===
+ L     R_ref      id_cost   J       s_mean    | K1%unif [2SE band]  theory quantF | K1%jeff | K0.1%unif K0.1%jeff | K1%forecastable(unif/jeff) | K_KL0.01 unif/jeff
+   16 0.15370 0.04125     72.2      5861 |  38.58 [38.28,38.88]  37.56 112.74 |  38.65 |   55.17   55.30 |   25.99/  26.01 |   34.92/  34.75
+   64 0.10911 0.00599    586.1 5.134e+04 | 214.85 [212.99,217.07] 215.54 396.04 | 214.89 |  339.31  340.24 |  108.95/ 108.89 |  276.33/ 275.33
+  256 0.10204 0.00126   4696.7  6.88e+05 | 1136.86 [1112.79,1157.63] 1125.13 1499.22 | 1136.79 | 2072.56 2072.87 |  455.93/ 455.46 | 2231.91/2235.18
+ 1024 0.10050 0.00030  37586.0 1.051e+07 | 5426.41 [5246.67,5569.04] 5289.90 5904.70 |    nan | 12092.57     nan | 1856.39/    nan | 18005.66/    nan
+ exponents (log K vs log L, all L):
+   uniform:1pct_R                           slope_all=1.191 slope_last2=1.127
+   uniform:0.3pct_R                         slope_all=1.249 slope_last2=1.205
+   uniform:0.1pct_R                         slope_all=1.297 slope_last2=1.272
+   uniform:1pct_forecastable                slope_all=1.027 slope_last2=1.013
+   uniform:10pct_idcost                     slope_all=1.498 slope_last2=1.512
+   uniform:historyKL_0.01                   slope_all=1.502 slope_last2=1.506
+   uniform:historyKL_0.1                    slope_all=1.502 slope_last2=1.534
+   jeffreys:1pct_R                          slope_all=1.220 slope_last2=nan
+   jeffreys:0.3pct_R                        slope_all=1.270 slope_last2=nan
+   jeffreys:0.1pct_R                        slope_all=1.307 slope_last2=nan
+   jeffreys:1pct_forecastable               slope_all=1.033 slope_last2=nan
+   jeffreys:10pct_idcost                    slope_all=1.492 slope_last2=nan
+   jeffreys:historyKL_0.01                  slope_all=1.502 slope_last2=nan
+   jeffreys:historyKL_0.1                   slope_all=1.490 slope_last2=nan
+   jeffreys_volume                          slope_all=1.504
+   sensitivity_mean                         slope_all=1.809

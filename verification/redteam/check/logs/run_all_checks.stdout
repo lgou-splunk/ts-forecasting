@@ -1,0 +1,165 @@
+case                 class                bank   bestNaive(sel)   bank - bestNaive      z |    bank - SNtrue      z |  student - bestN      z
+in-bank white        in-bank            1.1162     zero  1.1066    +0.0095±0.0007   14.2 |                -        |   +0.0159±0.0008   19.5
+AR(0.5)              out                1.1249     zero  1.1044    +0.0206±0.0022    9.3 |                -        |   +0.0257±0.0023   11.1
+AR(0.95)             out                0.6075     last  0.6046    +0.0029±0.0047    0.6 |                -        |   -0.0007±0.0046   -0.1
+RW q=0.1             out                1.3119     last  0.6525    +0.6594±0.0113   58.2 |                -        |   +0.6272±0.0111   56.6
+RW q=1               out                9.7475     last  4.7198    +5.0278±0.0791   63.6 |                -        |   +5.1434±0.0803   64.0
+periodic P=7         out                0.3038      AR3  0.2721    +0.0317±0.0021   14.9 |   +0.1042±0.0016   65.5 |   +0.0265±0.0021   12.6
+periodic P=12        out                1.0327      AR3  0.3915    +0.6412±0.0073   87.8 |   +0.8337±0.0069  121.1 |   +0.6298±0.0072   87.1
+chirp 8->7           out                0.3738      AR3  0.3142    +0.0596±0.0024   25.1 |   +0.0969±0.0022   44.3 |   +0.0576±0.0024   24.3
+trend slope x10      out                0.5756    drift  0.1497    +0.4259±0.0071   59.8 |                -        |   +0.4519±0.0074   60.8
+trend+season         out                0.6156      SN8  0.2577    +0.3579±0.0047   76.7 |                -        |   +0.3611±0.0046   79.0
+random level + AR+   out                2.7605     last  1.1729    +1.5876±0.0244   65.0 |                -        |   +1.5133±0.0238   63.6
+mult. seasonal       out                0.5240      SN8  0.4853    +0.0387±0.0014   27.1 |                -        |   +0.0417±0.0015   27.8
+level shift          out                1.9128     last  0.9767    +0.9360±0.0163   57.5 |                -        |   +0.9315±0.0162   57.5
+logistic map         out                1.1041     zero  1.0991    +0.0050±0.0004   11.4 |                -        |   +0.0114±0.0006   18.0
+AR+ x5               rescaled in-bank  23.4503     zero 27.6836    -4.2333±0.1078  -39.3 |                -        |   -4.1628±0.1085  -38.4
+periodic x5          rescaled in-bank   8.7669      SN8  4.9954    +3.7716±0.0493   76.5 |                -        |   +3.8139±0.0514   74.2
+RBF x5               rescaled in-bank  24.0002     zero 27.7159    -3.7157±0.1165  -31.9 |                -        |   -3.7536±0.1163  -32.3
+
+bank worse than best NON-ORACLE naive (z>5): 14/17 -> ['in-bank white', 'AR(0.5)', 'RW q=0.1', 'RW q=1', 'periodic P=7', 'periodic P=12', 'chirp 8->7', 'trend slope x10', 'trend+season', 'random level + AR+', 'mult. seasonal', 'level shift', 'logistic map', 'periodic x5']
+bank worse than best naive incl. SNtrue (z>5): 14/17
+bank better than best non-oracle naive (z<-5): 2 -> ['AR+ x5', 'RBF x5']
+student worse than best non-oracle naive (z>5): 14/17 -> ['in-bank white', 'AR(0.5)', 'RW q=0.1', 'RW q=1', 'periodic P=7', 'periodic P=12', 'chirp 8->7', 'trend slope x10', 'trend+season', 'random level + AR+', 'mult. seasonal', 'level shift', 'logistic map', 'periodic x5']
+relative size of the loss, (bank - bestNaive)/bestNaive:
+   in-bank white          +0.9%  [zero]  class=in-bank
+   AR(0.5)                +1.9%  [zero]  class=out
+   RW q=0.1             +101.1%  [last]  class=out
+   RW q=1               +106.5%  [last]  class=out
+   periodic P=7          +11.7%  [AR3]  class=out
+   periodic P=12        +163.8%  [AR3]  class=out
+   chirp 8->7            +19.0%  [AR3]  class=out
+   trend slope x10      +284.6%  [drift]  class=out
+   trend+season         +138.9%  [SN8]  class=out
+   random level + AR+   +135.3%  [last]  class=out
+   mult. seasonal         +8.0%  [SN8]  class=out
+   level shift           +95.8%  [last]  class=out
+   logistic map           +0.5%  [zero]  class=out
+   periodic x5           +75.5%  [SN8]  class=rescaled in-bank
+bank minus its own best-linear predictor (z>5 => 'reversal' under Q):
+   trend+season         +0.3368±0.0041
+   periodic x5          +3.3312±0.0516
+
+B3.3 check: more lags in a per-window (finite-sample) AR fit, paired over the same windows
+   in-bank white        AR2-AR1 +0.1116±0.0568   AR3-AR2 +0.7088±0.3897
+   AR(0.5)              AR2-AR1 +0.3896±0.1836   AR3-AR2 +0.9080±0.2920
+   AR+ x5               AR2-AR1 +7.4620±2.5088   AR3-AR2 +50.7315±18.2050
+   trend+season         AR2-AR1 -0.2250±0.0036   AR3-AR2 -0.1001±0.0072
+
+c02_misspec_indep            status   0  wall     5.9 s  cpu    11.1 s  peakRSS    208 MB  load 1.09
+   fam   val | R_oracle  R_zero          R_bank |         capture |   bank - best non-oracle naive |      bank - SNtrue
+    AR  0.85 |   0.8219  1.1000   0.8458±0.0052 |   0.939±0.018 |  -0.2612±0.0051 z= -51.2 [zero ] | 
+    AR -0.85 |   0.8219  1.1000   0.8274±0.0052 |   1.002±0.019 |  -0.2174±0.0338 z=  -6.4 [AR1  ] | 
+period  8.00 |   0.1123  1.1000   0.1283±0.0006 |   0.983±0.007 |  -0.0713±0.0006 z=-112.1 [SN8  ] |  -0.0713±0.0006 z=-112.1
+   RBF  3.00 |   0.8194  1.1000   0.8618±0.0063 |   0.821±0.017 |  -0.2305±0.0049 z= -47.2 [zero ] | 
+    AR  0.50 |   1.0620  1.1000   1.1235±0.0049 |  -0.687±0.059 |  +0.0261±0.0022 z=  11.7 [zero ] | 
+    AR -0.50 |   1.0620  1.1000   1.1169±0.0050 |  -0.528±0.054 |  +0.0201±0.0021 z=   9.7 [zero ] | 
+period  7.00 |   0.1125  1.1000   0.3027±0.0016 |   0.811±0.007 |  +0.0263±0.0028 z=   9.4 [AR3  ] |  +0.1033±0.0016 z= 65.1
+period  9.00 |   0.1125  1.1000   0.2582±0.0013 |   0.856±0.007 |  -0.0807±0.0224 z=  -3.6 [AR3  ] |  +0.0583±0.0013 z= 45.2
+period 12.00 |   0.1128  1.1000   1.0427±0.0068 |   0.060±0.004 |  +0.6548±0.0067 z=  98.3 [AR3  ] |  +0.8422±0.0069 z=122.8
+period 16.00 |   0.1123  1.1000   0.8837±0.0061 |   0.215±0.004 |  -0.1096±0.0394 z=  -2.8 [AR3  ] |  +0.6828±0.0061 z=111.8
+   RBF  8.00 |   0.3744  1.1000   0.6091±0.0050 |   0.679±0.010 |  +0.0558±0.0050 z=  11.1 [last ] | 
+   RBF 12.00 |   0.2506  1.1000   0.4211±0.0037 |   0.783±0.010 |  +0.0556±0.0035 z=  15.8 [last ] | 
+period  3.00 |   0.1125  1.1000   1.1181±0.0071 |  -0.025±0.000 |  +0.8464±0.0096 z=  88.0 [AR3  ] |  +0.9184±0.0072 z=128.0
+period  4.00 |   0.1123  1.1000   1.1116±0.0072 |  -0.009±0.000 |  +0.9116±0.0073 z= 125.7 [SN8  ] |  +0.9124±0.0073 z=125.7
+period  5.00 |   0.1124  1.1000   1.1232±0.0071 |  -0.022±0.000 |  +0.8614±0.0086 z=  99.7 [AR3  ] |  +0.9233±0.0072 z=129.1
+period  6.00 |   0.1125  1.1000   1.3223±0.0074 |  -0.240±0.003 |  +1.0528±0.0128 z=  82.4 [AR3  ] |  +1.1221±0.0074 z=151.8
+period 10.00 |   0.1125  1.1000   0.5710±0.0037 |   0.530±0.005 |  +0.2109±0.0063 z=  33.6 [AR3  ] |  +0.3724±0.0037 z=101.5
+period 14.00 |   0.1125  1.1000   0.9572±0.0065 |   0.164±0.004 |  +0.4403±0.0079 z=  55.6 [AR3  ] |  +0.7573±0.0065 z=116.1
+
+c03_sweep_spotcheck          status   0  wall     3.7 s  cpu     7.2 s  peakRSS    136 MB  load 1.09
+(a) exact quantities
+  Occam term -1/2 log|C_j| minus white's: white -0.00, AR+ +6.98, AR- +6.98, per8 +14.79, locper +12.18, RBF3 +10.66, trend +15.91
+  AR+ windows x1.0: E[l_white - l_AR+] = -6.979, SD = 5.17
+  AR+ windows x5.0: E[l_white - l_AR+] = -6.979, SD = 129.22
+
+(b) Monte Carlo, pooled over the 7 mechanisms (N=10000 each)
+  c=0.2: MAP acc 0.247 | mean max w 0.776 | confidently wrong 0.007 | realised/predicted var 0.26 | white: bank vs zero +0.2513±0.0052 (normalised) = +23.0%, w_trend 0.70, w_per8 0.25
+  c=0.5: MAP acc 0.510 | mean max w 0.806 | confidently wrong 0.003 | realised/predicted var 0.46 | white: bank vs zero +0.1766±0.0043 (normalised) = +16.0%, w_trend 0.13, w_per8 0.07
+  c=1.0: MAP acc 0.861 | mean max w 0.862 | confidently wrong 0.001 | realised/predicted var 1.00 | white: bank vs zero +0.0102±0.0009 (normalised) = +0.9%, w_trend 0.00, w_per8 0.00
+  c=5.0: MAP acc 0.350 | mean max w 0.992 | confidently wrong 0.614 | realised/predicted var 20.20 | white: bank vs zero +0.0000±0.0000 (normalised) = +0.0%, w_trend 0.00, w_per8 0.00
+
+c04_scale_spotcheck          status   0  wall     1.7 s  cpu     3.3 s  peakRSS    104 MB  load 1.24
+(a) quadrature vs closed forms (3 windows; max abs difference over the 8 horizons)
+   |MRE_quad - tilted closed form| = 2.52e-06 ; |postmean_quad - P3 closed form| = 3.56e-05 ; the two rules differ by 1.152e-01
+   |MRE_quad - tilted closed form| = 9.77e-12 ; |postmean_quad - P3 closed form| = 3.21e-10 ; the two rules differ by 4.757e-03
+   |MRE_quad - tilted closed form| = 2.89e-12 ; |postmean_quad - P3 closed form| = 1.00e-10 ; the two rules differ by 2.938e-04
+
+(b) Monte Carlo with random level/scale (P3 design), normalised loss, 4 x 50000 windows
+   posterior-mean rule (P3, exponent (L-1)/2): 0.70568±0.00185
+   1/Q-tilted rule (exponent (L+1)/2)        : 0.69590±0.00178
+   paired tilted - P3 = -0.00977 ± 0.00029  (z = -34.1)
+
+(c) RevIN representation of the tilted rule: yhat(x) = xbar + sd(x) * yhat(x_norm)
+   max |tilted(x) - [xbar + sd * tilted(x_norm)]| = 1.9e-12
+
+c05_mre_check                status   0  wall     5.7 s  cpu     7.6 s  peakRSS    515 MB  load 1.31
+(a) scale twins: exact TV and Bayes ID accuracy (equal priors)
+   c=1.25: TV = 0.4672   ID accuracy = 0.7336
+   c=1.50: TV = 0.7415   ID accuracy = 0.8707
+   c=2.00: TV = 0.9446   ID accuracy = 0.9723
+   c=3.00: TV = 0.9971   ID accuracy = 0.9986
+
+(b) AR+: E||Ax||^2/M = tr(B C^-1 B')/M = 0.278114; tr(S)/M = 0.821886; IC(rho=-1) = (1-rho)^2 * that / 4 = 0.278114
+
+(c) B3.2 construction: max|B_bar| = 0.0e+00; R_lin = R_0 = 1.7600; R_oracle = 1.3150; R_Bayes (MC) = 1.3429±0.0040; Bayes - zero = -0.4136±0.0034; MAP acc = 0.982
+
+(d) prior: R_0 = 1.049333, R_lin = 0.773920, certified best-linear gain = 26.2465%; doc's trained-linear gain = 26.1809%
+
+(e) entries of A_k 1 over the bank: min -0.962, max +1.152; per mechanism:
+     white  min +0.000 max +0.000
+     AR+    min +0.261 max +0.813
+     AR-    min -0.546 max +0.464
+     per8   min -0.000 max +0.000
+     locper min -0.962 max +1.152
+     RBF3   min +0.021 max +0.814
+     trend  min +0.943 max +0.964
+
+(f) trend prior restricted to t=-15..8: max|Sigma_L32 - Sigma_L16| = 0.3063; slope variance per step^2: L=16 0.00178 vs L=32 0.00042
+
+(g) B3.3: best-linear population risk with 2 lags 0.9281 vs 16 lags 0.7739 (more info helps); OLS fitted on n=40: exact risk 2 lags 1.0234, 16 lags 1.5681; paired (16 - 2) = +0.5447±0.0113 over 400 training sets
+
+(h) weights-only mismatch (true pi white-heavy 0.4): MC excess +0.0009±0.0001; E||m_P-m_Q||^2/M = 0.0009±0.0000 <= local chi2 bound 0.0011 <= global bound 0.145 (Delta=1.39)
+
+c06_exact_checks             status   0  wall     2.1 s  cpu     3.2 s  peakRSS    297 MB  load 1.31
+ETTh1 sha256 f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066  (expected f18de3ad...e066: True)
+
+=== OT: 2849 test windows, 16 weekly blocks ===
+  test MSE: OLS 0.0161, LS postmean 0.0174, LS tilted 0.0175, last 0.0176, RevIN+bankBayes 0.0194, RevIN+bankLin 0.0221, hist mean 0.0264, bankBayes 0.0383, SN24 (reads lags 17-24) 0.0460, AR1 0.3504, bankLin 0.4889, AR2 0.6157, global mean 1.9190
+  [1] bankLin vs global mean: +74.52%
+  [2] OLS - best bank variant [LS postmean] = -0.0013 ± 0.0005 (block SE, 16 blocks; t = -2.61, df = 15) -> relative +7.4%
+  [3] SD floor 0.001: normalised loss mean    81.25, median 1.73, share from 1% smallest-sd windows 94.1%; excluding the 27 exactly-constant histories: mean 4.81
+  [3] SD floor 0.01: normalised loss mean     5.53, median 1.73, share from 1% smallest-sd windows 10.6%; excluding the 27 exactly-constant histories: mean 4.81
+  [4] B3.3: AR1 0.3504, AR2 0.6157; paired AR2 - AR1 = +0.2653 ± 0.2466 (block SE); medians 0.0107 / 0.0115
+  [5] RevIN+bankBayes - last: +0.00186; iid SE 0.00039; block SE 0.00086 (ratio 2.2); level SE ratio for 'last': 3.3
+  [6] VAL-moment certificate / test MSE: OLS 2.08, global mean 0.17
+
+=== HUFL: 2849 test windows, 16 weekly blocks ===
+  test MSE: SN24 (reads lags 17-24) 0.7514, OLS 0.9861, bankBayes 1.4707, LS tilted 1.5347, LS postmean 1.5399, global mean 1.7236, RevIN+bankBayes 1.7880, bankLin 1.8876, RevIN+bankLin 2.2806, hist mean 2.3726, last 2.4528, AR2 71.5601, AR1 246.8323
+  [1] bankLin vs global mean: -9.51%
+  [2] OLS - best bank variant [bankBayes] = -0.4846 ± 0.0722 (block SE, 16 blocks; t = -6.71, df = 15) -> relative +33.0%
+  [3] SD floor 0.001: normalised loss mean   218.75, median 1.13, share from 1% smallest-sd windows 93.6%; excluding the 28 exactly-constant histories: mean 14.07
+  [3] SD floor 0.01: normalised loss mean    15.98, median 1.13, share from 1% smallest-sd windows 9.7%; excluding the 28 exactly-constant histories: mean 14.07
+  [4] B3.3: AR1 246.8323, AR2 71.5601; paired AR2 - AR1 = -175.2723 ± 134.8896 (block SE); medians 1.0322 / 1.1123
+  [5] RevIN+bankBayes - last: -0.66471; iid SE 0.05307; block SE 0.10459 (ratio 2.0); level SE ratio for 'last': 4.6
+  [6] VAL-moment certificate / test MSE: OLS 0.65, global mean 0.95
+
+=== LULL: 2849 test windows, 16 weekly blocks ===
+  test MSE: OLS 0.1099, LS tilted 0.1173, LS postmean 0.1225, RevIN+bankBayes 0.1228, RevIN+bankLin 0.1363, hist mean 0.1446, last 0.1535, bankLin 0.1637, SN24 (reads lags 17-24) 0.1740, bankBayes 0.2155, global mean 0.3116, AR1 46.9424, AR2 2541.6324
+  [1] bankLin vs global mean: +47.46%
+  [2] OLS - best bank variant [LS tilted] = -0.0074 ± 0.0025 (block SE, 16 blocks; t = -2.93, df = 15) -> relative +6.3%
+  [3] SD floor 0.001: normalised loss mean   278.75, median 1.51, share from 1% smallest-sd windows 99.1%; excluding the 27 exactly-constant histories: mean 2.63
+  [3] SD floor 0.01: normalised loss mean     5.36, median 1.51, share from 1% smallest-sd windows 51.5%; excluding the 27 exactly-constant histories: mean 2.63
+  [4] B3.3: AR1 46.9424, AR2 2541.6324; paired AR2 - AR1 = +2494.6900 ± 2642.7752 (block SE); medians 0.0922 / 0.1010
+  [5] RevIN+bankBayes - last: -0.03071; iid SE 0.00296; block SE 0.00386 (ratio 1.3); level SE ratio for 'last': 4.1
+  [6] VAL-moment certificate / test MSE: OLS 1.59, global mean 5.01
+
+c07_etth1_indep              status   0  wall     0.7 s  cpu     1.2 s  peakRSS     92 MB  load 1.44
+AR+   nu=0.10 | oracle 0.8246 bank 0.8489±0.0052 zero 1.0962 last 1.1775 | bank - oracle +0.0243±0.0014 (+3%) | mean w(true) 0.668
+AR+   nu=1.00 | oracle 1.8174 bank 1.9547±0.0089 zero 2.0067 last 2.9740 | bank - oracle +0.1373±0.0041 (+8%) | mean w(true) 0.167
+per8  nu=0.10 | oracle 0.1122 bank 0.1290±0.0006 zero 1.1113 last 2.2233 | bank - oracle +0.0168±0.0004 (+15%) | mean w(true) 0.770
+per8  nu=0.30 | oracle 0.3365 bank 0.5791±0.0030 zero 1.3024 last 2.6085 | bank - oracle +0.2427±0.0028 (+72%) | mean w(true) 0.305
+per8  nu=1.00 | oracle 1.1164 bank 1.9239±0.0086 zero 2.0070 last 3.9931 | bank - oracle +0.8075±0.0077 (+72%) | mean w(true) 0.010
+
+c08_snr_mismatch             status   0  wall     1.0 s  cpu     1.7 s  peakRSS    123 MB  load 1.44
+done; see logs/ and results/

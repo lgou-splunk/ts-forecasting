@@ -1,0 +1,5 @@
+/home/user/ts-forecasting/verification/code_stats/check/yw_crosscheck.py:24: FutureWarning: yule_walker currently returns a plain tuple whose length depends on the inv argument. In release 0.16 or after July 2028, whichever is later, the default behavior will switch to returning a YuleWalkerResult NamedTuple. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.
+  sm = np.array([yule_walker(x, order=p, method="mle", demean=False)[0] for x in X])
+max|phi_levinson - phi_statsmodels|, max|phi - toeplitz solve|, max companion root modulus: {1: (0.0, 0.0, 0.9250891386282752), 2: (1.3322676295501878e-15, 2.220446049250313e-16, 0.9478931294254633), 3: (1.8596235662471372e-15, 8.881784197001252e-16, 0.9545294572926137), 4: (1.9984014443252818e-15, 2.1094237467877974e-15, 0.9541484343253505), 6: (4.9960036108132044e-15, 5.6066262743570405e-15, 0.9649007325953884)}
+explicit 3-lag forecast: [-1.384505 -1.382132 -0.44183   0.486389  0.977113  0.776284  0.177409
+ -0.405654]

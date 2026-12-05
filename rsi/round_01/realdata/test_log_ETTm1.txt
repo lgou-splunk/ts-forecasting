@@ -1,0 +1,6 @@
+/home/user/ts-forecasting/rsi/round_01/realdata/rd_test.py:234: RuntimeWarning: Mean of empty slice
+  ls_tau = np.nanmean(ls, axis=1)
+[  315.9s] ETTm1 test MSE {'a_last_value': 0.2152, 'b_history_mean': 0.5512, 'c_drift': 0.2968, 'd_ols[int]': 0.2113, 'd_ols[noint]': 0.2113, 'd2_mlp(32, 32)': 0.1995, 'd2_mlp(128, 128)': 0.198, 'e2_revin_proto_student': 0.4025, 'd3_ols_series': 0.1955, 'e_revin_proto_bayes': 0.3927, 'f_haar_proto_uniform': 0.3576, 'g_haar_proto_EB': 0.3581, 'h0_lib_uniform': 0.2254, 'hA_lib_EB_dataset': 0.212, 'hB_lib_EB_series': 0.2128, 'hC_lib_EB_global': 0.2205, 'hD4_lib_top4_EB': 0.2126, 'hD8_lib_top8_EB': 0.2158, 'hD12_lib_top12_EB': 0.212, 'hD16_lib_top16_EB': 0.212, 'i_learned_iK1': 0.2047, 'i_learned_iK2': 0.2018, 'i_learned_iK4': 0.1983, 'i_learned_iK8': 0.1999, 'i_learned_iK1series': 0.1946, 'i_learned_iK2series': 0.195, 'i_learned_iK4series': 0.1996}
+/home/user/ts-forecasting/rsi/round_01/realdata/rd_test.py:234: RuntimeWarning: Mean of empty slice
+  ls_tau = np.nanmean(ls, axis=1)
+[  697.4s] ETTm1 done

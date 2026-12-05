@@ -1,0 +1,26 @@
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "1", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+common test set: n=250000, built in 3.9s; class counts [35376, 35860, 36028, 35629, 35934, 35458, 35715]
+Bayes MSE on common test = (0.6080420631277519, 0.0013435736734591524); E trV/M = (0.6080746254039464, 0.0006920714457891568)
+n24000_s0              gated-Bayes=0.00415+-0.00015 approx=0.00426+-0.00004 KL=0.02170 TG=0.00231 TE=0.00195 hard-Bayes=0.01306 lin_pen=0.000753 lin_test=0.000735+-0.000044 it=626 gmax=1.3e-05
+n24000_s1              gated-Bayes=0.00451+-0.00015 approx=0.00442+-0.00003 KL=0.02011 TG=0.00271 TE=0.00165 hard-Bayes=0.01283 lin_pen=0.000726 lin_test=0.000759+-0.000045 it=611 gmax=2.2e-05
+n24000_s2              gated-Bayes=0.00401+-0.00014 approx=0.00403+-0.00004 KL=0.01913 TG=0.00234 TE=0.00170 hard-Bayes=0.01276 lin_pen=0.000540 lin_test=0.000471+-0.000037 it=652 gmax=2.9e-05
+n24000_s3              gated-Bayes=0.00384+-0.00014 approx=0.00384+-0.00003 KL=0.01988 TG=0.00220 TE=0.00165 hard-Bayes=0.01251 lin_pen=0.000551 lin_test=0.000677+-0.000041 it=596 gmax=4.9e-05
+n24000_s4              gated-Bayes=0.00426+-0.00014 approx=0.00397+-0.00003 KL=0.02024 TG=0.00224 TE=0.00170 hard-Bayes=0.01303 lin_pen=0.000562 lin_test=0.000610+-0.000038 it=648 gmax=1.7e-05
+n24000_s5              gated-Bayes=0.00414+-0.00014 approx=0.00410+-0.00003 KL=0.01994 TG=0.00256 TE=0.00156 hard-Bayes=0.01295 lin_pen=0.000742 lin_test=0.000759+-0.000050 it=637 gmax=1.9e-05
+n24000_s6              gated-Bayes=0.00383+-0.00014 approx=0.00407+-0.00003 KL=0.02238 TG=0.00221 TE=0.00185 hard-Bayes=0.01256 lin_pen=0.000633 lin_test=0.000707+-0.000041 it=626 gmax=1.2e-05
+n24000_s7              gated-Bayes=0.00391+-0.00014 approx=0.00400+-0.00003 KL=0.02162 TG=0.00226 TE=0.00168 hard-Bayes=0.01291 lin_pen=0.000659 lin_test=0.000575+-0.000043 it=623 gmax=4.1e-05
+n24000_s8              gated-Bayes=0.00388+-0.00014 approx=0.00406+-0.00003 KL=0.02150 TG=0.00237 TE=0.00173 hard-Bayes=0.01268 lin_pen=0.000519 lin_test=0.000577+-0.000038 it=582 gmax=3.7e-05
+n24000_s9              gated-Bayes=0.00393+-0.00014 approx=0.00406+-0.00003 KL=0.01911 TG=0.00243 TE=0.00158 hard-Bayes=0.01314 lin_pen=0.000701 lin_test=0.000629+-0.000046 it=631 gmax=1.2e-05
+n24000_s10             gated-Bayes=0.00417+-0.00014 approx=0.00392+-0.00003 KL=0.01974 TG=0.00220 TE=0.00169 hard-Bayes=0.01395 lin_pen=0.000660 lin_test=0.000701+-0.000045 it=591 gmax=1.7e-05
+n24000_s11             gated-Bayes=0.00391+-0.00014 approx=0.00393+-0.00003 KL=0.02142 TG=0.00229 TE=0.00167 hard-Bayes=0.01267 lin_pen=0.000673 lin_test=0.000690+-0.000047 it=533 gmax=6.0e-05
+n24000_s12             gated-Bayes=0.00416+-0.00014 approx=0.00416+-0.00003 KL=0.02069 TG=0.00244 TE=0.00169 hard-Bayes=0.01340 lin_pen=0.000459 lin_test=0.000460+-0.000034 it=605 gmax=1.4e-05
+n24000_s13             gated-Bayes=0.00397+-0.00014 approx=0.00397+-0.00003 KL=0.02167 TG=0.00224 TE=0.00176 hard-Bayes=0.01208 lin_pen=0.000548 lin_test=0.000622+-0.000038 it=595 gmax=6.4e-05
+n24000_s14             gated-Bayes=0.00415+-0.00014 approx=0.00395+-0.00003 KL=0.02014 TG=0.00218 TE=0.00177 hard-Bayes=0.01306 lin_pen=0.000467 lin_test=0.000499+-0.000034 it=619 gmax=2.7e-05
+n24000_s15             gated-Bayes=0.00413+-0.00014 approx=0.00424+-0.00003 KL=0.02064 TG=0.00263 TE=0.00160 hard-Bayes=0.01284 lin_pen=0.000752 lin_test=0.000759+-0.000048 it=603 gmax=4.1e-05
+n24000_s16             gated-Bayes=0.00392+-0.00014 approx=0.00375+-0.00003 KL=0.01978 TG=0.00207 TE=0.00168 hard-Bayes=0.01319 lin_pen=0.000551 lin_test=0.000607+-0.000043 it=596 gmax=1.5e-05
+n24000_s17             gated-Bayes=0.00396+-0.00013 approx=0.00399+-0.00003 KL=0.01997 TG=0.00232 TE=0.00165 hard-Bayes=0.01294 lin_pen=0.000690 lin_test=0.000749+-0.000044 it=623 gmax=1.9e-05
+n24000_s18             gated-Bayes=0.00375+-0.00013 approx=0.00367+-0.00002 KL=0.01889 TG=0.00215 TE=0.00151 hard-Bayes=0.01262 lin_pen=0.000602 lin_test=0.000636+-0.000041 it=641 gmax=4.7e-05
+n24000_s19             gated-Bayes=0.00440+-0.00015 approx=0.00435+-0.00003 KL=0.02161 TG=0.00251 TE=0.00180 hard-Bayes=0.01319 lin_pen=0.000787 lin_test=0.000772+-0.000054 it=628 gmax=3.8e-05
+doc_artifact           gated-Bayes=0.00404+-0.00015 approx=0.00421+-0.00003 KL=0.01947 TG=0.00249 TE=0.00175 hard-Bayes=0.01270 lin_pen=0.000688 lin_test=0.000648+-0.000050 it=624 gmax=6.3e-05
+doc_retrain_n24000     gated-Bayes=0.00404+-0.00015 approx=0.00421+-0.00003 KL=0.01947 TG=0.00249 TE=0.00175 hard-Bayes=0.01270 lin_pen=0.000688 lin_test=0.000648+-0.000050 it=624 gmax=6.3e-05
+wrote /home/user/ts-forecasting/verification/code_stats/results/students_eval.json (34s)

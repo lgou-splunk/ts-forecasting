@@ -1,0 +1,13 @@
+unit-scale in-prior MSE: posterior-mean LS rule 0.70697±0.00186; 1/Q-tilted (generalized Bayes for invariant loss) 0.69735±0.00179
+paired difference tilted - posterior-mean = -0.00962 ± 0.00029  (z = -33.7)
+tilted rule equivariance max error = 6.5e-13
+E[1/s^2 | x, AR+]: quadrature 0.218400 vs (L-1)/Q = 0.218400
+  ETTh1 OT  : tilted LS 0.0175 | posterior-mean LS 0.0174 | OLS raw 0.0161 | tilted - OLS +0.0014 ± 0.0005 (weekly blocks)
+      posterior-mean LS - best admissible naive [last value] = -0.0001 ± 0.0008
+      tilted LS         - best admissible naive [last value] = -0.0001 ± 0.0009
+  ETTh1 HUFL: tilted LS 1.5347 | posterior-mean LS 1.5399 | OLS raw 0.9861 | tilted - OLS +0.5486 ± 0.1063 (weekly blocks)
+      posterior-mean LS - best admissible naive [global mean] = -0.1838 ± 0.0632
+      tilted LS         - best admissible naive [global mean] = -0.1889 ± 0.0620
+  ETTh1 LULL: tilted LS 0.1173 | posterior-mean LS 0.1225 | OLS raw 0.1099 | tilted - OLS +0.0074 ± 0.0025 (weekly blocks)
+      posterior-mean LS - best admissible naive [history mean] = -0.0221 ± 0.0076
+      tilted LS         - best admissible naive [history mean] = -0.0273 ± 0.0073

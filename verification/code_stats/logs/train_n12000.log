@@ -1,0 +1,7 @@
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n12000_s0: 30.5s it=656 success=True gmax=3.67e-05 loss=0.310809 trainCE_student=0.30298 trainCE_bayes=0.34407 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n12000_s1: 29.9s it=664 success=True gmax=3.36e-05 loss=0.324506 trainCE_student=0.31650 trainCE_bayes=0.35617 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n12000_s2: 29.5s it=651 success=True gmax=1.56e-05 loss=0.322180 trainCE_student=0.31471 trainCE_bayes=0.35705 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+{"python": "3.13.18", "numpy": "2.3.5", "scipy": "1.17.0", "threads": "2", "nproc": 4, "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz", "mem_total": "16473424 kB"}
+n12000_s3: 17.5s it=703 success=True gmax=1.19e-05 loss=0.310668 trainCE_student=0.30253 trainCE_bayes=0.34430 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+n12000_s4: 16.2s it=665 success=True gmax=3.25e-05 loss=0.317454 trainCE_student=0.30983 trainCE_bayes=0.35082 msg=CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH

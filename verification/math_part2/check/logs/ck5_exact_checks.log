@@ -1,0 +1,8 @@
+(a) 7.1 identity, discrete non-Gaussian law (n=8 atoms, L=3, M=2, nonzero means): direct - formula = 0 (exact); value 4881015/1862 = 2621.382922
+    code shortcut d = b_hat on this nonzero-mean law: 431.227868 vs 2621.382922
+(b) R(g) - R_Bayes - E||g-m||^2/M for an arbitrary g, exact: 0
+(c) -1/2 (x-mu)^T P (x-mu): const -1/2 mu^T P mu, linear P mu, diag -P_ii/2, off-diag -P_ij: True
+(d) P2: sum_k w_k||m_k-m||^2 - sum_(k<j) w_k w_j||m_k-m_j||^2 = 0
+(e) trained linear (saved coefficients, float64 moments, 50-digit algebra): R(g_hat) = 0.77460828130858743691 (reported 0.7746082813085876); excess 0.00068796203327013 = intercept 2.518e-5 + slope 0.0006628; gain 1 - R/R_0 = 0.261809134783
+(f) max|Sigma_AR- - D Sigma_AR+ D| = 0.0e+00; max|A_AR- - Dy A_AR+ Dx| = 0.0e+00; max|P_AR- - Dx P_AR+ Dx| = 0.0e+00; |dlogdet| = 0.0e+00
+    -> the AR- gate (137) and expert (23) are fixed by the AR+ ones: 1004 is sufficient, not necessary (<= 844).

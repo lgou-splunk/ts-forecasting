@@ -1,0 +1,5 @@
+AR+   nu=0.10 | oracle 0.8246 bank 0.8489±0.0052 zero 1.0962 last 1.1775 | bank - oracle +0.0243±0.0014 (+3%) | mean w(true) 0.668
+AR+   nu=1.00 | oracle 1.8174 bank 1.9547±0.0089 zero 2.0067 last 2.9740 | bank - oracle +0.1373±0.0041 (+8%) | mean w(true) 0.167
+per8  nu=0.10 | oracle 0.1122 bank 0.1290±0.0006 zero 1.1113 last 2.2233 | bank - oracle +0.0168±0.0004 (+15%) | mean w(true) 0.770
+per8  nu=0.30 | oracle 0.3365 bank 0.5791±0.0030 zero 1.3024 last 2.6085 | bank - oracle +0.2427±0.0028 (+72%) | mean w(true) 0.305
+per8  nu=1.00 | oracle 1.1164 bank 1.9239±0.0086 zero 2.0070 last 3.9931 | bank - oracle +0.8075±0.0077 (+72%) | mean w(true) 0.010
