@@ -1,0 +1,273 @@
+{
+ "closed_form": [
+  {
+   "L": 16,
+   "prototype": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.1425332868627746,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.1425332868627746,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  },
+  {
+   "L": 32,
+   "prototype": {
+    "slope_sd": 0.020401791355925028,
+    "KL_tail_vs_L16": 0.28995709388347424,
+    "KL_L16_vs_tail": 0.6982613009762034,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.11647425924669766,
+    "slope_contrib_sd_h8": 0.16321433084740022
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 2.3084444444444445,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.11734507002568133,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  },
+  {
+   "L": 64,
+   "prototype": {
+    "slope_sd": 0.010038976698947237,
+    "KL_tail_vs_L16": 0.6985831565820813,
+    "KL_L16_vs_tail": 3.3216949734210823,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10719115365267623,
+    "slope_contrib_sd_h8": 0.0803118135915779
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 7.656,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10743013519115314,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  },
+  {
+   "L": 128,
+   "prototype": {
+    "slope_sd": 0.004979964819162803,
+    "KL_tail_vs_L16": 0.9378468003619024,
+    "KL_L16_vs_tail": 6.445675126384993,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.1033535901119467,
+    "slope_contrib_sd_h8": 0.03983971855330242
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 29.27377777777778,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10341189702544469,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  },
+  {
+   "L": 256,
+   "prototype": {
+    "slope_sd": 0.0024802177726810817,
+    "KL_tail_vs_L16": 1.024264863661975,
+    "KL_L16_vs_tail": 8.030149627395707,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10161879849525006,
+    "slope_contrib_sd_h8": 0.019841742181448654
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 116.2,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.1016330045939768,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  },
+  {
+   "L": 512,
+   "prototype": {
+    "slope_sd": 0.0012376820587743167,
+    "KL_tail_vs_L16": 1.0485135105537802,
+    "KL_L16_vs_tail": 8.529168695553537,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10079521772943943,
+    "slope_contrib_sd_h8": 0.009901456470194534
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 464.81511111111115,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.1007987130316623,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  },
+  {
+   "L": 1024,
+   "prototype": {
+    "slope_sd": 0.0006182361016946978,
+    "KL_tail_vs_L16": 1.0547551964870452,
+    "KL_L16_vs_tail": 8.661784962593766,
+    "var_window_start": 1.0,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10039410358128009,
+    "slope_contrib_sd_h8": 0.004945888813557582
+   },
+   "fixed": {
+    "slope_sd": 0.04216370213557839,
+    "KL_tail_vs_L16": 3.8099516531846055e-29,
+    "KL_L16_vs_tail": 3.8099516531846055e-29,
+    "var_window_start": 1861.096,
+    "var_forecast_origin": 0.6,
+    "trend_oracle_risk": 0.10039496982185715,
+    "slope_contrib_sd_h8": 0.33730961708462714
+   }
+  }
+ ],
+ "mc": [
+  {
+   "L": 16,
+   "n_per_mech": 8000,
+   "prototype": {
+    "R_oracle": 0.5883205228602486,
+    "idcost": 0.02050237633906193,
+    "idcost_se": 0.0001875682866958474,
+    "R_Bayes": 0.6088228991993105,
+    "R_Bayes_direct_mse": 0.6140479386280515,
+    "R_Bayes_direct_mse_se": 0.002431821643531186
+   },
+   "fixed": {
+    "R_oracle": 0.5883205228602486,
+    "idcost": 0.02050237633906193,
+    "idcost_se": 0.0001875682866958474,
+    "R_Bayes": 0.6088228991993105,
+    "R_Bayes_direct_mse": 0.6140479386280515,
+    "R_Bayes_direct_mse_se": 0.002431821643531186
+   },
+   "paired_diff_identity": 0.0,
+   "paired_diff_identity_se": 0.0,
+   "paired_diff_direct_mse": 0.0,
+   "paired_diff_direct_mse_se": 0.0
+  },
+  {
+   "L": 32,
+   "n_per_mech": 8000,
+   "prototype": {
+    "R_oracle": 0.5829101070899085,
+    "idcost": 0.00310845302758815,
+    "idcost_se": 5.743832567065547e-05,
+    "R_Bayes": 0.5860185601174966,
+    "R_Bayes_direct_mse": 0.5903343473648262,
+    "R_Bayes_direct_mse_se": 0.0023189826475818642
+   },
+   "fixed": {
+    "R_oracle": 0.5830345086297634,
+    "idcost": 0.0032773938442371047,
+    "idcost_se": 6.403858769970615e-05,
+    "R_Bayes": 0.5863119024740004,
+    "R_Bayes_direct_mse": 0.590686348654412,
+    "R_Bayes_direct_mse_se": 0.0023215790040641464
+   },
+   "paired_diff_identity": -0.00029334235650377803,
+   "paired_diff_identity_se": 2.1761342428046825e-05,
+   "paired_diff_direct_mse": -0.0003520012895858824,
+   "paired_diff_direct_mse_se": 7.033844925004187e-05
+  },
+  {
+   "L": 64,
+   "n_per_mech": 6000,
+   "prototype": {
+    "R_oracle": 0.5811001340248563,
+    "idcost": 0.000444928152253632,
+    "idcost_se": 1.6267395878743725e-05,
+    "R_Bayes": 0.5815450621771099,
+    "R_Bayes_direct_mse": 0.5799237911437756,
+    "R_Bayes_direct_mse_se": 0.0026735385664651275
+   },
+   "fixed": {
+    "R_oracle": 0.5811342742446387,
+    "idcost": 0.00043778875695961016,
+    "idcost_se": 1.6258487517248883e-05,
+    "R_Bayes": 0.5815720630015984,
+    "R_Bayes_direct_mse": 0.579955976615936,
+    "R_Bayes_direct_mse_se": 0.0026735518116460704
+   },
+   "paired_diff_identity": -2.700082448840854e-05,
+   "paired_diff_identity_se": 1.2191704329267606e-06,
+   "paired_diff_direct_mse": -3.218547216050394e-05,
+   "paired_diff_direct_mse_se": 4.135216351354938e-06
+  },
+  {
+   "L": 128,
+   "n_per_mech": 4000,
+   "prototype": {
+    "R_oracle": 0.5803293813191045,
+    "idcost": 4.059192931343855e-05,
+    "idcost_se": 5.732044904617771e-06,
+    "R_Bayes": 0.580369973248418,
+    "R_Bayes_direct_mse": 0.5849156614705366,
+    "R_Bayes_direct_mse_se": 0.0032713288807996632
+   },
+   "fixed": {
+    "R_oracle": 0.5803377108781756,
+    "idcost": 3.8834707947854535e-05,
+    "idcost_se": 5.728944320916812e-06,
+    "R_Bayes": 0.5803765455861235,
+    "R_Bayes_direct_mse": 0.5849208520147999,
+    "R_Bayes_direct_mse_se": 0.0032713315307335536
+   },
+   "paired_diff_identity": -6.572337705567826e-06,
+   "paired_diff_identity_se": 3.7120624746577954e-07,
+   "paired_diff_direct_mse": -5.190544263356387e-06,
+   "paired_diff_direct_mse_se": 2.1588934446729216e-06
+  },
+  {
+   "L": 256,
+   "n_per_mech": 2000,
+   "prototype": {
+    "R_oracle": 0.5799702078935508,
+    "idcost": 1.1524790096803629e-06,
+    "idcost_se": 2.888889480784718e-07,
+    "R_Bayes": 0.5799713603725605,
+    "R_Bayes_direct_mse": 0.5889398488808482,
+    "R_Bayes_direct_mse_se": 0.004659222809972728
+   },
+   "fixed": {
+    "R_oracle": 0.579972237336226,
+    "idcost": 7.510047159913985e-07,
+    "idcost_se": 2.711965208146666e-07,
+    "R_Bayes": 0.579972988340942,
+    "R_Bayes_direct_mse": 0.5889403025425225,
+    "R_Bayes_direct_mse_se": 0.004659222852402456
+   },
+   "paired_diff_identity": -1.627968381555333e-06,
+   "paired_diff_identity_se": 3.2579992095389546e-07,
+   "paired_diff_direct_mse": -4.5366167438770375e-07,
+   "paired_diff_direct_mse_se": 1.9675125085039734e-06
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+08:54:07 e2e_full init=truth lam=1e-08 n=24000 s=0: test approx 0.00000 -> 0.03236 (excess 0.03221+-0.00048); train excess -0.02486, train approx 0.02711; nit=1000 222.4s fd=5.0e-09 STOP: TOTAL NO. OF ITERATIONS 
+08:57:47 e2e_full init=em lam=1e-08 n=24000 s=0: test approx 0.00316 -> 0.03231 (excess 0.03235+-0.00048); train excess -0.02550, train approx 0.02725; nit=1000 216.5s fd=5.0e-09 STOP: TOTAL NO. OF ITERATIONS 
+09:01:42 e2e_red init=em lam=1e-08 n=24000 s=0: test approx 0.00282 -> 0.02731 (excess 0.02743+-0.00044); train excess -0.02178, train approx 0.02314; nit=1000 228.9s fd=8.0e-09 STOP: TOTAL NO. OF ITERATIONS 
+09:04:06 e2e_full init=rand0 lam=1e-08 n=24000 s=0: test approx 0.22903 -> 0.05109 (excess 0.05118+-0.00057); train excess -0.01531, train approx 0.04350; nit=1000 140.8s fd=5.0e-09 STOP: TOTAL NO. OF ITERATIONS 
+09:06:19 e2e_full init=truth lam=1e-08 n=24000 s=1: test approx 0.00000 -> 0.03235 (excess 0.03153+-0.00047); train excess -0.02358, train approx 0.02567; nit=1000 130.0s fd=5.5e-08 STOP: TOTAL NO. OF ITERATIONS 
+09:08:03 e2e_full init=em lam=1e-08 n=24000 s=1: test approx 0.00277 -> 0.03488 (excess 0.03488+-0.00050); train excess -0.02561, train approx 0.02806; nit=1000 101.0s fd=5.5e-08 STOP: TOTAL NO. OF ITERATIONS 
+09:09:55 e2e_full init=em lam=0.0001 n=24000 s=0: test approx 0.00316 -> 0.01938 (excess 0.01919+-0.00032); train excess -0.00268, train approx 0.01739; nit=1000 109.6s fd=9.1e-09 STOP: TOTAL NO. OF ITERATIONS 
+09:11:44 e2e_full init=em lam=0.001 n=24000 s=0: test approx 0.00316 -> 0.06926 (excess 0.06920+-0.00053); train excess +0.05856, train approx 0.06730; nit=1000 106.7s fd=5.0e-09 STOP: TOTAL NO. OF ITERATIONS 

@@ -1,0 +1,43 @@
+[57s] wCE: {"info": {"fd_relerr": 9.863192000562474e-10, "nit": 2539, "msg": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "fun": 0.2883698339388574}, "excess": [0.005167833847595731, 4.254764769249381e-05], "paired_minus_CE": [0.0009512014376071045, 3.0070835937088236e-05]}
+[245s] mseY: {"info": {"fd_relerr": 2.8952759208291145e-09, "nit": 5291, "msg": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "fun": 4.7784186090896625, "train_mse_per_step": 0.5973023261362078}, "excess": [0.025486313989081456, 0.0002380759989303362], "paired_minus_CE": [0.021269681579092824, 0.00023281370719976545]}
+{
+ "CE_proto_excess": [
+  0.004216632409988626,
+  3.439021404852574e-05
+ ],
+ "wCE": {
+  "info": {
+   "fd_relerr": 9.863192000562474e-10,
+   "nit": 2539,
+   "msg": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "fun": 0.2883698339388574
+  },
+  "excess": [
+   0.005167833847595731,
+   4.254764769249381e-05
+  ],
+  "paired_minus_CE": [
+   0.0009512014376071045,
+   3.0070835937088236e-05
+  ]
+ },
+ "mseY": {
+  "info": {
+   "fd_relerr": 2.8952759208291145e-09,
+   "nit": 5291,
+   "msg": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+   "fun": 4.7784186090896625,
+   "train_mse_per_step": 0.5973023261362078
+  },
+  "excess": [
+   0.025486313989081456,
+   0.0002380759989303362
+  ],
+  "paired_minus_CE": [
+   0.021269681579092824,
+   0.00023281370719976545
+  ]
+ },
+ "R_Bayes_reference": 0.6087,
+ "elapsed_s": 244.9288203716278
+}

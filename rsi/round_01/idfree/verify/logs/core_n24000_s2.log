@@ -1,0 +1,40 @@
+08:53:18 (a) done 65s nit=615,600
+08:53:26 EM-from-truth LL=-21.84998 it=10 true-param LL=-21.89576
+08:53:35 EM free kmpp0: LL=-21.84998 it=58 approx=0.00278 basin=True 8.4s
+08:53:47 EM free kmpp1: LL=-21.84998 it=84 approx=0.00278 basin=True 11.7s
+08:53:51 EM free kmpp2: LL=-22.04997 it=36 approx=0.01052 basin=False 4.3s
+08:54:04 EM free kmpp3: LL=-22.04846 it=150 approx=0.01106 basin=False 12.4s
+08:54:16 EM free kmpp4: LL=-22.04840 it=138 approx=0.01089 basin=False 11.8s
+08:54:53 EM free kmpp5: LL=-21.91246 it=253 approx=0.00633 basin=False 37.5s
+08:56:00 EM free kmpp6: LL=-22.05045 it=401 approx=0.01121 basin=False 66.7s
+08:57:39 EM free kmpp7: LL=-21.91187 it=806 approx=0.00584 basin=False 99.6s
+08:57:45 EM free kmpp8: LL=-21.84998 it=34 approx=0.00278 basin=True 5.7s
+08:58:10 EM free kmpp9: LL=-22.04882 it=209 approx=0.01096 basin=False 24.8s
+08:59:03 EM zero kmpp_si0: LL=-22.11531 it=296 approx=0.01428
+08:59:13 EM zero kmpp_si1: LL=-21.85345 it=50 approx=0.00258
+08:59:22 EM zero kmpp_si2: LL=-21.85345 it=44 approx=0.00258
+09:00:14 EM zero kmpp_si3: LL=-22.05357 it=312 approx=0.01067
+09:01:32 EM zero kmpp_si4: LL=-22.11591 it=428 approx=0.01372
+09:01:39 EM zero kmpp_si5: LL=-22.02686 it=41 approx=0.01016
+09:01:44 EM zero kmpp_si6: LL=-21.85345 it=33 approx=0.00258
+09:01:56 EM zero kmpp_si7: LL=-22.05361 it=148 approx=0.01054
+09:02:25 EM zero kmpp_si8: LL=-22.11786 it=323 approx=0.01390
+09:02:49 EM zero kmpp_si9: LL=-22.11540 it=297 approx=0.01477
+09:02:50   a_full                       approx=0.00417+-0.00004 excess=0.00423+-0.00014
+09:02:50   a_full_gate_true_experts     approx=0.00188+-0.00004 excess=0.00195+-0.00011
+09:02:50   a_red                        approx=0.00381+-0.00003 excess=0.00391+-0.00013
+09:02:50   a2_free                      approx=0.00253+-0.00001 excess=0.00257+-0.00010
+09:02:50   a2_zero                      approx=0.00237+-0.00001 excess=0.00241+-0.00009
+09:02:50   em_truth                     approx=0.00278+-0.00001 excess=0.00284+-0.00010
+09:02:50   em_free                      approx=0.00278+-0.00001 excess=0.00284+-0.00010
+09:02:50   em_zero                      approx=0.00258+-0.00001 excess=0.00264+-0.00010
+09:02:50   a2_free-a_full         dapprox=-0.00163+-0.00004 dmse=-0.00166+-0.00010
+09:02:50   a2_zero-a_red          dapprox=-0.00144+-0.00003 dmse=-0.00150+-0.00010
+09:02:50   a_red-a_full           dapprox=-0.00036+-0.00001 dmse=-0.00032+-0.00004
+09:02:50   em_free-a_full         dapprox=-0.00138+-0.00004 dmse=-0.00139+-0.00011
+09:02:50   em_zero-a_full         dapprox=-0.00158+-0.00004 dmse=-0.00159+-0.00011
+09:02:50   em_zero-a_red          dapprox=-0.00123+-0.00003 dmse=-0.00127+-0.00010
+09:02:50   em_zero-a2_zero        dapprox=+0.00021+-0.00000 dmse=+0.00023+-0.00003
+09:02:50   em_free-a2_free        dapprox=+0.00025+-0.00000 dmse=+0.00027+-0.00004
+09:02:50   em_truth-a2_free       dapprox=+0.00025+-0.00000 dmse=+0.00027+-0.00004
+09:02:50   em_free-em_truth       dapprox=+0.00000+-0.00000 dmse=+0.00000+-0.00000

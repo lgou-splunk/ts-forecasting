@@ -1,0 +1,2 @@
+C: {'K5': {'dense_params_MB': 672.39972, 'quadfeat_weights_MB': 337.10116, 'quadfeat_feature_MB_per_forecast': 67.158024}, 'K7': {'dense_params_MB': 941.359608, 'quadfeat_weights_MB': 471.941624, 'quadfeat_feature_MB_per_forecast': 67.158024}}
+A: {'L': 4096, 'n_subnormal': 2797434, 'n_exact_zero': 1172626, 'total': 16777216, 'gemm_64rows_raw_s': 1.4084333920000063, 'gemm_64rows_flushed_s': 0.045226473001093837, 'slowdown': 31.14179148937708, 'max_rel_quadform_change': 0.0, 'build_s': 11.866241304000141}

@@ -91,6 +91,12 @@ class DenseBank:
             self.logdet[k] = 2 * np.log(np.diag(cf[0])).sum()
             self.A[k] = cho_solve(cf, Cyx.T).T
             self.V[k] = np.diag(C[L:, L:] - self.A[k] @ Cyx.T)
+            if os.environ.get("DENSE_FLUSH", "0") == "1":
+                # flush subnormal entries (|v| < 2.2e-308) to zero: identical results, avoids the
+                # ~45x subnormal-arithmetic slowdown observed for the RBF precision matrix at L = 4096
+                tiny = np.finfo(float).tiny
+                self.P[k][np.abs(self.P[k]) < tiny] = 0.0
+                self.A[k][np.abs(self.A[k]) < tiny] = 0.0
             del C, cf
         self.log_pi = np.full(K, -np.log(K))
 
@@ -240,7 +246,8 @@ def main():
                   f"max|dm| {row['max_abs_kalman_vs_dense']:.2e} | load {row['load_avg']:.1f}", flush=True)
             del db, kb
         print(f"  L={L} done in {time.time()-t0:.1f}s", flush=True)
-    with open(os.path.join(HERE, "results", "p2_benchmark.json"), "w") as fh:
+    tag = os.environ.get("BENCH_TAG", "")
+    with open(os.path.join(HERE, "results", f"p2_benchmark{tag}.json"), "w") as fh:
         json.dump(rows, fh, indent=1)
 
 

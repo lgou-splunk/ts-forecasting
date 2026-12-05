@@ -1,0 +1,14 @@
+taylor kernel check: {"N2_ell3": {"max_abs_diff_vs_ssm": 2.595346160205736e-11, "max_abs_err_vs_rbf": 0.13105661678733088}, "N2_ell12": {"max_abs_diff_vs_ssm": 2.895628181676102e-11, "max_abs_err_vs_rbf": 0.1337060638583485}, "N4_ell3": {"max_abs_diff_vs_ssm": 5.218048215738236e-15, "max_abs_err_vs_rbf": 0.021471805454355675}, "N4_ell12": {"max_abs_diff_vs_ssm": 1.0436096431476471e-14, "max_abs_err_vs_rbf": 0.02162543752548729}, "N6_ell3": {"max_abs_diff_vs_ssm": 1.8596235662471372e-15, "max_abs_err_vs_rbf": 0.004145916428304974}, "N6_ell12": {"max_abs_diff_vs_ssm": 3.04867242562068e-13, "max_abs_err_vs_rbf": 0.004255461807162186}, "N8_ell3": {"max_abs_diff_vs_ssm": 4.85722573273506e-15, "max_abs_err_vs_rbf": 0.000846181447950678}, "N8_ell12": {"max_abs_diff_vs_ssm": 1.3300471835009375e-12, "max_abs_err_vs_rbf": 0.0009090807572093018}}
+taylor N=2: excess 8.790e-03 +- 7.8e-05
+taylor N=4: excess 4.692e-04 +- 4.2e-06
+taylor N=6: excess 2.852e-05 +- 2.5e-07
+taylor N=8: excess 1.797e-06 +- 1.6e-08
+matern nu=1/2 d=1: KL-fit ell 8.689/44.019 KL24 2.08e+00/1.14e+00 excess 2.506e-02 +- 2.1e-04; naive 3.012e-02
+matern nu=3/2 d=2: KL-fit ell 4.446/18.604 KL24 3.83e-01/1.74e-01 excess 5.376e-03 +- 5.1e-05; naive 9.622e-03
+matern nu=5/2 d=3: KL-fit ell 3.835/15.532 KL24 1.57e-01/5.98e-02 excess 2.143e-03 +- 2.1e-05; naive 4.550e-03
+matern nu=7/2 d=4: KL-fit ell 3.587/14.383 KL24 8.52e-02/2.87e-02 excess 1.133e-03 +- 1.1e-05; naive 2.638e-03
+matern nu=9/2 d=5: KL-fit ell 3.453/13.789 KL24 5.31e-02/1.65e-02 excess 6.960e-04 +- 6.8e-06; naive 1.714e-03
+matern nu=11/2 d=6: KL-fit ell 3.368/13.429 KL24 3.62e-02/1.06e-02 excess 4.698e-04 +- 4.6e-06; naive 1.201e-03
+drop both: 8.454e-02  R_Bayes(mse) 0.6098
+long ctx L=64: taylor6 excess 6.263e-05 +- 2.6e-06 (0.0111% of R_mse=0.5665)
+long ctx L=256: taylor6 excess 6.009e-05 +- 3.6e-06 (0.0108% of R_mse=0.5568)

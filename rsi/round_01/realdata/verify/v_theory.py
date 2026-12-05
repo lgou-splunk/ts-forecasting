@@ -156,7 +156,7 @@ def abs_shape(ah, X):
     ll = ah.parts(X)[0]
     llw = AHW.parts(X)[0][:, 0]
     r = np.linalg.norm(X - X.mean(1, keepdims=True), axis=1)
-    return ll - (llw + (L - 1) * np.log(r))[:, None]         # = 0 for white by construction
+    return ll - llw[:, None]                                    # ACG log-density; = 0 for white
 
 
 t3 = {}

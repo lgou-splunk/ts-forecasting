@@ -1,0 +1,120 @@
+{
+ "ETTh1": {
+  "deg_frac": 0.009497290040276466,
+  "deg_and_target_equal_const_frac_of_all_cells": 0.00482944657152802,
+  "f": {
+   "cov80_nondeg": 0.7671184738955823,
+   "cov80_consistent": 0.7646623738252698,
+   "cov80_as_computed": 0.7614489582815375
+  },
+  "g": {
+   "cov80_nondeg": 0.8014871987951807,
+   "cov80_consistent": 0.7987046889761822,
+   "cov80_as_computed": 0.7982571726915618
+  },
+  "hB": {
+   "cov80_nondeg": 0.8120921184738956,
+   "cov80_consistent": 0.8092088906568544,
+   "cov80_as_computed": 0.8071453433444383
+  },
+  "i_iK4series": {
+   "cov80_nondeg": 0.7874748995983936,
+   "cov80_consistent": 0.784825468648998,
+   "cov80_as_computed": 0.7816431306250311
+  }
+ },
+ "ETTh2": {
+  "deg_frac": 0.10447019044304112,
+  "deg_and_target_equal_const_frac_of_all_cells": 0.09420217791258516,
+  "f": {
+   "cov80_nondeg": 0.7576068850638534,
+   "cov80_consistent": 0.7726617274128587,
+   "cov80_as_computed": 0.6824561185420914
+  },
+  "g": {
+   "cov80_nondeg": 0.7786438089950027,
+   "cov80_consistent": 0.791500919894585,
+   "cov80_as_computed": 0.7254549748893641
+  },
+  "hB": {
+   "cov80_nondeg": 0.7991324264297612,
+   "cov80_consistent": 0.8098490875640197,
+   "cov80_as_computed": 0.791190144696932
+  },
+  "i_iK4series": {
+   "cov80_nondeg": 0.7783523042754026,
+   "cov80_consistent": 0.7912398687285566,
+   "cov80_as_computed": 0.7700512157525732
+  }
+ },
+ "ETTm1": {
+  "deg_frac": 0.02186348351552903,
+  "deg_and_target_equal_const_frac_of_all_cells": 0.020543547046196226,
+  "f": {
+   "cov80_nondeg": 0.6581683136916617,
+   "cov80_consistent": 0.6643220086610168,
+   "cov80_as_computed": 0.6505332481294437
+  },
+  "g": {
+   "cov80_nondeg": 0.680642593461797,
+   "cov80_consistent": 0.6863049223858744,
+   "cov80_as_computed": 0.6785993473216613
+  },
+  "hB": {
+   "cov80_nondeg": 0.7937640335409557,
+   "cov80_consistent": 0.7969531337246094,
+   "cov80_as_computed": 0.7908699482572495
+  },
+  "i_iK4series": {
+   "cov80_nondeg": 0.8085127300866433,
+   "cov80_consistent": 0.8113793723864948,
+   "cov80_as_computed": 0.8075327890211066
+  }
+ },
+ "ETTm2": {
+  "deg_frac": 0.16429874303582287,
+  "deg_and_target_equal_const_frac_of_all_cells": 0.15398121378317678,
+  "f": {
+   "cov80_nondeg": 0.6837045285820341,
+   "cov80_consistent": 0.7253539477112829,
+   "cov80_as_computed": 0.6667292253477436
+  },
+  "g": {
+   "cov80_nondeg": 0.7011933927245732,
+   "cov80_consistent": 0.7399694134580784,
+   "cov80_as_computed": 0.7243891997865767
+  },
+  "hB": {
+   "cov80_nondeg": 0.8061581291759465,
+   "cov80_consistent": 0.8276885756474048,
+   "cov80_as_computed": 0.8050294077502451
+  },
+  "i_iK4series": {
+   "cov80_nondeg": 0.7587323682256867,
+   "cov80_consistent": 0.7880548076087901,
+   "cov80_as_computed": 0.7739217158243477
+  }
+ },
+ "pooled_equal_weight": {
+  "f": {
+   "cov80_nondeg": 0.7166495503082829,
+   "cov80_consistent": 0.731750014402607,
+   "cov80_as_computed": 0.6902918875752041
+  },
+  "g": {
+   "cov80_nondeg": 0.7404917484941383,
+   "cov80_consistent": 0.7541199861786799,
+   "cov80_as_computed": 0.731675173672291
+  },
+  "hB": {
+   "cov80_nondeg": 0.8027866769051397,
+   "cov80_consistent": 0.8109249218982222,
+   "cov80_as_computed": 0.7985587110122163
+  },
+  "i_iK4series": {
+   "cov80_nondeg": 0.7832680755465316,
+   "cov80_consistent": 0.79387487934321,
+   "cov80_as_computed": 0.7832872128057646
+  }
+ }
+}

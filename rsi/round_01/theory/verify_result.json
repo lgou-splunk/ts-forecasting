@@ -1,0 +1,209 @@
+{
+ "item": "theory",
+ "claim_checks": [
+  {
+   "claim_id": "theory-P1a",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived by hand (law of total variance plus the pairwise variance identity). Numeric: 60 instances of the verifier's own generator (L=1,2, nonzero means, Dirichlet pi); joint (X,Y) plain MC, 1e6 draws each, seeds SeedSequence(8880000+i), compared with R_oracle + ID from deterministic quadrature (v8).",
+   "notes": "z mean -0.11, sd 1.01, max |z| 2.43, none above 3."
+  },
+  {
+   "claim_id": "theory-P1b",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived. Deterministic quadrature truth on 192 own instances (L=1: two grid resolutions; L=2: Rao-Blackwell form on two different whitened grids that must agree). Plus 72 instances at L=4,8 against own defensive-mixture IS (2e5 draws per pair).",
+   "notes": "0 violations. Upper/ID: median 2.26, range 1.0005-15.8 (quadrature). Own code and p1_lib agree to 4e-14."
+  },
+  {
+   "claim_id": "theory-P1c",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (Cauchy-Schwarz factorisation). Same quadrature and independent-IS test beds.",
+   "notes": "0 violations. Exact in the unident family: 8.6e-12 relative (quadrature-limited) and 9.9e-15 (L=4,8 closed form vs exact)."
+  },
+  {
+   "claim_id": "theory-P1d",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own derivation (completing the square, parallel-sum identity) and own 2-D trapezoid quadrature (3001^2 grid) on 36 pairs with random nonzero means (seed 31337).",
+   "notes": "Max relative error 2.2e-13 for BC, I and G. Textbook D_B vs exponent algebra: 4e-15."
+  },
+  {
+   "claim_id": "theory-P1e",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own sympy derivation for n=1..6 with symbolic r: Pbar diagonal, det C=q^n, |Pbar| rational identity, (Pbar^-1)_nn=q, upper bound = A.4, A.3 log-odds 2rQ_n/q. Own numerics for n<=30.",
+   "notes": "All symbolic identities hold. Numeric max relative error 7.3e-15."
+  },
+  {
+   "claim_id": "theory-P1-falsification",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Two independent test beds that do not depend on p1_lib for the truth: 192 instances with deterministic quadrature (L=1,2; families generic/separated/nested/unident/coincide) and 72 instances at L=4,8 with own defensive IS (proposal = mixture of Chernoff geometric means, alpha in {.25,.5,.75}). All implementer bounds were evaluated against both.",
+   "notes": "No bound exceeds the truth beyond tolerance. Worst quadrature 'violations' are about 1e-11 relative, all in exact-equality cases. L=4,8: minimum slack -1.92 SE, only in exact-equality unident instances. Regression implied-ID z in [-2.53, 2.01]."
+  },
+  {
+   "claim_id": "theory-chernoff-alpha",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (max over t of t^(1-a)/(1+t) = c_alpha). Own closed-form implementation with a 199-point alpha grid on the prototype; 991-point grid for alpha*.",
+   "notes": "Own value 0.6298393 vs 0.6298386 (theirs is Brent-refined). Optimal alpha in [0.352, 0.675]."
+  },
+  {
+   "claim_id": "theory-genchernoff",
+   "outcome": "partially_confirmed",
+   "reproduced": false,
+   "independent_method": "Proof re-derived (weighted AM-GM). Own re-optimisation of theta per pair: Nelder-Mead, 25 starts. Cross-check: the implementer's own genchernoff_pair_log evaluated at the verifier's theta.",
+   "notes": "The bound is valid (no violations in 264 test instances), but the prototype value is not the optimum. For RBF-linear_trend the reported 7.578e-3 equals the 2-component start; the true optimum is 6.512e-3 at theta=(0,.124,0,0,0,.336,.540), and the implementer's own code agrees. Prototype generalised-Chernoff bound is <= 0.624225, not 0.625292 (ID ratio 1.76, not 1.81)."
+  },
+  {
+   "claim_id": "theory-majorant-optimality",
+   "outcome": "partially_confirmed",
+   "reproduced": false,
+   "independent_method": "Proof checked step by step: point-mass duality, Sion conditions (E compact convex, log W convex and l.s.c., log F concave), lse* = negative entropy on the simplex. Numeric part compared with own generalised-Chernoff optimum.",
+   "notes": "The theorem is correct as stated, for majorants valid for all l in R^K. Not covered: majorants valid only on the image of x->l(x), which is a strict subset. The numeric ceiling '0.6253 / ID ratio 1.8' is wrong; the true generalised-Chernoff optimum is <= 0.6242. The LP 'confirmation' used the same unconverged theta_others."
+  },
+  {
+   "claim_id": "theory-regression-upper",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own closed-form implementation of the Gram, cross-moment and risk for the 43-feature tempered-likelihood dictionary. Stratified MC (1.4e6, seed 8080) of the implementer's explicit 127-feature predictor, with own posterior code.",
+   "notes": "43 features: 0.6217853116101 vs 0.6217853116093 (diff 8e-13). 127 features: MC risk 0.6133321 +- 0.0000633 vs closed form 0.6132805 (z=-0.82); paired excess 0.0045739 +- 0.0000131."
+  },
+  {
+   "claim_id": "theory-projection-lower",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (Bessel / Rayleigh quotient in L2(p g)). Own closed-form b and G for the implementer's optimised Gaussian weights and dictionaries, own pseudo-inverse. Stratified MC of b and G (1.4e6, seed 1357).",
+   "notes": "GCS: own 0.6002112380 vs 0.6002112380; MC 0.6002064 +- 0.0000356; per-pair z in [-1.89, 1.61]. Dictionary: own 0.6037282826 vs 0.6037282825 (Gram cond <= 1.5e6). No violations in 264 test instances."
+  },
+  {
+   "claim_id": "theory-prototype-RBayes",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Stratified MC by mechanism: 1.6e7 per mechanism, 1.12e8 total, seeds SeedSequence(97000+l). Own defensive-mixture IS, 1e6 per pair, seed 424242. Closed-form regression risk minus own paired MC excess.",
+   "notes": "Stratified 0.6086974 +- 0.0000042 (z=-1.93 vs the claimed 0.608729 +- 0.000016). Defensive IS 0.6087165 +- 0.0000106. Regression-implied 0.6087066 +- 0.0000131. Best estimate 0.60870 +- 0.00001. The sandwich 0.60373 <= R_Bayes <= 0.61328 and the 4.4x narrowing are confirmed."
+  },
+  {
+   "claim_id": "theory-P2-decomp",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "All parts re-derived (Sum(q-w)=0, weighted Cauchy-Schwarz, delta+/delta- convex-hull argument, Pinsker, Jensen). Fresh 2e5 histories, rng 4321, own code.",
+   "notes": "Total 0.004181 +- 0.000035 (implementer 0.004139); E1 0.002498, E2 0.001712; 0 pointwise violations. Bound/actual: min(chi2 V, 4TV^2max) 1.34, chi2 V alone 1.47, TV^2 D 5.40, 4TV^2 max 15.4."
+  },
+  {
+   "claim_id": "theory-P2-thmA",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (Pinsker + diameter, concavity of min(1,.), layer-cake/bathtub, quantile identity); corollary integral recomputed. Numeric on the fresh sample.",
+   "notes": "eps*CVaR_eps bound 0.1246 (implementer 0.1274), 73x the actual gate term."
+  },
+  {
+   "claim_id": "theory-P2-C1",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof. Own computation of the AR(1) experts and of dCE for three gates on 1e5 fresh histories (rng 31).",
+   "notes": "max |A1-A2| = 0.0 exactly. dCE 0.617 / 8.99 / 26.79 (implementer 0.618 / 9.04 / 26.8)."
+  },
+  {
+   "claim_id": "theory-P2-C2",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Lower bound lambda^2 t/(4 log(1/(1-lambda))) and the matching-tail rate re-derived. Fresh 6e5 histories (rng 8642); KL computed directly rather than from the closed form.",
+   "notes": "M*gate/dCE = 7.15, 15.18, 29.09, 45.63, 50.55 (implementer 7.2-50.3). Theorem A bound within 2.1-3.0x. Reverse case: dCE 0.0645, gate 0.00225."
+  },
+  {
+   "claim_id": "theory-P2-local",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own Fisher-pencil code with 4x larger samples (2.4e5 each, seeds 1111/2222; pooled 4.8e5), out-of-sample Rayleigh quotients, and exact finite perturbations of the Bayes gate on a third sample (2e5, seed 3333).",
+   "notes": "Ratio range [0.12, 6.4] pooled; out-of-sample top 5.6-6.5. At dCE~0.002 the exact perturbation matches the quadratic model; at dCE~0.02 the top direction falls to 4.4. Student prediction: dCE 0.0199 / M*gate 0.0144 vs exact 0.0196 / 0.0138."
+  },
+  {
+   "claim_id": "theory-P2-distill",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Own gate-training code (analytic gradients, FD-checked) on the prototype set and a fresh 24k set (SeedSequence 770011, OLS experts refitted). Fresh test set: 2e5, rng 97531. Added controls: soft-label CE against the exact posterior w(X), strict ID-CE, and the exact closed-form gate.",
+   "notes": "Gain reproduces: distill - CE = -0.00172 +- 0.00003 and -0.00180 +- 0.00003. But soft-label CE (same population objective as ID-CE, not forecast-aligned) gives -0.00171 and -0.00185. Distill - softCE = -1.8e-5 +- 0.6e-5 and +5.0e-5 +- 0.6e-5. The exact closed-form gate with no training (E1' = 0.002490 / 0.002078) is as good or better. The gain is label denoising via the known prior, not forecast alignment."
+  },
+  {
+   "claim_id": "theory-P2-weightedCE",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own implementation of D_hat-weighted CE (strict L-BFGS) on the prototype set, evaluated paired on the fresh test set (rng 97531).",
+   "notes": "+0.000951 +- 0.000030 vs prototype CE (implementer +0.00096 +- 0.00003)."
+  },
+  {
+   "claim_id": "theory-P2-mseY",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own MSE-on-Y and MSE-on-h_Z gate training (zero init, strict L-BFGS), evaluated paired on the fresh test set.",
+   "notes": "MSE on Y: +0.02127 +- 0.00023, training MSE 0.5973 per step, below R_Bayes ~0.6087. MSE on h_Z: +0.00291 +- 0.00006 (implementer +0.00295)."
+  },
+  {
+   "claim_id": "theory-R02-ineq",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (Hoelder with r = dQ/dP, so ||r||_{L^a(P)} = exp((a-1)D_a/a); triangle inequality in L2(Q)).",
+   "notes": "The assumptions as stated are sufficient."
+  },
+  {
+   "claim_id": "theory-R02-mixture",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (weighted AM-GM, monotonicity of t^(1-a), Jensen for the KL bound, ray/compactness argument). Own geometric-mixture bound with a feasibility phase. Own search for certificates of D_a = infinity (a direction v with all quadratic forms negative).",
+   "notes": "Own D_a bound matches to about 1e-13 (AR a=1.75: 4.914909; sinusoid a=1.2: 9.92356). Thresholds: AR single 1.5965, geometric 2.294; a certificate of infinity exists at a=2.35, so the true threshold is in [2.294, 2.35). Sinusoid 1.2667, with a certificate at 1.27. The note's 'finite only for a <= 2.29 / 1.27' is correct to about two digits."
+  },
+  {
+   "claim_id": "theory-R02-eval",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Fresh deployment samples (4e5 per Q; seeds 1717/2929/3131). In-prior moments from 4e6 fresh prior histories (seed 555777) with a sub-sample convergence table. Own Renyi bound.",
+   "notes": "AR(0.5): E_Q u 0.011368 +- 0.000078, mismatch 0.05995 (5.27x), bound 0.2175 (19x): reproduced. Sinusoid: E_Q u 0.010031, mismatch 0.9296 (92.7x), paired R_Q(f)-R_Q(m_P) = -0.01083 +- 0.00016: reproduced. The a'=7.67 moment is not MC-converged (0.34 -> 0.70 for n from 2.5e5 to 2e6; 0.65 at 4e6; implementer 0.485 +- 0.034), so the sinusoid bound is about 2.03 (about 200x), not 1.551 (154x). RBF in-prior case: 0.02395 (4.4x): reproduced."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "medium-high",
+   "description": "The gate-objective conclusion (Sec 5.4, R03/R04 verdicts, next step 1) attributes the 40% gain of distilling onto m(X) to forecast alignment. The comparison is missing two obvious controls that use the same closed-form prior: soft-label CE against the exact posterior w(X), and the exact closed-form gate. Both match or beat distillation, so the gain comes from label denoising.",
+   "evidence": "out_v6_p2_objectives.json (fresh test set, rng 97531, 2e5, paired). Prototype set: softCE 0.002510, distill 0.002492, exact gate 0.002490, CE 0.004217. Fresh set: softCE 0.002096, distill 0.002145, exact gate 0.002078, CE 0.003948. Distill - softCE = -1.8e-5 +- 0.6e-5 and +5.0e-5 +- 0.6e-5."
+  },
+  {
+   "severity": "medium",
+   "description": "The generalised-Chernoff optimiser did not converge on the prototype. Pair RBF-linear_trend is stuck at its 2-component start, because the softmax gradients of the near-zero other components fall below gtol and random starts hit non-PD exponents and are skipped. The reported bound 0.625292 and the 'exponential-majorant ceiling 0.6253 / ID ratio 1.81' (Sec 4.2, 4.3, 4.6, R08 verdict) are wrong; the optimum is <= 0.624225 (ID ratio 1.76). The LP check reused the same unconverged theta. Falsification tightness statistics for this bound are probably pessimistic too.",
+   "evidence": "out_v3c_genchernoff_pairs.json: RBF-linear_trend 6.512e-3 (own Nelder-Mead; the implementer's genchernoff_pair_log at the same theta gives the same value) vs reported 7.578e-3. All 20 other pairs agree to 4 digits."
+  },
+  {
+   "severity": "low-medium",
+   "description": "The prototype R_Bayes point estimate 0.608729 +- 0.000016 is 1.9 sigma above a high-precision stratified estimate. The IS SE may be slightly optimistic; the largest per-pair discrepancy is periodic-local_periodic with z=2.56.",
+   "evidence": "out_v3_prototype_reference.json: stratified 1.12e8 histories 0.6086974 +- 0.0000042; defensive IS 0.6087165 +- 0.0000106. out_v3b: regression-implied 0.6087066 +- 0.0000131. Recommend 0.60870 +- 0.00001."
+  },
+  {
+   "severity": "low-medium",
+   "description": "The R02 sinusoid bound uses an in-prior moment of order a'=7.67 that is not Monte-Carlo-converged and is tail-dominated. The delta-method SE (7%) is unreliable, the reported bound 1.551 is too small, and the '154x loose' figure understates the looseness. The bound is an MC estimate, not a certified bound.",
+   "evidence": "out_v7_r02.json moment_norm_convergence at a'=7.6667: 0.338 (2.5e5), 0.365 (5e5), 0.530 (1e6), 0.699 (2e6), 0.647 (4e6); implementer 0.485 +- 0.034 at 2e6. out_v7b: best sinusoid bound 2.027 (a=1.2), about 202x the measured 0.01003."
+  },
+  {
+   "severity": "low",
+   "description": "Theorem 4.3 covers only majorants valid for all l in R^K. The image of x->l(x) is a strict subset (e.g. l_k <= c_k), so majorants valid only on the image are not covered, and 'provably saturates' in the R08 verdict overstates the scope.",
+   "evidence": "Static reading of theory_note.md Sec 4.3; the proof takes sup over all l in R^K."
+  },
+  {
+   "severity": "low",
+   "description": "Labelling: the claims JSON calls the 1.34x figure the 'chi2 bound', but it is E min(chi2 V, 4 TV^2 max||h_k-m||^2). chi2 V alone is 1.47x. The note's table is labelled correctly.",
+   "evidence": "out_v5_p2_decomp.json: bound_chi2V_min_4TV2max 0.002291, bound_chi2V_alone 0.002519, actual E2 0.001712."
+  },
+  {
+   "severity": "low",
+   "description": "The main-run falsification reference (IS with the alpha=1/2 geometric-mean proposal) reuses the closed-form BC, mu_kj and Sigma_kj that the bounds use, so an error in BC would cancel. This is mitigated by the implementer's own quadrature check of BC and by the verifier's independent tests, which found no discrepancy.",
+   "evidence": "p1_lib.is_pair calls pair_closed_forms; verifier's quadrature (v1) and defensive IS (v2) found 0 violations."
+  },
+  {
+   "severity": "nit",
+   "description": "p1_falsification_retest.json reports implied_vs_IS_z = -52 for instance 57 using only the IS SE. Including the MC-excess SE (4.2e-6) gives z ~ -0.9. The value is not used in any claim.",
+   "evidence": "p1_falsification_retest.json instance 57: implied 2.636e-5, IS 3.026e-5 +- 7.5e-8, excess SE 4.22e-6."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/theory/verify/VERIFICATION_REPORT.md"
+}

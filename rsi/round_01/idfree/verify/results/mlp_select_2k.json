@@ -1,0 +1,77 @@
+{
+ "size": "2k",
+ "grid": [
+  {
+   "act": "relu",
+   "alpha": 0.0001,
+   "val_mse": 0.6758631059675813,
+   "val_approx": 0.06881745164175801,
+   "n_iter": 186,
+   "seconds": 10.3
+  },
+  {
+   "act": "relu",
+   "alpha": 0.01,
+   "val_mse": 0.6759140796370895,
+   "val_approx": 0.06865831812028607,
+   "n_iter": 142,
+   "seconds": 7.9
+  },
+  {
+   "act": "relu",
+   "alpha": 0.1,
+   "val_mse": 0.6737273013565771,
+   "val_approx": 0.06658226553501088,
+   "n_iter": 250,
+   "seconds": 12.6
+  },
+  {
+   "act": "relu",
+   "alpha": 1.0,
+   "val_mse": 0.6764043172819594,
+   "val_approx": 0.06839279352122432,
+   "n_iter": 147,
+   "seconds": 6.7
+  },
+  {
+   "act": "tanh",
+   "alpha": 0.0001,
+   "val_mse": 0.6642731913041513,
+   "val_approx": 0.05666301529125096,
+   "n_iter": 192,
+   "seconds": 7.4
+  },
+  {
+   "act": "tanh",
+   "alpha": 0.01,
+   "val_mse": 0.6641540745459366,
+   "val_approx": 0.0565522056594724,
+   "n_iter": 192,
+   "seconds": 8.0
+  },
+  {
+   "act": "tanh",
+   "alpha": 0.1,
+   "val_mse": 0.6632264886311106,
+   "val_approx": 0.05567813139188504,
+   "n_iter": 192,
+   "seconds": 8.8
+  },
+  {
+   "act": "tanh",
+   "alpha": 1.0,
+   "val_mse": 0.6631092016984783,
+   "val_approx": 0.055943380263835496,
+   "n_iter": 177,
+   "seconds": 7.5
+  }
+ ],
+ "chosen": {
+  "act": "tanh",
+  "alpha": 1.0,
+  "val_mse": 0.6631092016984783,
+  "val_approx": 0.055943380263835496,
+  "n_iter": 177,
+  "seconds": 7.5
+ }
+}

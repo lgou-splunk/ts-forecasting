@@ -1,0 +1,179 @@
+{
+ "item": "idfree",
+ "claim_checks": [
+  {
+   "claim_id": "idfree-01-orthogonality",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived: E[(y-m)'(m-g)|x]=0 by the tower property, for g fitted on data independent of the test set. Numerically checked on my own 250k-window test set (entropy 31415926), using my own bank construction and Bayes predictor. These match the prototype to 3.5e-18 (covariances) and 1.2e-14 (Bayes mean).",
+   "notes": "For every model, approx and paired excess agree within the paired SE. Examples: a_full 0.00407 vs 0.00415±0.00014; E2E rand-init 0.05109 vs 0.05118±0.00057; gate-NLL 0.00324 vs 0.00336±0.00015. My test-set Bayes MSE is 0.60744±0.00134."
+  },
+  {
+   "claim_id": "idfree-02-generative-idfree-beats-idsupervised",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own numpy EM (full covariance; free-mean and zero-mean variants), own plain k-means++ seeding, 10 restarts selected by training log-likelihood, own GMR predictor. Compared with the document recipe (prototype train_gate + per-mechanism OLS) on new training streams (entropy 16180339, keys 0,1,2) and my test set. At 96k: EM warm-started from the 24k solution plus 2 k-means++ restarts, seeds 0 and 1.",
+   "notes": "At 24k, paired Δapprox(EM zero-mean − a_full) = −0.00125/−0.00134/−0.00158 (SE ≤ 0.00004; ΔMSE −0.00121±0.00010, −0.00117±0.00011, −0.00159±0.00011), and Δ(EM free − a_full) = −0.00090/−0.00119/−0.00138. Within the same 1718 class, EM zero-mean − a_red = −0.00089/−0.00109/−0.00123. At 96k, Δ(EM zero − a_full) = −0.00034/−0.00030 and Δ(EM free − a_full) = −0.00029/−0.00026. Mean ratio to a_full: 0.66 (zero-mean) and 0.72 (free) at 24k; 0.70 and 0.74 at 96k. Condition: EM must reach the ML basin. That needed several restarts at 24k, and at 96k both of my plain k-means++ restarts failed, so only the warm start succeeded."
+  },
+  {
+   "claim_id": "idfree-03-prototype-uses-ids-inefficiently",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own complete-data MLE feeding my own GMR code, on my seeds and test set. Expert identity checked numerically. Added a CE ridge scan λ ∈ {1e-5, 1e-4, 1e-3, 3e-3, 1e-2} with selection by validation MSE, plus an unregularized λ=0 MLE, to test whether the gap is a tuning artifact.",
+   "notes": "Paired a2_free − a_full: −0.00120/−0.00142/−0.00163 at 24k (ratio of means 0.651, i.e. −35%) and −0.00037/−0.00033 at 96k (0.671). Expert maximum difference is 6.8e-15. Validation picks λ=1e-5 on all 3 seeds; larger λ is worse (gate + true experts 0.00235/0.00231/0.00254 at λ=1e-4), and λ=0 is also worse. So the inefficiency is not a ridge-tuning artifact."
+  },
+  {
+   "claim_id": "idfree-04-ce-gate-matches-local-asymptotics",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Recomputed I_CE and H independently: different gauge (white is the reference), standardized features, 60k fresh histories with a different seed. Fitted both the unregularized CE MLE (the estimator the formula actually describes) and the prototype λ=1e-5 gate at n = 24k (3 seeds), 48k (2 seeds, a new n) and 96k.",
+   "notes": "Prediction reproduced: tr(H I^-1) = 305.3 vs their 309.2, giving 0.00159 at 24k and 0.000398 at 96k. The λ=1e-5 gate + true experts lands at 0.00153/0.00175/0.00188 at 24k (+8%), 0.000783/0.000858 at 48k (+3%) and 0.000454/0.00041 at 96k (+8%). The unregularized MLE lands at 0.00171/0.00194/0.00211 (+21%), 0.000845/0.000936 (+12%) and 0.000485 (+22%, one seed). Order of magnitude and 1/n scaling hold. But 'equals (+4%)' overstates the precision, and the close match partly reflects ridge shrinkage offsetting finite-sample inflation. Single-seed spread is about 10%."
+  },
+  {
+   "claim_id": "idfree-05-price-of-missing-ids",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Own EM vs own complete-data MLE, paired on my test set. I also ran EM started at the truth for both free-mean and zero-mean (own code).",
+   "notes": "Price at 24k (ratio EM/a2): zero-mean 1.080 (per seed +6.4/+8.7/+8.9%) and free 1.097, vs their 1.11. At 96k: 1.110 and 1.109, matching theirs. EM from the truth equals the selected solution on every seed (free Δapprox = 0; zero-mean LL equal to 1e-7). So 'missing information, not optimisation' is confirmed. The 24k magnitude is about 8–10% rather than 11–12%, which is within seed variability."
+  },
+  {
+   "claim_id": "idfree-06-em-local-optima",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Own EM with my own plain (non-greedy) k-means++ seeding: 10 restarts per seed at 24k, 2 at 96k. Basin defined as LL within 1e-3 of EM started at the truth.",
+   "notes": "Free-mean basin hits: 2/10, 2/10, 3/10 (7/30 ≈ 0.23, theirs 16/60) and 0/4 at 96k. Zero-mean: 11/30. Selecting on training LL picked the basin whenever any restart found it, and EM-from-truth LL exceeds the true-parameter LL (−21.824 vs −21.872, −21.726 vs −21.772, −21.850 vs −21.896). 'The only failure mode' is overstated: the K=10 fit also shows covariance-floor degeneracy (a 3e-4-weight component), and success depends strongly on the initializer and restart budget."
+  },
+  {
+   "claim_id": "idfree-07-recovery-merges-splits",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "ARI ceilings from the true parameters on my test set, plus my own EM solutions. I also re-evaluated the implementer's saved GMMs (K=4/7/10 and the seed-1 local optimum) with my own GMR and evaluation code on my test set, and computed Bhattacharyya coefficients by my own formula.",
+   "notes": "Ceiling ARI 0.863 (joint window) / 0.724 (history only) vs my ML solutions at 0.857–0.858 / 0.719–0.720. The seed-1 local optimum reproduces: 0.00648 vs 0.00288 for the oracle-init fit (+0.0036); the merged component holds 95.4% of AR+ and 97.6% of RBF, with an extra 1.27%-weight component. Per mechanism, AR+ goes 0.0035→0.0151 and RBF 0.0041→0.0107. K=4 gives about 0.036 with merges {AR+, RBF, trend} and {periodic, local_periodic}. K=10 costs +0.0013. Minor corrections: BC 0.64 is the history-only coefficient (joint window 0.49). For K=10 seed 1 the extra components include a degenerate 0.0003-weight one and a 0.056/0.086 split of a mechanism, not just 0.008–0.014-weight additions."
+  },
+  {
+   "claim_id": "idfree-08-e2e-mse-fails",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own MSE objective and gradient (FD relative error ≤ 5.5e-8), own gauge (1870 parameters), L-BFGS for 1000 iterations from the truth, my EM solution, and a random init; also the reduced 1718-parameter architecture. I separately FD-checked the implementer's moe_objective (≤ 2.3e-7).",
+   "notes": "At λ=1e-8: truth-init 0.0324/0.0324; EM-init 0.0323/0.0349; random-init 0.0511; reduced architecture 0.0273. Training MSE ends 0.022–0.026 below the Bayes training MSE (random init −0.015), so the fits overfit. Not re-run: K=4, K=10 and the 96k probe. All runs (theirs and mine) stop at the iteration cap; their 4000-iteration calibration shows test error rising further, so the cap does not flatter the failure."
+  },
+  {
+   "claim_id": "idfree-09-no-regulariser-rescues-e2e",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own E2E runs with gate ridge λ ∈ {3e-5, 1e-4, 3e-4, 1e-3} (seed 0) and λ=1e-4 on seeds 1 and 2 plus a random init, with validation tracked every 50 iterations on my own validation set.",
+   "notes": "The literal claim holds: nothing tested is competitive. Best λ=1e-4 at 1000 iterations from the EM init gives 0.0194/0.0290/0.0255 (mean 0.0246 ≈ 6× a_full) and 0.0366 from a random init; λ=1e-3 gives 0.069 (train excess +0.059, shrinkage bias). Early stopping from EM or truth inits is best at the start. However, the ridge does cut the error by about 25–35% relative to λ=1e-8, which the headline numbers do not reflect."
+  },
+  {
+   "claim_id": "idfree-10-mse-trained-gate-fails",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own gate-only MSE fit with the true experts fixed, started at the exact Bayes gate, 3000 iterations, 2 seeds; plus λ=1e-4 on seed 1.",
+   "notes": "At λ=1e-8: 0.0261/0.0275 (train approx 0.021/0.020; train excess −0.022) vs CE gate + true experts 0.00153/0.00175, i.e. 16–17×. With λ=1e-4: 0.0151, about 9×. The '18×' figure applies to the essentially unregularized fit. Their zero-init vs truth-init discrepancy is confounded with non-convergence: all their runs hit the 3000-iteration cap, and zero-init ends at a higher training objective."
+  },
+  {
+   "claim_id": "idfree-11-information-bound-forecast-loss-vs-ids",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Re-derived (i)–(iii) by hand. Finite-difference check of Jδ = Cov_w(a, h) (relative error 2.6e-8), the Cauchy–Schwarz bound (0 violations in 2000 windows) and the CE-information identity (MC ratio 0.989). Evaluated the bound with the σ²(x) it actually requires, λ_min(Cov(y|x)), on 60k histories.",
+   "notes": "The algebra is correct, and E S/M = 0.0202 = R_Bayes − R_oracle. The numerical reading is wrong. S(x) is summed over the 8 steps, so the valid fraction is S/λ_min: mean 1.29, median 0.31, and above 1 on 29% of windows, so the bound is vacuous on average. The direction-weighted bound is 25.2 against an actual 0.595 (top direction) and 2.08 against 0.108 (median direction). The implementer's S/tr Cov (0.048, quoted as 'fraction ≈ 0.05') is not a bound: the measured fractions exceed it (0.595 > 0.372; 0.108 > 0.072). The 11% figure is supported only by the direct eigenvalue computation."
+  },
+  {
+   "claim_id": "idfree-12-information-ordering-ce-nll-mse",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Re-derived the ordering (law of total variance; E[s_NLL ψ_LS'] = H together with matrix Cauchy–Schwarz). Recomputed I_CE, I_NLL (8 y-draws), H and V independently: white gauge, standardized features, 60k histories, a different seed.",
+   "notes": "tr(H I_CE^-1), tr(H I_NLL^-1) and tr(V H^-1) = 305.3 / 481.4 / 2308.4 (theirs 309.2 / 482.5 / 2310.1). The 24k predictions are 0.00159 / 0.00251 / 0.0120. Generalized eigenvalues of HV^-1H vs I_CE: median 0.108 (10–90%: 0.038–0.274; max 0.595). I_NLL vs I_CE: median 0.625 (0.314–0.826; max 1.11 > 1 from MC noise in my run too). I_NLL vs HV^-1H: minimum 1.38."
+  },
+  {
+   "claim_id": "idfree-13-conditional-nll-route",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Own gate-only conditional-NLL fit (true experts and S_k fixed) from both zero and the truth, seed 0. FD-checked the implementer's full NLL gradient (6.2e-8).",
+   "notes": "Gate-only: 0.00325 from zero vs 0.00324 from the truth, so it is well posed, about 8× better than the MSE gate (0.0261) and 2.1× worse than CE (0.00153); observed/asymptotic ratio is 1.29. Not re-run: the full ID-free mixture-density fit (0.0073) and the seed-1 inheritance."
+  },
+  {
+   "claim_id": "idfree-14-generic-mlps",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "sklearn MLPRegressor with my own grid over L2 alpha (1e-4 to 100) × activation (Adam, early stopping), selected on my validation set; the chosen configuration was then evaluated on 3 seeds on my test set. The implementer had fixed alpha at 1e-4.",
+   "notes": "2k MLP: no gain from tuning (best validation approx 0.0557 vs 0.0567), so about 13.7× a_full is confirmed. 20k MLP: validation picks ReLU with alpha=1, giving test 0.0364/0.0324/0.0370 (mean 0.0353, 26% better than their 0.0475). That is about 8.7× a_full, not 12×. The grid response is non-monotone (alpha 0.1 and 3 give about 0.049), so the gain is somewhat noisy."
+  },
+  {
+   "claim_id": "idfree-15-exact-parameter-count",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Numerical rank of the Jacobian dg/dθ over 3000 test histories (24,000 rows) at the exact Bayes parameters and at a random generic point, for the 2023, 1870 and 1718 parameterizations. Independent checks of the bank-structure facts and of the 652 arithmetic.",
+   "notes": "The 2023 class has rank 1870 (a 153-dim null space, eigen-gap about 1e10); the 1870 and 1718 classes are full rank at both points. Confirmed: rank-1 AR experts (σ2/σ1 about 1e-15), rank-2 periodic and trend experts, centrosymmetric stationary precisions, exact AR sign flip. Wording caveats: the 96 linear-gate and 56 intercept parameters are identifiable structural zeros, not redundancies. 652 is an upper bound under the listed structure (no minimality shown), and '13 numbers' depends on what is hard-coded."
+  },
+  {
+   "claim_id": "idfree-16-reduced-model-better",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Paired reduced-vs-full comparison of the document recipe (prototype train_gate on features without linear terms + experts without intercept) on my seeds and test set, plus the zero-mean vs free-mean complete-data MLE and EM.",
+   "notes": "a_red − a_full = −0.00035/−0.00025/−0.00036 at 24k (ratio 0.921, negative on every seed) and −0.00008/−0.00007 at 96k (0.930). a2_zero/a2_free = 0.936; EM zero/EM free = 0.92."
+  },
+  {
+   "claim_id": "idfree-17-e2e-divergence-from-degenerate-component",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Loaded the implementer's saved K=10 seed-1 E2E model and its GMM initialization and evaluated them with my own prediction code on my test set; computed the Σxx eigenvalues.",
+   "notes": "Test approx is 6.4e4 (they report 1.2e5) and the maximum |expert coefficient| is 1.5e4. The GMM has a 0.0003-weight component whose smallest Σxx eigenvalue is 1.0e-6, exactly the covariance floor."
+  },
+  {
+   "claim_id": "idfree-18-verdict-R03",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Synthesis of my independent replications above (different seeds and test set, own EM, E2E and Fisher code, tuned baselines).",
+   "notes": "Generative ID-free route confirmed: at 24k EM is 0.66 (zero-mean) and 0.72 (free) of a_full's excess; at 96k 0.70 and 0.74 (they report 0.69 and 0.68). The forecasting-loss route is confirmed qualitatively but its factors are overstated. With a validation-relevant ridge λ=1e-4, E2E averages 0.0246 (6×, closing 85% of the linear→Bayes gap), vs the headline 8.5× / 80%. The tuned 20k MLP is 8.7×, not 12–14×. The quoted mechanism number ('S/σ² ≈ 0.05') is wrong (see claim 11)."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "medium",
+   "description": "Prop. 2(iii) is evaluated incorrectly in the summary, Finding 5 and claim 18. S(x) is a sum over the 8 horizon steps, and the bound needs σ²(x) = λ_min(Cov(y|x)). The quoted 'E S/M = 0.0203 vs noise ≈ 0.6' and 'fraction S/σ² ≈ 0.05' are off by at least 8×, and the S/tr Cov quantity is not a bound at all: it is exceeded by the actual information fractions. The correctly evaluated bound is vacuous on average. The 'forecast loss sees only ~5%' mechanism number should be dropped; the direct generalized-eigenvalue result (median 11%) stands on its own.",
+   "evidence": "verify/results/fisher_nmc60000_R8.json: mean S/λ_min = 1.29 (median 0.31; 29% of windows > 1); mean S/tr Cov = 0.0476 (reproduces their 0.048). Direction-weighted check: top direction actual 0.595 vs λ_min bound 25.2 vs 'S/trCov bound' 0.372 (violated); median direction actual 0.108 vs 2.08 vs 0.072 (violated)."
+  },
+  {
+   "severity": "medium",
+   "description": "The headline forecasting-loss gap (E2E 8.5× a, closing 79.6% of the linear→Bayes gap) uses the essentially unregularized λ=1e-8 runs. Validation selection was applied only across initializations, not across λ. The implementer's own λ scan (seed 0, 2000–3000 iterations) already showed λ=1e-5 or 1e-4 better (validation 0.025), and at the main grid's 1000-iteration budget a λ=1e-4 ridge gives a mean of 0.0246 over 3 seeds. The qualitative conclusion stands; the quantitative factor is overstated by about 1.4×. The same applies to the gate-only MSE '18×' (about 9× with λ=1e-4).",
+   "evidence": "verify/results/e2e_e2e_full_em_lam*.json: EM-init λ=1e-8: 0.0323/0.0349; λ=1e-4: 0.0194/0.0290/0.0255; λ=3e-5 0.0237; λ=3e-4 0.0262; λ=1e-3 0.0693. Random init: 0.0511 → 0.0366. Gate-only from truth (seed 1): 0.0275 → 0.0151. Implementer: results/diag_b_curves_K7_n24000_s0_lam*.json."
+  },
+  {
+   "severity": "low",
+   "description": "The generic-MLP baseline was under-tuned: alpha was fixed at 1e-4 and only activation × solver was searched, and the 20k Adam model early-stopped after about 44–51 epochs. With L2 tuned on validation, the 20k MLP is 26% better, so the stated '12–14×' should be about 9–14×.",
+   "evidence": "verify/results/mlp_select_20k.json and mlp_select_20k_ext.json (validation-chosen ReLU, alpha=1); mlp_final_20k_relu_1.json: test 0.0364/0.0324/0.0370 vs implementer 0.0458/0.0478/0.0489. 2k MLP: no gain (mlp_select_2k.json)."
+  },
+  {
+   "severity": "low",
+   "description": "Claim 04 compares the asymptotic formula, which describes the unregularized MLE, against a ridge-regularized (λ=1e-5) fit and calls the match 'equal (+4%)'. The unregularized MLE is 12–22% above the prediction at 24k, 48k and 96k. The near-exact match partly reflects shrinkage offsetting finite-sample inflation. Single-seed variability is about 10%.",
+   "evidence": "verify/results/ce_asym_n{24000,48000,96000}_s*.json: MLE 0.00171/0.00194/0.00211 (24k), 0.000845/0.000936 (48k), 0.000485 (96k) vs predictions 0.00159/0.000795/0.000398. Implementer's own seed-0 λ=0 value was 0.00200 (+24%), in diag_a_ce_scan_n24000_s0.json."
+  },
+  {
+   "severity": "low",
+   "description": "'The only failure mode of the ID-free generative route is EM local optima' is overstated. Covariance-floor degeneracy also occurs (K=10, seed 1) and propagates into fine-tuning. Reaching the ML basin depends heavily on the initializer and restart budget: with my plain k-means++, 7/30 restarts succeeded at 24k and 0/4 at 96k, where only a warm start from the 24k fit worked. With a single restart the route usually fails to beat the ID-supervised student.",
+   "evidence": "verify/results/core_n24000_s*.json and core_n96000_s*.json restart tables; misc_implementer_models.json (K=10 seed-1 component weight 0.0003, min Σxx eigenvalue 1.0e-6)."
+  },
+  {
+   "severity": "low",
+   "description": "The 'price of missing IDs ≈ 11–12%' is somewhat seed-dependent. My 24k replication gives +8% (zero-mean) and +10% (free); 96k agrees at +11%. The direction and order of magnitude are confirmed.",
+   "evidence": "verify/results/verify_tables.md, paired rows em_zero−a2_zero (ratio 1.080 at 24k, 1.110 at 96k) and em_free−a2_free (1.097, 1.109)."
+  },
+  {
+   "severity": "info",
+   "description": "Wording and precision issues. (1) The '96 linear-gate and 56 intercept redundancies' are identifiable parameters whose Bayes value is 0 (the 1870 class has full Jacobian rank), not redundancies. (2) 652 is an upper bound under the listed structure, not a proven minimum. (3) 'Bhattacharyya 0.64' for AR+/RBF is the history-only coefficient; on the joint window that EM fits it is 0.49. (4) K=10 seed 1 contains a degenerate component and a split mechanism, not only small added components. (5) The 24k/96k ratio is 3.6–3.8 in my runs vs 3.9–4.0 reported; approximate 1/n scaling still holds.",
+   "evidence": "verify/results/params_rank.json; misc_implementer_models.json (BC table, K=10 weights 0.0003/0.0088/0.0563/0.0855); verify_tables.md."
+  },
+  {
+   "severity": "info",
+   "description": "Every E2E and gate-only MSE fit (implementer's and mine) stopped at the iteration cap of 1000 or 3000. Longer training only increases overfitting, so the 'fails' conclusions are not flattered by this. However, the claim that the MSE gate problem is 'not well posed' (zero-init vs truth-init give different answers) is confounded with non-convergence and non-convexity: the zero-init runs end at a higher training objective.",
+   "evidence": "Implementer results/d_gate_n24000_s*.json (all nit=3000; seed 0: zero-init J 0.58543 vs truth-init 0.58268); calib_b_e2e_full_lam1e-8_K7_n24000_s0_maxiter4000.json (test 0.055→0.059 at 4000 iterations)."
+  },
+  {
+   "severity": "info",
+   "description": "No test-set leakage found. Every selection uses training LL, training loss or the separate validation set, and the implementer's MSE and NLL gradients pass my independent finite-difference checks. The 20-restart variant was added after the 5-restart seed-1 failure was seen (a forking path), but the failure was also visible on validation and the selection rule itself is legitimate.",
+   "evidence": "Code review of run_*.py and aggregate.py. FD checks: implementer moe_objective ≤ 2.3e-7; run_f_nll.nll_objective 6.2e-8 (verify/logs)."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/idfree/verify/results/verify_tables.md"
+}

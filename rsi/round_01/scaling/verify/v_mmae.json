@@ -1,0 +1,59 @@
+{
+ "L16": {
+  "n": 3000,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 1.3322676295501878e-15,
+   "linear_trend": 1.1102230246251565e-16
+  },
+  "loglik_max_abs": 9.777068044058979e-12,
+  "loglik_max_rel": 1.0006250835589456e-14,
+  "weights_max_abs": 4.451994328746878e-14,
+  "weights_vs_posterior_fn": 4.451994328746878e-14,
+  "expert_means_max_abs": 9.181544413650045e-14,
+  "expert_var_max_abs": 8.049116928532385e-16,
+  "mixture_mean_max_abs": 9.037215420448774e-14,
+  "mixture_var_max_abs": 9.681144774731365e-14,
+  "elapsed_s": 0.0421297550201416
+ },
+ "L64": {
+  "n": 3000,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 5.1455155394333415e-15,
+   "linear_trend": 2.220446049250313e-16
+  },
+  "loglik_max_abs": 1.4597389963455498e-10,
+  "loglik_max_rel": 1.513370204272362e-13,
+  "weights_max_abs": 6.697975507563569e-13,
+  "weights_vs_posterior_fn": 6.697975507563569e-13,
+  "expert_means_max_abs": 6.858263956743826e-13,
+  "expert_var_max_abs": 2.7755575615628914e-16,
+  "mixture_mean_max_abs": 1.0490497359683104e-12,
+  "mixture_var_max_abs": 7.884803920887862e-13,
+  "elapsed_s": 0.317779541015625
+ },
+ "L256": {
+  "n": 1000,
+  "covariance_identity_max_abs": {
+   "white": 0.0,
+   "AR_positive_OU": 5.551115123125783e-17,
+   "AR_negative": 5.551115123125783e-17,
+   "periodic": 2.543837998968532e-14,
+   "linear_trend": 2.220446049250313e-16
+  },
+  "loglik_max_abs": 1.8362698028795421e-09,
+  "loglik_max_rel": 4.417697695698496e-13,
+  "weights_max_abs": 1.6497914145929826e-13,
+  "weights_vs_posterior_fn": 1.6497914145929826e-13,
+  "expert_means_max_abs": 2.6518336138092735e-12,
+  "expert_var_max_abs": 7.771561172376096e-16,
+  "mixture_mean_max_abs": 6.918909889463976e-13,
+  "mixture_var_max_abs": 1.0302869668521453e-13,
+  "elapsed_s": 1.7280902862548828
+ }
+}

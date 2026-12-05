@@ -1,0 +1,14 @@
+[   9.2s] ETTh1 0 {'val': 0.39234218036479035, 'test': 0.3718851747582027}
+[  17.6s] ETTh1 1 {'val': 0.3956372582921142, 'test': 0.3740282859815337}
+/home/user/ts-forecasting/.venv/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+[  26.2s] ETTh1 2 {'val': 0.3966739500030526, 'test': 0.37705644566516655}
+[  34.0s] ETTh2 0 {'val': 0.10224309575041861, 'test': 0.13527649136989717}
+[  41.5s] ETTh2 1 {'val': 0.10282210289087425, 'test': 0.13507081903611518}
+[  49.2s] ETTh2 2 {'val': 0.10187707437645936, 'test': 0.1355041468624294}
+[  59.2s] ETTm1 0 {'val': 0.17058696598179957, 'test': 0.17293957857802036}
+[  73.3s] ETTm1 1 {'val': 0.17114210332625424, 'test': 0.17355897715711488}
+[  85.4s] ETTm1 2 {'val': 0.16895427054397263, 'test': 0.17255459481980012}
+[  94.4s] ETTm2 0 {'val': 0.06358494283069882, 'test': 0.07069282056074662}
+[ 104.6s] ETTm2 1 {'val': 0.06361206884744852, 'test': 0.07099827626616245}
+[ 114.0s] ETTm2 2 {'val': 0.06353624086345493, 'test': 0.07103335254669176}

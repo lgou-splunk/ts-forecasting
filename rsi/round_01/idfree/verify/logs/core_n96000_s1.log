@@ -1,0 +1,26 @@
+09:15:56 (a) done 97s nit=575,541
+09:16:01 EM-from-truth LL=-21.82988 it=7 true-param LL=-21.84148
+09:16:06 EM free warm24k: LL=-21.82988 it=14 approx=0.00079 basin=True 4.6s
+09:17:30 EM free kmpp0: LL=-21.90460 it=315 approx=0.00411 basin=False 84.0s
+09:19:49 EM free kmpp1: LL=-22.10747 it=534 approx=0.01190 basin=False 139.3s
+09:19:59 EM zero kmpp_si0: LL=-21.83071 it=32 approx=0.00075
+09:20:34 EM zero kmpp_si1: LL=-21.83071 it=139 approx=0.00075
+09:20:38 EM zero warm24k: LL=-21.83071 it=15 approx=0.00075
+09:20:39   a_full                       approx=0.00105+-0.00001 excess=0.00108+-0.00007
+09:20:39   a_full_gate_true_experts     approx=0.00041+-0.00001 excess=0.00041+-0.00005
+09:20:39   a_red                        approx=0.00098+-0.00001 excess=0.00104+-0.00007
+09:20:39   a2_free                      approx=0.00072+-0.00000 excess=0.00074+-0.00006
+09:20:39   a2_zero                      approx=0.00068+-0.00000 excess=0.00072+-0.00005
+09:20:39   em_truth                     approx=0.00079+-0.00000 excess=0.00080+-0.00006
+09:20:39   em_free                      approx=0.00079+-0.00000 excess=0.00080+-0.00006
+09:20:39   em_zero                      approx=0.00075+-0.00000 excess=0.00077+-0.00006
+09:20:39   a2_free-a_full         dapprox=-0.00033+-0.00001 dmse=-0.00033+-0.00005
+09:20:39   a2_zero-a_red          dapprox=-0.00030+-0.00001 dmse=-0.00033+-0.00004
+09:20:39   a_red-a_full           dapprox=-0.00007+-0.00000 dmse=-0.00003+-0.00002
+09:20:39   em_free-a_full         dapprox=-0.00026+-0.00001 dmse=-0.00027+-0.00005
+09:20:39   em_zero-a_full         dapprox=-0.00030+-0.00001 dmse=-0.00030+-0.00005
+09:20:39   em_zero-a_red          dapprox=-0.00023+-0.00001 dmse=-0.00027+-0.00005
+09:20:39   em_zero-a2_zero        dapprox=+0.00007+-0.00000 dmse=+0.00006+-0.00002
+09:20:39   em_free-a2_free        dapprox=+0.00007+-0.00000 dmse=+0.00006+-0.00002
+09:20:39   em_truth-a2_free       dapprox=+0.00007+-0.00000 dmse=+0.00006+-0.00002
+09:20:39   em_free-em_truth       dapprox=+0.00000+-0.00000 dmse=+0.00000+-0.00000

@@ -1,0 +1,15 @@
+09:08:56 n=24000 s=0 lam=1e-05: gate+true 0.00150 student 0.00402 valMSE 0.61298 nit=2002
+09:09:17 n=24000 s=0 lam=0.0001: gate+true 0.00235 student 0.00482 valMSE 0.61377 nit=1256
+09:09:27 n=24000 s=0 lam=0.001: gate+true 0.00850 student 0.01083 valMSE 0.61976 nit=581
+09:09:34 n=24000 s=0 lam=0.003: gate+true 0.01521 student 0.01742 valMSE 0.62621 nit=366
+09:09:38 n=24000 s=0 lam=0.01: gate+true 0.02650 student 0.02852 valMSE 0.63695 nit=242
+09:10:13 n=24000 s=1 lam=1e-05: gate+true 0.00169 student 0.00389 valMSE 0.61249 nit=1966
+09:10:35 n=24000 s=1 lam=0.0001: gate+true 0.00231 student 0.00439 valMSE 0.61295 nit=1191
+09:10:47 n=24000 s=1 lam=0.001: gate+true 0.00825 student 0.01007 valMSE 0.61870 nit=597
+09:10:55 n=24000 s=1 lam=0.003: gate+true 0.01496 student 0.01656 valMSE 0.62507 nit=420
+09:11:00 n=24000 s=1 lam=0.01: gate+true 0.02626 student 0.02750 valMSE 0.63558 nit=236
+09:11:35 n=24000 s=2 lam=1e-05: gate+true 0.00185 student 0.00412 valMSE 0.61297 nit=1802
+09:11:57 n=24000 s=2 lam=0.0001: gate+true 0.00254 student 0.00472 valMSE 0.61348 nit=1169
+09:12:09 n=24000 s=2 lam=0.001: gate+true 0.00862 student 0.01062 valMSE 0.61949 nit=593
+09:12:17 n=24000 s=2 lam=0.003: gate+true 0.01532 student 0.01715 valMSE 0.62595 nit=398
+09:12:22 n=24000 s=2 lam=0.01: gate+true 0.02660 student 0.02820 valMSE 0.63669 nit=254

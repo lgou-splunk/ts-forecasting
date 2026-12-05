@@ -12,7 +12,7 @@ VD = "/home/user/ts-forecasting/rsi/round_01/realdata/verify"
 RD = "/home/user/ts-forecasting/rsi/round_01/realdata"
 DATASETS = ["ETTh1", "ETTh2", "ETTm1", "ETTm2"]
 A = dict(np.load(VD + "/v_losses.npz"))
-for extra in ("v_mlp_losses.npz", "v_learned_losses_r6.npz", "v_learned_losses_r4.npz"):
+for extra in ("v_mlp_losses.npz", "v_learned_losses_r6.npz", "v_learned_losses_r4.npz", "v_mlp_series_losses.npz"):
     try:
         A.update(dict(np.load(VD + "/" + extra)))
     except FileNotFoundError:
@@ -134,7 +134,15 @@ for tg in ("r6", "r4"):
         comps += [(f"irefit{tg}_K4series", "d3_ols_series"), (f"irefit{tg}_K4series", "i_iK4series"),
                   (f"irefit{tg}_K1series", "d3_ols_series"), (f"irefit{tg}_K4series", "d2_mlp_frozen(32, 32)"),
                   (f"irefit{tg}_K4series", "hB_theirpi")]
+for s_ in (0, 1, 2):
+    if f"ETTh1|test|mlpser_s{s_}|mse" in A:
+        comps += [("i_iK4series", f"mlpser_s{s_}"), (f"mlpser_s{s_}", "d2_mlp_frozen(32, 32)"),
+                  (f"mlpser_s{s_}", "d3_ols_series"), ("irefitr6_K4series", f"mlpser_s{s_}")]
 res["paired_test_mse"] = {f"{a} - {b}": analyse(a, b) for a, b in comps}
+if "ETTh1|val|mlpser_s0|mse" in A:
+    res["paired_val_mse_mlpser"] = {f"{a} - {b}": analyse(a, b, split="val") for a, b in
+                                    [("i_iK4series", "mlpser_s0"), ("mlpser_s0", "d2_mlp_frozen(32, 32)"),
+                                     ("mlpser_s0", "d3_ols_series"), ("i_iK4series", "mlpser_s1"), ("i_iK4series", "mlpser_s2")]}
 res["paired_test_mae"] = {f"{a} - {b}": analyse(a, b, metric="mae") for a, b in
                           [("i_iK4series", "d2_mlp_frozen(32, 32)"), ("i_iK4series", "d3_ols_series")]
                           + ([("i_iK4series", f"mlp_s{s_}") for s_ in (1, 2, 3)] if "ETTh1|test|mlp_s1|mae" in A else [])}

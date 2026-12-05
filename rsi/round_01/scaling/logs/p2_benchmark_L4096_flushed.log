@@ -1,0 +1,3 @@
+L= 4096 ss5    dense    2371.6 us/fc (  672.40 MB params, pre  33.63s) | quadfeat      n/a us | kalman   1060.4 us/fc ( 0.394 MB, pre  0.29s) | max|dm| 5.28e-11 | load 1.6
+L= 4096 proto7 dense    3431.6 us/fc (  941.36 MB params, pre  47.67s) | quadfeat      n/a us | kalman   1893.3 us/fc ( 1.052 MB, pre  0.48s) | max|dm| 6.81e-02 | load 2.0
+  L=4096 done in 124.9s

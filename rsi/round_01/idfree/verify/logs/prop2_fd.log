@@ -1,0 +1,1 @@
+{'max_rel_err_forecast_derivative': 2.5635256459152764e-08, 'cauchy_schwarz_violations': 0, 'max_ratio_lhs_over_bound': 1.0000000000000004, 'CE_info_MC_vs_exact': 0.9892858671586685}

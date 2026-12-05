@@ -1,0 +1,3 @@
+08:50:32 CE n=24000 s=0: MLE(lam=0) gate+true experts approx=0.001712 (nit 2223, CONVERGENCE: RELATIVE RED); prototype lam=1e-5: 0.001534
+08:51:45 CE n=24000 s=1: MLE(lam=0) gate+true experts approx=0.001944 (nit 2328, CONVERGENCE: RELATIVE RED); prototype lam=1e-5: 0.001750
+08:53:01 CE n=24000 s=2: MLE(lam=0) gate+true experts approx=0.002109 (nit 2433, CONVERGENCE: RELATIVE RED); prototype lam=1e-5: 0.001881

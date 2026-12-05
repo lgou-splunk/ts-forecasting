@@ -65,7 +65,7 @@ def abs_shape(ah, X):
     ll = ah.parts(X)[0]
     llw = AHW.parts(X)[0][:, 0]
     r = np.linalg.norm(X - X.mean(1, keepdims=True), axis=1)
-    return ll - (llw + (L - 1) * np.log(np.where(r > 0, r, 1.0)))[:, None]
+    return ll - llw[:, None]          # ACG log-density w.r.t. normalized uniform measure; 0 for white
 
 
 out = {}

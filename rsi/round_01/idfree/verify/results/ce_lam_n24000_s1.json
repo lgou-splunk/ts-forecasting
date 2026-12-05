@@ -1,0 +1,54 @@
+{
+ "n": 24000,
+ "seed": 1,
+ "rows": [
+  {
+   "lam": 1e-05,
+   "test_gate_true_experts": 0.0016913456525975885,
+   "test_student": 0.0038869746437607453,
+   "val_mse_student": 0.6124871031723692,
+   "nit": 1966,
+   "seconds": 34.9
+  },
+  {
+   "lam": 0.0001,
+   "test_gate_true_experts": 0.0023109913302737655,
+   "test_student": 0.004391432510859071,
+   "val_mse_student": 0.612947759292212,
+   "nit": 1191,
+   "seconds": 22.1
+  },
+  {
+   "lam": 0.001,
+   "test_gate_true_experts": 0.008246235595178706,
+   "test_student": 0.010070158763456363,
+   "val_mse_student": 0.6187015882872184,
+   "nit": 597,
+   "seconds": 11.3
+  },
+  {
+   "lam": 0.003,
+   "test_gate_true_experts": 0.014956184024831702,
+   "test_student": 0.016561516043813004,
+   "val_mse_student": 0.6250708864888647,
+   "nit": 420,
+   "seconds": 8.1
+  },
+  {
+   "lam": 0.01,
+   "test_gate_true_experts": 0.026257206620591,
+   "test_student": 0.0275028203026037,
+   "val_mse_student": 0.6355809505514448,
+   "nit": 236,
+   "seconds": 4.8
+  }
+ ],
+ "val_selected": {
+  "lam": 1e-05,
+  "test_gate_true_experts": 0.0016913456525975885,
+  "test_student": 0.0038869746437607453,
+  "val_mse_student": 0.6124871031723692,
+  "nit": 1966,
+  "seconds": 34.9
+ }
+}

@@ -1,0 +1,238 @@
+{
+ "item": "scaling",
+ "summary": "ITEM I4 (scaling): continuous-parameter priors and bank size (R09), a long-context Bayes architecture (R07), and the trend prior in physical units (R10). Everything is in /home/user/ts-forecasting/rsi/round_01/scaling: scripts, logs/, results/*.json, figures/fig1_excess_vs_K.png and fig2_K_vs_L.png. No REPORT.md was written because the harness blocks subagents from writing report files, so this structured output is the report. Nothing outside the directory was modified. Every run used single-threaded BLAS.\n\n=== HEADLINE ANSWERS ===\n\n1. HOW MANY MECHANISMS DOES A BANK NEED? It depends on what the bank must be accurate for.\n\n(a) Point-forecast MSE within a fixed fraction eps of R_Bayes.\n- K is set by the predictive sensitivity s_L = E||d_theta m_theta(x)||^2/M, not by the Jeffreys volume.\n- AR(1) coefficient, phi~U(-.95,.95), equal-width midpoint banks, K_1% for L=16/64/256/1024: 4.17/5.08/5.67/6.18. It saturates at the closed-form ceiling 6.72.\n- Jeffreys- or sensitivity-quantile placement: 3.13→4.51 (ceiling 4.55).\n- K_0.1%: 9.97→18.88 (ceiling 21.2).\n- Frequency, f~U(1/20,1/4), SNR 10, K_1%: 38.6/214.9/1137/5426. Local log-log slopes are 1.24, 1.20, 1.13; theory gives 1.05 and then 1.01, i.e. K→5.74·L = pi·W·L·sqrt(SNR/(12 eps)). That is about 29x oversampling of the Rayleigh grid 1/L.\n\n(b) History-density accuracy (KL(p_cont||p_K) ≤ 0.01 nats), or a tolerance of 10% of the parameter's identification cost.\n- K follows the Jeffreys volume J_L = ∫sqrt(I_L).\n- KL criterion: AR 8.1/17.8/37.9/75.3 (slope 0.54); frequency 35/276/2232/18006 (slope 1.50). J_L slopes are 0.51 and 1.50.\n\nSo the RSI_DESIGN prediction (K ∝ L^{1/2} for AR, L^{3/2} for frequency) is confirmed for (b) and refuted as the asymptotic law for (a).\n\n2. RECOMMENDED LONG-CONTEXT ARCHITECTURE: a Kalman bank (MMAE / linear-RNN heads).\n- For Markov mechanisms it is exactly the closed-form Bayes forecaster.\n- Gate: softmax_k(log pi_k + accumulated innovation log-likelihood). Forecast: sum_k w_k H_k F_k^h z_{L|L,k}.\n- Gains are input-independent and precomputed.\n- Cost is O(sum_k L d_k^2) time and O(sum_k L d_k) memory, versus O(K L^2) for both in the dense gate.\n- Smooth non-Markov kernels: order-6 Taylor (Hartikainen-Sarkka) state-space realizations, d=6 for RBF and 12 for local-periodic. Excess is 0.005% of R_Bayes at L=16 and ≤0.011% up to L=1024.\n- Continuous parameters: node banks sized by the excess law (*) below. For frequencies, an FFT/zoom-FFT likelihood grid is the better implementation.\n- Switching would need IMM; this was not tested.\n\n3. R10: the prototype trend is, in physical steps, f(t)=a+beta_L t with sd(beta_L)=0.632/(L-1).\n- That is 0.042 at L=16 and 0.00062 at L=1024, so the trend is a different process for every L.\n- The law of the shared last 24 points differs from the L=16 prior by KL 0.29 nats (L=32) up to 1.05 nats (L=1024).\n- The proposed fixed-unit version (sd(beta)=0.632/15 per step for all L) is consistent (KL 4e-15).\n- Its effect on the 7-mechanism Bayes-risk L-scan is small: paired difference -2.74e-4±2.5e-5 at L=32 and ≤3e-5 beyond.\n- It does change what the generator teaches: at L=1024 the sd of the trend's 8-step slope contribution is 0.005 under the prototype versus 0.34 in fixed units.\n\n=== PART 1 (R09) DETAILS ===\n\nFamilies (noise variance 0.1, M=8):\n- A: unit-stationary-variance AR(1).\n- B: a cos+b sin with a,b~N(0,1).\n\nBank construction:\n- An equal-weight, equal-width-midpoint K-bank IS the midpoint quadrature rule for the continuous-prior Bayes predictor; this follows by substitution.\n- By Pythagoras, R(m_K)=R_Bayes+E||m_K-m||^2/M. So the excess is estimated directly on a common test set (paired).\n- The paired MSE difference is also reported and agrees within its SE everywhere.\n\nHow per-node likelihoods were computed:\n- Family A: Kalman filters vectorised over nodes (precomputed gains).\n- Family B: exact 2x2 Woodbury algebra on a centred clock (diagonal Gram), O(L) per node via BLAS.\n\nImplementation checks (test_lib.py):\n- Kalman vs dense log-likelihood ≤5.7e-13.\n- Woodbury vs dense ≤1e-10.\n- Exact Fisher information vs Monte-Carlo score variance within 1.5 SE (N=20000).\n- Analytic vs finite-difference sensitivity agree to 1e-9.\n\nReference and grid convergence:\n- Reference: composite Gauss-Legendre, 8 nodes per panel. For A the panels have equal Jeffreys arc length; for B they are uniform and resolve posteriors up to 10x the mean Fisher information (4x at L=1024).\n- Test sets: A N=40000/20000/10000/6000; B N=40000/16000/6000/1200; seeds SeedSequence([20261205, fam(1=A, 2=B), L]).\n- Grid convergence (coarse vs fine, full test set): mean ||dm||^2/M ≤ 9e-27, i.e. ≤9e-24 of the 1% threshold; max |dm| ≤ 5e-12.\n\nReference Bayes risks:\n- R_Bayes for A: 1.02285/1.01305/1.01054/1.00719 (SE ≤0.0017).\n- R_Bayes for B: 0.15370/0.10911/0.10204/0.10050.\n- Identification cost of theta decays as 1/L, using the low-variance estimator E[Var_{theta|x} m_theta]/M.\n  - A: 0.015212±0.00011, 0.003897, 0.001005, 0.000257±0.000006.\n  - B: 0.04125, 0.005987, 0.00126, 0.00030.\n- For A at L=1024 the naive R_ref-R_oracle comes out at -0.0009, because its MC error (0.0017) is larger than the cost itself.\n\nTHEORY (*): excess(K) ≈ (1/W)∫ s_L(theta) sigma_L(theta)^2 Ghat(h/sigma_L) dtheta.\n- sigma_L = I_L^{-1/2}. For B, the formula is averaged over amplitude (A^2/2 ~ Exp(1)).\n- Proved limits for the idealised problem:\n  - Ghat(r)→r^2/12 (nearest-node quantization).\n  - Ghat(r)=(8pi^2/r^2)exp(-4pi^2/r^2)(1+o(1)) via Poisson summation; numerically exact to 4 digits for r≤2.\n- Consequences:\n  - If eps·R ≫ idcost, the quantization regime applies: K≈W sqrt(s̄_L/(12 eps R_L)), or for the Bennett density ∝ s^{1/3}, K≈sqrt((∫s^{1/3})^3/(12 W eps R)).\n  - If eps·R ≲ idcost, the bank must resolve the posterior, so K ∝ J_L.\n  - Because idcost→0 as L grows, every fixed eps ends in the quantization regime.\n  - s̄_L is L-independent for AR (1.512).\n  - For frequency, s_L≈pi^2 L^2 P_s: the ratio to that is 1.015 at L=1024 and 1.001 at 16384.\n\nAgreement with Monte Carlo, with no fitted constants:\n- K_1%, family B: -2.6%, +0.3%, -1.0%, -2.5% at L=16/64/256/1024.\n- K_1%, family A: theory is 7-17% conservative.\n- K_0.1%: within 7.4% for both families.\n\nOther measured results:\n- Placement (A): Jeffreys- or sensitivity-quantile cells cut K_1% by 25-27% and K_0.1% by 31-48%. No gain for B (I and s vary <5% in f).\n- Fitted slopes over L=16..1024:\n  - AR: K_1% 0.093 (uniform); K_0.1% 0.155; 10%-idcost 0.496; KL 0.536; J 0.508.\n  - Sinusoid: K_1% 1.19; 1%-of-forecastable 1.03; 10%-idcost 1.50; KL 1.50; J 1.50.\n\nNegative and side results:\n- Midpoint banks on a truncated uniform prior converge only algebraically: the excess goes like K^-4 instead of super-exponentially, because of the midpoint rule's O(h^2) error at the boundary.\n- \"1% of R_Bayes\" is lenient for low-predictability AR: R0-R is only about 0.09 of 1.1. With \"1% of R0-R\", AR needs 10.9→19.6 uniform nodes (5.4→13.5 Jeffreys-placed).\n\n=== PART 2 (R07) DETAILS ===\n\nTheorem (proof given in the claim): for linear-Gaussian SSM mechanisms with matched initialisation, three facts hold.\n- (i) The window is exactly a finite Gaussian mechanism.\n- (ii) log N(x;0,C_k) = sum_t log N(e_t;0,S_t) (prediction-error decomposition).\n- (iii) E[x_{L+h}|x,k] = H F^h m_{L|L} = A_k x.\n- Hence the Bayes forecaster is MMAE. IMM with an identity switching matrix reduces to it.\n\nExact SSMs used:\n- white: F=0, Q=1, P0=1.\n- AR±0.85: F=±0.85, Q=1-0.85^2, P0=1.\n- periodic: 2-state rotation, Q=0, P0=I.\n- trend: state (f, b), F=[[1, 1/(L-1)], [0, 1]], Q=0, P0=[[1, -.4], [-.4, .4]].\n- R=0.1+1e-10 for all, matching the prototype's jitter.\n\nEquality vs the prototype's pattern_bank/posterior/bayes_prediction:\n- L=16: covariance 1.3e-15, log-likelihood 2.7e-12 (relative 1e-14), weights 7.2e-14, means 1.2e-13, variances 1.5e-13.\n- L=1024: relative log-likelihood 1.2e-12, means 4.8e-12.\n- The hybrid 7-mechanism bank (Kalman for the 5 Markov mechanisms, dense for RBF/LP) matches to 1.7e-14 at L=16.\n\nBenchmark setup: batch 1024, single thread, load ≤2. Times are µs per forecast, dense/Kalman.\n\n5 Markov mechanisms:\n\n| L | dense (µs) | Kalman (µs) |\n|---|---|---|\n| 16 | 0.6 | 5.6 |\n| 64 | 1.6 | 16.3 |\n| 256 | 12.5 | 67.8 |\n| 1024 | 159 | 260 |\n| 4096 | 2372 | 1060 |\n\nAt L=4096: parameter memory 672 MB vs 0.39 MB; precompute 34 s vs 0.3 s; working memory 33 KB vs 0.95 KB per forecast.\n\n7 mechanisms (Taylor-6 for RBF/LP on the Kalman side):\n- L=1024: 229 vs 466 µs.\n- L=4096: 3432 vs 1893 µs; memory 941 MB vs 1.05 MB.\n\nOther benchmark notes:\n- Literal quadratic-feature student gate: 8.6 ms per forecast at L=1024. At L=4096 it would need 337-472 MB of weights and 67 MB of features per forecast.\n- Measured scaling from L=1024 to 4096: dense L^1.95, Kalman L^1.02.\n- In numpy, dense is faster in wall-clock up to L=1024. BLAS-3 runs against an interpreter-bound recursion, even though the flop ratio is ~490x at L=4096.\n- Pitfall: the RBF precision matrix at L=4096 has 2.8M subnormal entries. They make the dense GEMM 45x slower (26.1 ms per forecast unflushed). Flushing them to zero gives identical results.\n\nNon-Markov kernels at L=16 (N=200000; RBF and LP replaced together; exact R_Bayes on this test set 0.6097):\n\n| approximation | bank excess, % of R_Bayes |\n|---|---|\n| Taylor order 4 | 0.075% |\n| Taylor order 6 | 0.0046% (2.79e-5±1.6e-7) |\n| Taylor order 8 | 0.0003% |\n| Matérn-3/2, KL-fitted length-scale | 0.86% |\n| Matérn-5/2, KL-fitted length-scale | 0.34% |\n| Matérn-7/2, KL-fitted length-scale | 0.18% |\n| drop both mechanisms | 13.8% |\n\nLong context, Taylor-6 7-mechanism bank vs exact dense: 0.0045%, 0.011%, 0.010%, 0.011% at L=16/64/256/1024 (order 8: ≤0.0009%). The error does not grow with L.\n\n=== PART 3 (R10) DETAILS ===\n\nClosed form:\n- Window-start latent variance is 1.0 for every L under the prototype; fixed-unit gives 2.3 (L=32) up to 1861 (L=1024).\n- The trend oracle risk differs by <0.8% between the two versions, because slope estimation is data-dominated.\n\nPaired, stratified Monte Carlo with common random numbers (estimator R_oracle + E[sum_k w_k||m_k-m||^2]/M):\n- 7-mechanism prototype R_Bayes(L): 0.60866, 0.58595, 0.58152, 0.58038, 0.57997, 0.57980, 0.57971 (L=16..1024).\n- Its identification cost collapses from 0.0203 (3.3% of R) to about 1e-6 at L=256, so at long context the Bayes forecaster is essentially the known-mechanism oracle.\n\nVerdict: R10 is a validity and consistency problem, not a large numerical bias for this prior.\n\nReproduction: run_p1_ar.sh, run_p1_sin.sh, p1_run.py (sin L=1024 flags in the claims), p1_idcost.py, p1_theory_extrapolate.py, p1_aggregate.py, p2_equivalence.py, p2_nonmarkov.py, p2_longctx_approx.py, p2_benchmark.py (BENCH_L, BENCH_N, DENSE_FLUSH), p3_trend_units.py.\n\nHousekeeping: the parent had already committed a smoke-test file (results/p2_benchmark_smoke.json). I deleted it and then restored it with git checkout; it is a stale small-L smoke run.",
+ "claims": [
+  {
+   "id": "scaling-midpoint-identity",
+   "statement": "With a uniform prior on a scalar parameter, a K-node bank with equal weights at equal-width cell midpoints equals the midpoint quadrature rule applied to both integrals of the continuous-prior Bayes predictor. Its risk is R_Bayes + E||m_K - m||^2/M.",
+   "status": "proved",
+   "evidence": "Proof by substitution. The midpoint rule's factors h·(1/W) cancel between numerator and denominator. The risk identity is the document's §5 Pythagorean decomposition, since m is the Bayes rule under the continuous prior. Numerically the paired MSE difference equals the excess within its SE in every scanned row (results/p1_*.json).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/scaling_lib.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_summary.json"
+   ]
+  },
+  {
+   "id": "scaling-excess-law",
+   "statement": "The excess risk of a K-node bank over the continuous-prior Bayes predictor is predicted by (*): excess ≈ (1/W)∫ s_L σ_L^2 Ghat(h/σ_L) dθ. Here s_L = tr(dA C dA')/M is the predictive sensitivity and σ_L = I_L^{-1/2}. Ghat(r)→r^2/12 (quantization) and Ghat(r)=(8π^2/r^2)e^{-4π^2/r^2}(1+o(1)) (resolution regime).",
+   "status": "numerically_supported",
+   "evidence": "The Ghat limits are proved for the idealised problem (Gaussian likelihood, flat prior, infinite grid): the first by the uniform nearest-node offset, the second by Poisson summation with the n=±1 terms. Numerically Ghat matches the asymptote to 4 digits for r≤2 (logs/test_lib.log). (*) with no fitted constants vs Monte Carlo, K_1%: sinusoid -2.6%, +0.3%, -1.0%, -2.5% at L=16/64/256/1024 (N=40000/16000/6000/1200). AR: theory +16.5%, +15.2%, +13.1%, +7.3% (conservative), N=40000/20000/10000/6000. K_0.1% is within 7.4% for both families. The approximations behind (*) are local asymptotic normality, linearisation in θ, a uniform grid offset, and no boundary effects. It is a heuristic, not a theorem.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/p1_run.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/figures/fig1_excess_vs_K.png",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/logs/p1_aggregate.log"
+   ]
+  },
+  {
+   "id": "scaling-K-AR-saturates",
+   "statement": "For the AR(1) coefficient (φ~U(-0.95,0.95), noise 0.1, M=8), the bank size needed for excess ≤1% of R_Bayes saturates in L rather than growing like the Jeffreys volume. Uniform banks: 4.17, 5.08, 5.67, 6.18 at L=16/64/256/1024, ceiling 6.72. Jeffreys- or sensitivity-placed banks: 3.13 to 4.51, ceiling 4.55.",
+   "status": "numerically_supported",
+   "evidence": "Monte-Carlo excess on common test sets (N=40000/20000/10000/6000; seeds SeedSequence([20261205,1,L])). 2SE bands for uniform K_1%: [4.07,4.26], [4.90,5.25], [5.37,5.96], [5.78,6.56]. Fitted log-log slope over L=16..1024 is 0.093 (uniform) vs Jeffreys-volume slope 0.508 (J_L = 12.3→101.6). K_0.1%: 9.97→18.88 (uniform), 5.18→13.10 (Jeffreys); theory ceiling 21.2. The theory extrapolation (Whittle Fisher information) gives K_1%=6.7 and K_0.1%=21.0 at L=16384, while J=407. This refutes the RSI_DESIGN prediction K∝L^{1/2} for the MSE criterion.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_ar_L16.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_ar_L1024.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_theory_extrapolation.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/figures/fig2_K_vs_L.png"
+   ]
+  },
+  {
+   "id": "scaling-K-freq-linear",
+   "statement": "For the sinusoid frequency (f~U(1/20,1/4), a,b~N(0,1), noise 0.1), the bank size needed for excess ≤1% of R_Bayes grows like L asymptotically, not L^{3/2}. Monte Carlo gives K=38.6, 214.9, 1136.9, 5426.4 at L=16/64/256/1024 (local slopes 1.24, 1.20, 1.13). Theory gives K→π W L sqrt(P_s/(12 ε r)) = 5.74 L.",
+   "status": "numerically_supported",
+   "evidence": "2SE bands: [38.3,38.9], [213.0,217.1], [1112.8,1157.6], [5246.7,5569.0]. K/L = 2.41, 3.36, 4.44, 5.30; the theory extrapolation gives 5.54 at L=4096 and 5.66 at L=16384, with slopes 1.05 and 1.01. The sensitivity s_L/(π^2 L^2) = 1.015 (L=1024) and 1.001 (L=16384). The Jeffreys volume J_L = 72→37586 has slope 1.504. At L=1024 the Monte Carlo used a brute-force reference of 902076 Gauss-Legendre nodes (flags --ngl 6 --amp_factor 4; grid convergence 9e-27 per step). Only the asymptotic constant 5.74 is theory-only; the K values above are measured.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_sin_L1024.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_sin_L256.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_theory_extrapolation.json"
+   ]
+  },
+  {
+   "id": "scaling-jeffreys-for-density",
+   "statement": "The Jeffreys-volume scaling does hold for criteria tied to posterior resolution. For history-density accuracy KL(p_cont||p_K) ≤ 0.01 nats, and for excess ≤10% of the parameter's identification cost, K is proportional to J_L = ∫sqrt(I_L), i.e. L^{1/2} (AR) and L^{3/2} (frequency).",
+   "status": "numerically_supported",
+   "evidence": "KL≤0.01 nats: AR uniform 8.14, 17.77, 37.93, 75.27 (slope 0.536); Jeffreys-placed 5.0→34.5 (slope 0.464); sinusoid 34.9, 276.3, 2231.9, 18005.7 (slope 1.502). K_KL/J_L stays at 0.66-0.75 (AR) and 0.47-0.48 (sinusoid). Excess ≤10% of idcost: AR 8.8, 17.2, 33.9, 69.1 (slope 0.496); sinusoid 31.7, 248.1, 1980.7, 16119.3 (slope 1.498). The dichotomy has an explanation: KL weights the parameter error by the Fisher information I_L (∝L or L^3), while the MSE weights it by s_L (∝L^0 or L^2).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_summary.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/logs/p1_aggregate.log"
+   ]
+  },
+  {
+   "id": "scaling-idcost-1overL",
+   "statement": "The identification cost of the continuous parameter (R_Bayes minus the known-θ oracle) decays as 1/L in both families.",
+   "status": "numerically_supported",
+   "evidence": "Low-variance estimator E[Var_{θ|x} m_θ(x)]/M on the identical test sets (p1_idcost.py; reproduces the stored R_ref exactly). AR: 0.015212±0.000110, 0.003897±0.000043, 0.001005±0.000016, 0.000257±0.000006. Sinusoid: 0.041254±0.000059, 0.005987±0.000008, 0.001256, 0.000300. The naive R_ref-R_oracle for AR at L=1024 is -0.0009 because its MC SE (0.0017) exceeds the cost. Theory E[s σ^2] gives 0.0041 (64), 0.0010 (256), 0.00025 (1024) for AR.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_idcost.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/p1_idcost.py"
+   ]
+  },
+  {
+   "id": "scaling-placement",
+   "statement": "Likelihood-adaptive (equal Jeffreys mass) and sensitivity-adaptive (equal s^{1/3} mass) node placement cut the AR bank size by 25-27% at 1% and 31-48% at 0.1%. They give no gain for frequency.",
+   "status": "numerically_supported",
+   "evidence": "AR K_1%, uniform / Jeffreys / sensitivity: 4.17/3.13/3.14 (L=16), 6.18/4.51/4.56 (L=1024). The Bennett-optimal quantization ceiling is 4.55 vs 6.72 for uniform. K_0.1%: 18.88 vs 13.10 at L=1024. For the sinusoid, uniform vs Jeffreys K_1% differ by <0.5% (38.58/38.65, 214.85/214.89, 1136.86/1136.79), because I_L(f) and s_L(f) vary <5% across the prior. Paired common test sets.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_ar_L1024.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_sin_L256.json"
+   ]
+  },
+  {
+   "id": "scaling-boundary-tail",
+   "statement": "Equal-width midpoint banks on a truncated uniform prior converge to the continuous-prior predictor only algebraically: the excess goes like ~K^-4 beyond the 1% threshold, not super-exponentially. A bank meant to be exact needs Gauss-Legendre-type nodes at the prior boundaries.",
+   "status": "numerically_supported",
+   "evidence": "AR L=16 uniform banks: excess 7.3e-6 at K=40 vs 5.6e-7 at K=76 (ratio 13 for 1.9x K, i.e. exponent 4.0). The interior theory (*) predicts super-exponential decay there (Figure 1, dotted vs solid). The explanation is the O(h^2) boundary error of the midpoint rule at the prior truncation, which becomes O(h^4) after squaring. This is irrelevant at the 1% threshold.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/figures/fig1_excess_vs_K.png",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p1_ar_L16.json"
+   ]
+  },
+  {
+   "id": "scaling-mmae-exact",
+   "statement": "For state-space mechanisms (white; AR(1) ±0.85; periodic as a 2-state rotation; linear trend as a 2-state integrated model) with exactly matched initialisation, the closed-form Bayes forecaster equals a bank of K Kalman filters with a softmax over log π_k plus accumulated innovation log-likelihoods (MMAE; IMM with identity switching). Gains are input-independent.",
+   "status": "proved",
+   "evidence": "Proof. The chain rule p(x)=Π p(x_t|x_<t) with exact Kalman conditionals gives log N(x;0,C_k) = Σ_t log N(e_t;0,S_t), and E[x_{L+h}|x,k] = H F^h m_{L|L} = A_k x for the same Gaussian. Numerically, against the prototype's own pattern_bank/posterior/bayes_prediction on histories from the 7-mechanism prior (n=2000; 500 at L=1024; seed [20261205,7,L]): at L=16, covariance identity 1.3e-15, log-likelihood 2.7e-12 (relative 9.8e-15), weights 7.2e-14, expert means 7.6e-14, mixture mean 1.2e-13, mixture variance 1.5e-13. At L=64/256/1024, mixture mean ≤4.8e-12 and relative log-likelihood ≤1.2e-12. The hybrid 7-mechanism bank (Kalman + dense RBF/LP) matches to 1.7e-14 at L=16.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/ss_lib.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/p2_equivalence.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_equivalence.json"
+   ]
+  },
+  {
+   "id": "scaling-mmae-cost",
+   "statement": "The Kalman bank's cost scales as O(K L d^2) time and O(K L d) memory, against O(K L^2) for both in the dense quadratic gate. Memory is the decisive gain (L=4096: 0.39 MB vs 672 MB for 5 mechanisms; 1.05 MB vs 941 MB for 7). In this pure-numpy implementation the wall-clock advantage appears only beyond L≈1024.",
+   "status": "numerically_supported",
+   "evidence": "Single-thread, batch 1024, load ≤2. Per forecast, dense vs Kalman (5 Markov mechanisms): 0.6/5.6 µs (L=16), 1.6/16.3 (64), 12.5/67.8 (256), 159/260 (1024), 2372/1060 (4096). Seven mechanisms (Taylor-6 RBF/LP): 229/466 µs (1024) and 3432/1893 µs (4096, subnormals flushed). Precompute at L=4096: 34 s vs 0.3 s. Working memory: 33 KB vs 0.95 KB. Measured growth from L=1024 to 4096: dense L^1.95, Kalman L^1.02. Flop ratio at 4096: ~490x (1.68e8 vs 3.44e5). The literal quadratic-feature gate takes 8.6 ms at L=1024 and would need 337-472 MB of weights at 4096. Pitfall: the RBF precision matrix at L=4096 has 2,797,434 subnormal entries; the dense GEMM is 45x slower (26.1 ms per forecast) unless they are flushed, which leaves results identical. Timings depend on hardware and implementation; a first run at load ~4 gave the same numbers within ~10%.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/p2_benchmark.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_benchmark.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_benchmark_L4096_flushed.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_benchmark_run1_loaded.json"
+   ]
+  },
+  {
+   "id": "scaling-nonmarkov-taylor",
+   "statement": "For the non-Markov kernels (RBF ℓ=3; local-periodic = cos(2πτ/8)·RBF(12)), order-6 Taylor/Hartikainen-Särkkä state-space realisations (d=6 and 12) add only 0.0046% of R_Bayes to the 7-mechanism Bayes forecaster at L=16, and ≤0.011% up to L=1024. Matérn substitutes are 40-200x worse even with KL-optimal length-scales.",
+   "status": "numerically_supported",
+   "evidence": "L=16, N=200000, seed [20261205,16,7]; RBF and LP replaced together; paired against the exact prior (R_Bayes=0.6097±0.0008). Bank excess: Taylor order 2: 1.4%; 4: 0.075%; 6: 2.79e-5±1.6e-7 (0.0046%); 8: 0.0003%; 12: 6.9e-9. Matérn with KL-fitted ℓ (fitted to the prior's KL, never to data): ν=3/2 0.86%, 5/2 0.34%, 7/2 0.18%. Matérn-5/2 with naive ℓ: 0.73%. Dropping both mechanisms: 13.8%. Max kernel error for Taylor order 6 is 0.0041; 24-window KL is 4.9e-3 (RBF) and 1.7e-3 (LP). Long context (n=4000/2000, seed [20261205,77,L]): Taylor-6 0.0045%, 0.0113%, 0.0100%, 0.0109% and Taylor-8 ≤0.0009% at L=16/64/256/1024.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/p2_nonmarkov.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_nonmarkov.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_longctx_approx.json"
+   ]
+  },
+  {
+   "id": "scaling-r14-state-recursion",
+   "statement": "An independent state recursion reproduces the prototype generator's covariance matrices for 5 of its 7 mechanisms (white, AR±, periodic, trend) to machine precision at L≤1024. This is a partial R14 check.",
+   "status": "proved",
+   "evidence": "The algebraic identity C[t,s] = H F^{t-s} Σ_s H' + R δ_ts holds by construction. Numerically, SSM.covariance vs pattern_bank gives max abs differences of 1.3e-15 (L=16), 5.6e-15 (64), 2.5e-14 (256), 1.1e-13 (1024). The RBF and local-periodic mechanisms only have approximate state-space checks (Taylor order 12: kernel error 4.5e-5).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p2_equivalence.json"
+   ]
+  },
+  {
+   "id": "scaling-trend-physical-units",
+   "statement": "The prototype trend kernel 0.6+0.4·ts·ss with ts=t/(L-1) is, in physical steps, f(t)=a+β_L t with β_L~N(0,0.4/(L-1)^2). The per-step slope sd falls from 0.042 (L=16) to 0.00062 (L=1024), so windows of different L are not marginals of one process. The fixed-unit version with β~N(0,0.4/15^2) for all L is Kolmogorov-consistent.",
+   "status": "proved",
+   "evidence": "Closed form by substitution. The KL between the law of the shared last 16+8 points under the L-window prior and the L=16 prior is 0.290 (L=32), 0.699 (64), 0.938 (128), 1.024 (256), 1.055 (1024) nats for the prototype, and 3.6e-15 for fixed units. Window-start latent variance is 1.0 for every L under the prototype and 2.3/7.7/116/1861 at L=32/64/256/1024 in fixed units. Slope-contribution sd at h=8: 0.337/0.080/0.020/0.005 (prototype) vs 0.337 (fixed). Trend oracle risks differ by <0.8% (e.g. 0.11647 vs 0.11735 at L=32).",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/p3_trend_units.py",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p3_trend_units.json"
+   ]
+  },
+  {
+   "id": "scaling-trend-effect-small",
+   "statement": "For the 7-mechanism prototype prior, the L-dependent trend scaling barely changes the Bayes-risk L-scan (|Δ| ≤ 2.7e-4 per step). R10 is a validity and consistency issue here, not a large numerical bias.",
+   "status": "numerically_supported",
+   "evidence": "Estimator: R_oracle (closed form) plus the stratified between-mechanism term, with common random numbers across the two versions (6000 windows per mechanism for L≤128, 3000 for L≤512, 1500 at 1024; seed [20261205,10,L,k]). Paired difference (prototype minus fixed): 0 (L=16), -2.74e-4±2.5e-5 (32), -2.9e-5±2e-6 (64), -6e-6 (128), ≤1e-6 beyond. Mean posterior on the true trend mechanism is ≥0.993 from L=64 in both versions.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p3_trend_units.json",
+    "/home/user/ts-forecasting/rsi/round_01/scaling/logs/p3_trend_units.log"
+   ]
+  },
+  {
+   "id": "scaling-proto-idcost-collapse",
+   "statement": "The prototype 7-mechanism prior's identification cost collapses with context: 0.0203 (3.3% of R_Bayes) at L=16, 0.0030 at 32, 4.1e-4 at 64, 5.4e-5 at 128, about 1e-6 at 256. At long context the Bayes forecaster is essentially the known-mechanism oracle.",
+   "status": "numerically_supported",
+   "evidence": "Same stratified paired Monte Carlo as scaling-trend-effect-small. Prototype R_Bayes(L) = 0.60866±0.00021, 0.585946±0.000063, 0.581515±0.000015, 0.580383, 0.579971, 0.579797, 0.579712 for L=16..1024. The L=16 value agrees with the seed reference 0.60848±0.0004. This is consistent with the exponential Bhattacharyya rates of seed P4.",
+   "artifacts": [
+    "/home/user/ts-forecasting/rsi/round_01/scaling/results/p3_trend_units.json"
+   ]
+  }
+ ],
+ "open_problem_verdicts": [
+  {
+   "problem_id": "R09",
+   "conclusion": "Bank size for scalar continuous parameters is resolved quantitatively. The excess law (*) has a resolution regime (K∝J_L) and a quantization regime (K≈W sqrt(s̄_L/(12εR_L))). Every fixed tolerance ends in the quantization regime: ≤6.7 equal-width (≤4.6 placed) nodes for an AR coefficient at 1% for any L, and ≈5.74 L nodes for a frequency. The Jeffreys volume governs only density accuracy, or tolerances proportional to the identification cost. Not addressed: mechanism switching (IMM truncation) and multi-parameter tensor banks, where the 'explosion' question remains open.",
+   "confidence": "medium-high for scalar parameters with uniform priors (Monte Carlo to L=1024, theory within 0.3-17%); low for switching and multi-parameter families (untested)"
+  },
+  {
+   "problem_id": "R07",
+   "conclusion": "Resolved for Markov mechanisms: the Bayes forecaster is exactly an MMAE Kalman bank (proved; equal to 1e-13 at L=16), with O(K L d^2) time and O(K L d) memory. Smooth stationary non-Markov kernels are covered by order-6 Taylor state-space realisations at ≤0.011% excess up to L=1024. Memory gain at L=4096 is 1700x. The wall-clock gain is implementation-dependent: numpy dense BLAS wins up to L≈1024, and the Kalman bank is 2.2x faster at 4096. Dense gates also hit subnormal slowdowns at long L.",
+   "confidence": "high for exactness and the approximation errors; medium for the timing numbers (shared machine, numpy)"
+  },
+  {
+   "problem_id": "R10",
+   "conclusion": "The prototype trend is L-dependent in physical units: per-step slope sd 0.632/(L-1), and the prior is inconsistent across L (KL up to 1.05 nats on the shared tail). The fixed-unit version (sd 0.632/15 per step) is proposed and is consistent. Its effect on this prior's Bayes-risk L-scan is ≤2.7e-4, but it changes the generated futures (h=8 slope sd 0.005 vs 0.34 at L=1024).",
+   "confidence": "high (closed form plus paired stratified Monte Carlo)"
+  },
+  {
+   "problem_id": "R14",
+   "conclusion": "Partially addressed: an independent state-space recursion reproduces the generator covariance of 5 of 7 mechanisms to ≤1.1e-13 at L≤1024. RBF and local-periodic are only approximately checked (Taylor order 12, kernel error 4.5e-5).",
+   "confidence": "high for the 5 Markov mechanisms"
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/scaling",
+ "next_steps": [
+  {
+   "title": "IMM for mechanism switching (remaining part of R09)",
+   "rationale": "Compare the exact Bayes forecaster under Markov switching between Kalman-bank mechanisms (K^L branches, exact for small L) with the IMM approximation. Quantify the truncation excess vs L and switching rate. This decides whether the recommended architecture survives drifting regimes.",
+   "voi": 5,
+   "cost": 3
+  },
+  {
+   "title": "Multi-parameter continuous families and tensor banks",
+   "rationale": "Test whether the per-parameter sensitivity law composes multiplicatively, e.g. frequency x damping x length-scale for quasi-periodic mechanisms. Identify when banks explode and when continuous (Laplace or importance-sampled) inference over θ is needed.",
+   "voi": 4,
+   "cost": 3
+  },
+  {
+   "title": "Learn a Kalman-bank student without mechanism IDs at long L",
+   "rationale": "Parameterise the student as K linear-RNN heads (learned F, H, gains) with a log-likelihood softmax gate, trained end-to-end on MSE. Compare with the dense quadratic student at L=256-4096. This connects R07 with R03 and measures the student gap against the exact Bayes reference.",
+   "voi": 5,
+   "cost": 4
+  },
+  {
+   "title": "FFT-gate for unknown-frequency mechanisms plus a real-data check",
+   "rationale": "Implement the zoom-FFT likelihood grid oversampled by π sqrt(SNR/(12ε)) and evaluate it on ETT inside the realdata pipeline. This tests whether the sensitivity-sized frequency bank matters out of prior.",
+   "voi": 4,
+   "cost": 3
+  },
+  {
+   "title": "Adopt the fixed-unit trend in all L/h scans and the generator",
+   "rationale": "Cheap fix for R10 validity. Rerun the round-1 L-scans with consistent kernels, and optionally a damped or local linear trend (2-state state-space) for bounded long-window variance.",
+   "voi": 3,
+   "cost": 1
+  },
+  {
+   "title": "Long-context equivariant gate via a diffuse-level Kalman filter",
+   "rationale": "P3's location-scale equivariant gate needs x'P̃x, log|C| and log(1'P1). An augmented Kalman filter with a diffuse constant state gives these in O(L), making P3 usable at long context.",
+   "voi": 3,
+   "cost": 2
+  },
+  {
+   "title": "Compiled Kalman-bank benchmark",
+   "rationale": "The numpy recursion is interpreter-bound. A numba or C scan would measure the true O(K L d^2) wall-clock and locate the real crossover with the dense gate.",
+   "voi": 2,
+   "cost": 1
+  }
+ ],
+ "surprises": [
+  "The Jeffreys-volume law fails for point-forecast bank size. The AR(1) coefficient never needs more than about 7 equal-width nodes for 1% excess at any L (4.17→6.18 from L=16 to 1024), while the Jeffreys volume grows 8x. The history identifies θ far more sharply than the forecast needs it.",
+  "For frequency the MSE bank needs about 5.74·L nodes, roughly 29x oversampling of the Rayleigh grid, and scales like L rather than L^{3/2}. The closed-form (*) with no fitted constants predicted K_1% within 2.6% up to L=1024.",
+  "In pure numpy the O(K L^2) dense gate beat the O(K L d^2) Kalman bank in wall-clock up to L=1024 (BLAS-3 vs an interpreter-bound loop), despite a ~490x flop advantage at L=4096 for the Kalman bank.",
+  "At L=4096 the RBF precision matrix contains 2.8 million subnormal floats, which make the dense gate's GEMM 45x slower. This is a numerical-analysis pitfall of long-context dense Gaussian gates.",
+  "The R10 trend-scaling inconsistency is large as a prior (KL up to 1.05 nats) but moves the 7-mechanism Bayes risk by at most 2.7e-4, because trend slopes are data-dominated and trends are identified almost surely by L≈64.",
+  "Midpoint banks on a truncated uniform prior converge only like K^-4, not super-exponentially, because of the boundary error of the midpoint rule.",
+  "'1% of R_Bayes' is a lenient target for the AR family: it equals about 12% of the forecastable gain R0-R."
+ ]
+}

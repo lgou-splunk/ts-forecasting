@@ -1,0 +1,173 @@
+{
+ "item": "scaling",
+ "claim_checks": [
+  {
+   "claim_id": "scaling-midpoint-identity",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Re-derived the proof by substitution. With equal weights 1/K = h/W at the cell midpoints, sum_g (1/K) p(x|theta_g) m_g / sum_g (1/K) p(x|theta_g) is exactly the midpoint rule for int p(x|theta) m_theta dtheta/W divided by the midpoint rule for int p(x|theta) dtheta/W, because h/W cancels. The risk identity is the Pythagorean decomposition: m = E[y|x] under the continuous prior and m_K depends only on x, so the cross term vanishes. Numeric check with my own code (GMRF for AR, FFT/full-Gram for the sinusoid) on fresh test sets.",
+   "notes": "On fresh data the paired MSE difference matches the excess within MC error, e.g. AR L=16, K=5: 7.13e-3 +- 8.4e-4 vs excess 6.87e-3. One wording problem: their evidence says the two agree 'within its SE in every scanned row'. In their 544 stored rows, 132 exceed 1 SE, 19 exceed 2 SE and the maximum is 3.0 SE. That spread is what sampling noise predicts, so the check passes, but not 'within SE everywhere'."
+  },
+  {
+   "claim_id": "scaling-excess-law",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Small-r limit re-derived by Poisson summation: only the n=+-1 terms survive, delta(u) ~ -(4 pi/r) sin(2 pi u) exp(-2 pi^2/r^2), so E_u delta^2 = (8 pi^2/r^2) exp(-4 pi^2/r^2). Large-r nearest-node limit r^2/12 also re-derived. Ghat re-implemented with 2000 offsets. The (*) prediction recomputed with my own dense exact Fisher information and finite-difference sensitivity (v_theory.py), with sinusoid amplitude averaging over 200 Exp(1) quantiles.",
+   "notes": "Ghat matches both limits. r=1: 5.651071635e-16 vs asymptote 5.651071634e-16. r=2: 1.02113e-3 vs 1.02097e-3. r=100: 832.6 vs 833.3 (ratio tends to 1; sub-leading term about -1). Theory K_1% with my inputs: AR 4.858 (L=16) and 5.860 (L=64) vs their 4.86 and 5.85; sinusoid 37.63 and 216.2 vs their 37.56 and 215.54. Theory K_0.1%: AR 9.25 and 13.19 vs 9.23 and 13.16; sinusoid 52.8 and 340.6 vs 52.1 and 337.0. Against my independent MC, theory errors are -2.3%, -0.8%, -2.2%, +0.3% for the sinusoid (L=16..1024) and +16.6%, +10.8%, +13.1%, +15 to 18% for AR. So the sinusoid agreement (within about 2.6%) reproduces. For AR the theory overpredicts by 11-18% in my data vs 7-17% in theirs. (*) is a heuristic (local asymptotic normality, linearisation, random grid offset, no boundary effects), as they state."
+  },
+  {
+   "claim_id": "scaling-K-AR-saturates",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Fresh test sets (SeedSequence([31337,1,L]); N=20000/12000/8000/4000). Likelihoods and forecasts by sparse-precision (GMRF, banded Cholesky) algebra instead of a Kalman filter. Reference by Simpson's rule on a uniform phi grid (G=801..4001; coarse vs fine mean-square difference <= 4e-13). K reported both as an integer crossing and log-log interpolated. Also a stratified-phi run at L=1024 (one draw per prior stratum, N=4000) to reduce variance, and an implementation-equivalence run on their own test sets.",
+   "notes": "Uniform-bank K_1%: 4.17 [4.02,4.32], 5.29 [5.05,5.52], 5.67 [5.31,6.02], 5.62 [5.11,6.11] at L=16/64/256/1024; the stratified run gives 5.74 [5.26,6.19] at L=1024. Theirs: 4.17, 5.08, 5.67, 6.18. Smallest integer K meeting 1%: 5, 6, 6, 6. Jeffreys-placed: 3.13, 3.95, 4.32, 4.35 vs their 3.13, 3.86, 4.33, 4.51. K_0.1%: 10.06, 13.51, 16.08, 19.18 vs 9.97, 12.81, 16.22, 18.88. Log-log slope of K_1%: 0.070 (mine) vs 0.093 (theirs), against 0.51 for J. My own sensitivity gives s_bar = 1.5126 at every L and ceilings of 6.71 (1%), 21.2 (0.1%) and 4.56 (Bennett), matching theirs. My code on their L=64 test set reproduces their excess to 7-8 digits (K=5: 0.0104615126 vs 0.0104615124). At L=1024 (first 500 windows) bank predictions agree to 9e-13. So all differences are MC sampling. Their L=1024 value (6.18) sits at the high end: my two estimates are 5.6-5.7, 1.5-1.9 sigma lower, which supports saturation rather than weakening it. Boundedness as L grows is a theory extrapolation from the quantization regime; MC up to L=1024 is consistent with it but cannot prove it."
+  },
+  {
+   "claim_id": "scaling-K-freq-linear",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Fresh test sets (SeedSequence([31337,2,L]); N=20000/8000/3000/600). Non-centred clock t=0..L-1 with the full 2x2 Gram matrix, whereas they use a centred clock with a diagonal Gram. Reference by Simpson's rule on a uniform frequency grid, evaluated with a zero-padded FFT (1001 to 524,289 nodes). Coarse vs fine mean-square difference is 1.5e-12 at L=16 and <= 3e-15 for L >= 64 (9.9e-29 at L=1024). Sensitivity by my own finite differences.",
+   "notes": "K_1%: 38.5 [38.1,38.9], 218.0 [214.4,221.6], 1150.9 [1119,1182], 5274 [4940,5545] vs their 38.6, 214.9, 1136.9, 5426.4. The 2SE bands overlap at every L. Local slopes 1.25, 1.20, 1.10 (theirs 1.24, 1.20, 1.13); K/L = 2.41, 3.41, 4.50, 5.15. s_L/(pi^2 L^2) = 1.016 at L=1024 (theirs 1.015). I re-derived the asymptotic constant: 5.74 = pi*W*sqrt(1/(12*0.01*0.1)). The MC alone shows slopes of at most 1.25 and falling, so 3/2 is clearly refuted for this criterion. Convergence to slope 1 rests on the theory, as they state."
+  },
+  {
+   "claim_id": "scaling-jeffreys-for-density",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Same fresh runs as above. History KL estimated as mean(log p_ref - log p_K) under the continuous prior. The 10%-of-idcost threshold uses my own between-node identification cost.",
+   "notes": "KL <= 0.01 crossings, AR: 8.53, 19.44, 39.21, 80.03 vs their 8.14, 17.77, 37.93, 75.27 (slope 0.535 vs 0.536). Sinusoid: 34.9, 279.2, 2252, 16869 vs their 34.9, 276.3, 2232, 18006 (slope 1.488 vs 1.502). 10%-of-idcost crossings: AR 8.87, 18.18, 34.10, 67.85 (slope 0.486 vs 0.496); sinusoid 31.6, 251.8, 2060, 15608 (slope 1.494 vs 1.498). K_KL/J ratios are 0.70-0.78 (AR) and 0.45-0.48 (sinusoid). Caveat: the KL crossings carry sizeable MC error that is not reported (see issues); the slopes are robust to it."
+  },
+  {
+   "claim_id": "scaling-idcost-1overL",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Between-node estimator E[Var_{theta|x} m_theta(x)]/M computed from my own references on fresh test sets; at AR L=1024 also from the stratified-phi run.",
+   "notes": "AR: 0.015027+-0.00015, 0.003952+-0.00006, 0.000992+-0.000018, 0.000241+-0.000007 (stratified 0.000250). Theirs: 0.015212, 0.003897, 0.001005, 0.000257. Slope -0.99, so 1/L is confirmed for AR. Sinusoid: 0.041137, 0.005996, 0.001253, 0.000298 (SE <= 8e-5); theirs 0.04125, 0.00599, 0.00126, 0.00030. Local exponents are -1.39, -1.13, -1.04 (fitted -1.18). So the sinusoid follows 1/L only asymptotically, as s/I ~ L^2/L^3 predicts, not across the scanned range as 'in both families' implies."
+  },
+  {
+   "claim_id": "scaling-placement",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "My own Jeffreys placement (equal mass of sqrt(I) from dense exact Fisher information) and Bennett placement (equal mass of s^(1/3) from dense sensitivity) on fresh AR test sets. Sinusoid uniform vs Jeffreys banks at L=16 with my own Fisher information.",
+   "notes": "AR K_1%, Jeffreys-placed: 3.13/3.95/4.32/4.35; s^(1/3)-placed: 3.14 (L=16) and 3.98 (L=64); uniform: 4.17/5.29/5.67/5.62. Reductions are 25%, 25%, 24%, 23% at 1% and 48%, 44%, 34%, 32% at 0.1%, matching 25-27% and 31-48%. Sinusoid at L=16: K_1% is 38.517 (uniform) vs 38.518 (Jeffreys), with I_L(f) in [1.21e5, 1.33e5]. No gain, as claimed."
+  },
+  {
+   "claim_id": "scaling-boundary-tail",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Fresh L=16 test set (N=20000). Midpoint banks up to K=96, plus a control bank using Gauss-Legendre nodes and weights of the K-point rule on the prior interval. The implementer did not run this control.",
+   "notes": "Midpoint excess: 5.81e-6 (K=40), 4.36e-7 (K=76), 1.71e-7 (K=96); log-log slope -4.03 for K >= 40. On the same test set the Gauss-Legendre bank falls super-exponentially (4.4e-14 at K=24, reference floor 6e-19 from K=32). This isolates the midpoint rule's O(h^2) Euler-Maclaurin boundary term as the cause, confirming both sentences of the claim. Evidence problem: the quoted numbers (7.3e-6 at K=40 vs 5.6e-7 at K=76, AR L=16) are not in the artifacts. The stored L=16 uniform curve has 6.41e-6 at K=40 and stops at K=64 (9.95e-7)."
+  },
+  {
+   "claim_id": "scaling-mmae-exact",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Kalman filters written from scratch, with a different trend realisation: constant (a,b) state, F=I, Q=0, P0=diag(0.6,0.4), time-varying H_t=[1, t/(L-1)]. Compared with the prototype's own pattern_bank/posterior/bayes_prediction on fresh 7-mechanism-prior histories (SeedSequence([4242,L]); n=3000 at L <= 64, 1000 at L=256). Proof re-checked.",
+   "notes": "L=16: log-likelihood 9.8e-12 abs (1.0e-14 relative), weights 4.5e-14, expert means 9.2e-14, expert variances 8e-16, mixture mean 9.0e-14, mixture variance 9.7e-14. L=64: weights, means and variances <= 1.0e-12. L=256: mixture mean 6.9e-13, relative log-likelihood 4.4e-13. The proof is standard and correct: chain rule, exact Gaussian conditionals from the filter, E[x_{L+h}|x] = H F^h m_{L|L}, and IMM with an identity transition matrix is MMAE."
+  },
+  {
+   "claim_id": "scaling-mmae-cost",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Analytic re-derivation of the memory figures. Subnormal count from building the RBF+noise precision matrix at L=4096. My own dense-gate and Kalman-bank implementations timed at L=256/1024/4096 (n=512, single-threaded, load about 2).",
+   "notes": "Memory figures are exact: dense 672.4 MB (K=5) and 941.4 MB (K=7); quadratic-feature weights 337.1/471.9 MB; features 67.2 MB per forecast. Subnormal count is exact: 2,797,434 of 16.8M entries. My 64-row GEMM was 31x slower unflushed (theirs 45x), and flushing left the quadratic forms bit-identical. My timings, dense vs Kalman: 13.2 vs 29.2, 145.7 vs 131.8, and 2241 vs 527 microseconds per forecast at L=256/1024/4096. My dense numbers match theirs (12.5, 159, 2372), but my Kalman loop is about 2x faster. So my crossover is at about L=1024 rather than beyond it, and the L=4096 speed-up is 4.3x rather than 2.2x. The crossover claim is therefore implementation-specific, as they acknowledge. The 1700x memory gain is measured against the explicit stored-precision gate the task specified."
+  },
+  {
+   "claim_id": "scaling-nonmarkov-taylor",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Taylor-N kernels recomputed by numerical Fourier inversion of S_N(w)=1/P_N(w^2), with no spectral factorisation, expm or Lyapunov solve. Matern kernels from the half-integer closed form, with length-scale fitted to the prior's 24-window KL; I added nu=9/2 and 11/2. Bank excess from my own dense mixture code on a fresh N=100000 test set (SeedSequence([4242,16,7])). Long context by dense algebra with the Fourier-inverted kernels (L=64, n=4000; L=256, n=2000).",
+   "notes": "Fourier-inverted kernels match their SSM kernels to <= 3e-11. Excess for Taylor 2/3/4/5/6/8: 8.79e-3, 1.98e-3, 4.69e-4, 1.15e-4, 2.85e-5+-2.5e-7 (0.0047% of R), 1.80e-6, vs theirs 8.63e-3, 1.94e-3, 4.59e-4, 1.12e-4, 2.79e-5, 1.76e-6. Dropping both mechanisms: 8.45e-2 (13.9%). Long-context Taylor-6: 0.0111% (L=64) and 0.0108% (L=256) vs their 0.0113% and 0.0100%. KL-fitted Matern 3/2, 5/2, 7/2: 5.38e-3, 2.14e-3, 1.13e-3, reproducing theirs. The comparative clause fails at matched state dimension. d=2: Matern-3/2 (5.38e-3) beats Taylor-2 (8.79e-3). d=3: 2.14e-3 vs 1.98e-3, about equal. d=4: Taylor better by 2.4x. d=5: Matern-9/2 6.96e-4 vs Taylor-5 1.15e-4 (6.1x). d=6: Matern-11/2 4.70e-4 vs Taylor-6 2.85e-5 (16.5x). '40-200x worse' compares Matern with d <= 4 against Taylor-6 with d=6. Recommending Taylor-6 still holds, but the size of its advantage is overstated."
+  },
+  {
+   "claim_id": "scaling-r14-state-recursion",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "My own state recursion (with the different trend realisation above) compared against the pattern_bank covariances.",
+   "notes": "Maximum absolute differences: 1.3e-15 (L=16), 5.1e-15 (L=64), 2.5e-14 (L=256). Covers only the 5 Markov mechanisms, as stated. RBF and local-periodic remain only approximately checked."
+  },
+  {
+   "claim_id": "scaling-trend-physical-units",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Closed forms recomputed independently, with KL computed from generalised eigenvalues instead of Cholesky factors (v_trend.py).",
+   "notes": "KL(last 24 points under the L-window prior || L=16 prior) = 0.2900, 0.6986, 0.9378, 1.0243, 1.0485, 1.0548 for L=32..1024, exactly as claimed; 3.8e-29 for the fixed-unit version. Slope sd falls 0.0422 to 0.00062; window-start variance 2.308/7.656/116.2/1861.1; trend oracle risks 0.11647 vs 0.11735 at L=32, etc. Two qualifications. The prototype's time origin is the forecast origin, so 'consistent' means consistent across windows that share a forecast origin. The fixed-unit prior's variance grows quadratically into the past (1861 at the start of an L=1024 window), which they report."
+  },
+  {
+   "claim_id": "scaling-trend-effect-small",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Fresh common-random-number stratified MC (SeedSequence([5151,L,k]); 8000/8000/6000/4000/2000 windows per mechanism at L=16/32/64/128/256). My own dense code and two estimators: the R_oracle + between-mechanism identity, and direct squared error.",
+   "notes": "Paired difference (prototype - fixed): 0 at L=16; -2.93e-4+-2.2e-5 at L=32 (direct-MSE estimator -3.5e-4+-7.0e-5); -2.70e-5+-1.2e-6 at L=64; -6.6e-6+-3.7e-7 at L=128; -1.6e-6+-3.3e-7 at L=256. Theirs: -2.74e-4, -2.9e-5, -6.4e-6, -1.0e-6. Their '<= 1e-6 beyond' is borderline at L=256 (theirs 1.03e-6, mine 1.6e-6), which does not matter for the conclusion."
+  },
+  {
+   "claim_id": "scaling-proto-idcost-collapse",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Same fresh stratified CRN Monte Carlo as the previous check.",
+   "notes": "Prototype identification cost: 0.0205+-0.0002 (L=16), 3.11e-3 (32), 4.45e-4+-1.6e-5 (64), 4.1e-5+-5.7e-6 (128), 1.2e-6+-2.9e-7 (256). Theirs: 0.0203, 3.0e-3, 4.1e-4, 5.4e-5, 1.2e-6. R_Bayes: 0.60882, 0.58602, 0.58155, 0.58037, 0.57997 vs their 0.60866, 0.58595, 0.58152, 0.58038, 0.57997. The link to the seed-P4 Bhattacharyya rates is only qualitative and was not tested."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "medium",
+   "description": "Unfair comparison in scaling-nonmarkov-taylor. 'Matern substitutes are 40-200x worse even with KL-optimal length-scales' compares Matern models with state dimension 2-4 against Taylor-6 with dimension 6. At matched state dimension the KL-fitted Matern is better at d=2, about equal at d=3, and worse by 2.4x, 6.1x and 16.5x at d=4, 5 and 6. The Taylor-6 recommendation survives, but the stated gap is mostly a state-dimension effect.",
+   "evidence": "Same fresh test set (N=100000, SeedSequence([4242,16,7])). Taylor-2..6: 8.79e-3, 1.98e-3, 4.69e-4, 1.15e-4, 2.85e-5. KL-fitted Matern 3/2..11/2: 5.38e-3, 2.14e-3, 1.13e-3, 6.96e-4, 4.70e-4. Files: verify/v_nonmarkov.json, verify/v_taylor35.json."
+  },
+  {
+   "severity": "low",
+   "description": "The evidence numbers quoted for scaling-boundary-tail cannot be traced. The claim cites excess 7.3e-6 at K=40 vs 5.6e-7 at K=76 for AR L=16; neither value is in the stored results. The substantive claim (K^-4 tail caused by the boundary) is confirmed independently.",
+   "evidence": "results/p1_ar_L16.json uniform curve: K=40 gives 6.41e-6 and the curve stops at K=64 (9.95e-7); there is no K=76 row. My run: 5.81e-6 (K=40), 4.36e-7 (K=76), slope -4.03. A Gauss-Legendre bank decays super-exponentially (verify/v_extra.json, v_ar_L16.json)."
+  },
+  {
+   "severity": "low",
+   "description": "Bank sizes for the KL <= 0.01 criterion are reported without Monte Carlo uncertainty. The per-window log-ratio is heavy-tailed. Near the threshold at large L the KL curve is noise-dominated and not monotone, so these K values are only known to about +-10%. The fitted slopes (0.54 and 1.50) are robust to this.",
+   "evidence": "Sinusoid L=1024 (mine, N=600): KL = 0.0219+-0.0081 (K=16127), 0.0029+-0.0055 (K=18102), 0.0078+-0.0035 (K=20319). Theirs 0.0151+-0.0059 at K=16384. Crossings: mine 16869 vs theirs 18006; AR L=1024: 80.0 vs 75.3."
+  },
+  {
+   "severity": "low",
+   "description": "'The identification cost decays as 1/L in both families' holds only asymptotically for the sinusoid. Over the scanned L range it decays faster than 1/L.",
+   "evidence": "Sinusoid identification cost 0.0411, 0.00600, 0.00125, 0.000298 for L=16..1024 (mine; theirs agree): local exponents -1.39, -1.13, -1.04, fitted -1.18. AR fitted exponent -0.99."
+  },
+  {
+   "severity": "low",
+   "description": "The AR L=1024 value K_1% = 6.18 is at the upper end of what independent samples give, so the quoted growth 5.67 -> 6.18 between L=256 and 1024 is not resolved by the MC. This is conservative for the saturation conclusion. Saturation itself (a ceiling of 6.72) is a theory extrapolation.",
+   "evidence": "Independent estimates at L=1024: 5.62 [5.11,6.11] (iid, N=4000) and 5.74 [5.26,6.19] (stratified phi, N=4000), vs theirs 6.18 [5.78,6.56]. Implementations are equivalent: bank predictions agree to 9e-13 on their test set. The gap is sampling (verify/v_ar_L1024.json, v_ar1024_extra.json)."
+  },
+  {
+   "severity": "low",
+   "description": "The benchmark conclusions depend on the implementation. A different numpy Kalman bank already matches the dense gate at L=1024 and is 4.3x faster at L=4096 (theirs: 1.6x slower at 1024, 2.2x faster at 4096). The memory advantage of about 1700x is measured against the explicit stored-precision gate. Structured dense evaluation (Toeplitz/Levinson for stationary kernels, rank-2 Woodbury for the trend) would also need only O(L) memory.",
+   "evidence": "verify/v_bench_B.json, dense vs Kalman per forecast: 13.2 vs 29.2, 145.7 vs 131.8, 2241 vs 527 microseconds at L=256/1024/4096. Memory and subnormal figures reproduce exactly (verify/v_bench_CA.json)."
+  },
+  {
+   "severity": "low",
+   "description": "The R09 verdict 'bank size for scalar continuous parameters is resolved quantitatively' is stronger than the evidence. The law (*) is a heuristic validated on two scalar families with uniform priors and a single SNR. Switching and multi-parameter banks, where component explosion would appear, were not tested (the implementer acknowledges this).",
+   "evidence": "Scope of p1_run.py (families A and B only, uniform priors, noise 0.1). The theory error is 11-18% for AR (verify/v_theory.json vs v_ar_*.json)."
+  },
+  {
+   "severity": "nit",
+   "description": "The claim that the paired MSE difference 'agrees within its SE in every scanned row' is inaccurately worded. The agreement is statistical: about 1 in 4 rows differ by more than 1 SE, as sampling noise predicts.",
+   "evidence": "Their 544 stored rows: 132 with |z| > 1, 19 with |z| > 2, maximum 3.0."
+  },
+  {
+   "severity": "nit",
+   "description": "'The Taylor-6 error does not grow with L' should read 'does not grow beyond L=64'.",
+   "evidence": "Excess as % of R: theirs 0.0045, 0.0113, 0.0100, 0.0109 at L=16/64/256/1024; mine 0.0047 (L=16), 0.0111 (L=64), 0.0108 (L=256)."
+  },
+  {
+   "severity": "nit",
+   "description": "The 'ceiling 4.55' quoted for Jeffreys-placed AR banks is the Bennett (s^(1/3)) optimum. The implementer's own theory gives about 4.58 for Jeffreys placement.",
+   "evidence": "logs/p1_ar_L1024.log: Jeffreys theory value 4.58; Bennett value 4.55 (mine 4.56)."
+  },
+  {
+   "severity": "nit",
+   "description": "Document item R10 asks for scans over both context length L and horizon h. Only the L scan was done. This is within the scope assigned for item I4.",
+   "evidence": "p3_trend_units.py scans L in {16..1024} with M=8 fixed."
+  },
+  {
+   "severity": "info",
+   "description": "Housekeeping. The working-tree p2_benchmark.py differs from the committed snapshot (DENSE_FLUSH and BENCH_TAG were added later), so the committed version cannot reproduce the flushed L=4096 numbers. Null result: no test-data leakage, wrong gradients, unconverged optimizers or implementation bugs were found.",
+   "evidence": "git diff of rsi/round_01/scaling/p2_benchmark.py. My code on their own test sets reproduces their excess to 7-8 significant digits (AR L=64) and bank predictions to 1e-12 (AR L=1024). Placements use theory densities only, Matern length-scales are fitted to the prior's KL, and my KL-fitted Matern runs reproduce their excess values. Sensitivities agree to 4 digits."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/scaling/verify"
+}

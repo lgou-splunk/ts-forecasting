@@ -1,0 +1,4 @@
+08:48:18 20k {'act': 'relu', 'alpha': 3.0, 'val_mse': 0.6584905397026605, 'val_approx': 0.05031995944212036, 'n_iter': 106, 'seconds': 19.3}
+08:48:49 20k {'act': 'relu', 'alpha': 10.0, 'val_mse': 0.7121966535680653, 'val_approx': 0.10470210115767888, 'n_iter': 196, 'seconds': 30.5}
+08:49:00 20k {'act': 'relu', 'alpha': 30.0, 'val_mse': 0.7886557136279547, 'val_approx': 0.18102850257358374, 'n_iter': 81, 'seconds': 11.4}
+08:49:05 20k {'act': 'relu', 'alpha': 100.0, 'val_mse': 0.9385267307033068, 'val_approx': 0.3322034414036064, 'n_iter': 32, 'seconds': 4.4}

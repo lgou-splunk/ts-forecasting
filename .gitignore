@@ -9,3 +9,6 @@ __pycache__/
 # large regenerable per-window loss arrays from round-1 realdata runs
 rsi/round_01/realdata/*_losses*.npz
 rsi/round_01/realdata/diagnostics_shape_ll.npz
+# large regenerable test-set predictions / per-window losses from round-1 verifiers
+rsi/round_01/idfree/verify/params/*_testpred.npy
+rsi/round_01/realdata/verify/*_losses*.npz

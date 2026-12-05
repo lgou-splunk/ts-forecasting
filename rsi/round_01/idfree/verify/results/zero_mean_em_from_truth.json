@@ -1,0 +1,17 @@
+{
+ "n24000_s0": {
+  "zero_em_from_truth_ll": -21.827356225284245,
+  "selected_zero_ll": -21.82735636240345,
+  "n_iter": 8
+ },
+ "n24000_s1": {
+  "zero_em_from_truth_ll": -21.7285264207088,
+  "selected_zero_ll": -21.728526392084188,
+  "n_iter": 16
+ },
+ "n24000_s2": {
+  "zero_em_from_truth_ll": -21.853446351827483,
+  "selected_zero_ll": -21.853446454228674,
+  "n_iter": 9
+ }
+}

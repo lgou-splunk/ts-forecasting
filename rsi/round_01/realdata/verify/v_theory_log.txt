@@ -1,0 +1,12 @@
+[    3.7s] T1 4.5208281562736374e-13
+[    5.4s] T2 proto fixed c=1e3,s=1e-3 0.8002525
+[    7.2s] T2 proto fixed c=-5,s=50 0.8009025
+[    8.8s] T2 proto random c~t3*100, s~logU(1e-2,1e2) 0.79971375
+[   19.6s] T2 library 0.79898375
+[   20.5s] T2 revin {'cov80': 0.7077375, 'se': 0.0008065077126006947}
+[   22.3s] T3 done
+[   23.8s] T4 ETTh1 {'g_EB': 0.9800674887996621, 'g_minus_f': 0.2793717150018083, 'g_minus_f_se': 0.0025809651047629446, 'ols_noint': 1.8009303717287755, 'i_iK4series_mean_over_series': 1.5780253022874768, 'i_iK4series_range_over_series': [1.1827837190662969, 2.009100447868967]}
+[   24.7s] T4 ETTh2 {'g_EB': 1.2323374196613732, 'g_minus_f': 0.5316416458635191, 'g_minus_f_se': 0.004218402344176726, 'ols_noint': 1.28391154990951, 'i_iK4series_mean_over_series': 2.0348508492217485, 'i_iK4series_range_over_series': [1.1567220800784155, 5.9865080222929175]}
+[   25.7s] T4 ETTm1 {'g_EB': 1.2319399871572576, 'g_minus_f': 0.5312442133594036, 'g_minus_f_se': 0.004304945206590707, 'ols_noint': 1.6278018130367633, 'i_iK4series_mean_over_series': 1.9561013341438025, 'i_iK4series_range_over_series': [1.4207102981674447, 3.052524960406087]}
+[   26.5s] T4 ETTm2 {'g_EB': 1.2159542484673658, 'g_minus_f': 0.5152584746695118, 'g_minus_f_se': 0.004274292391688275, 'ols_noint': 1.1794674924465935, 'i_iK4series_mean_over_series': 1.8920194293919916, 'i_iK4series_range_over_series': [1.0584430584302054, 6.212985511262833]}
+[   26.5s] done

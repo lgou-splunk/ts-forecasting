@@ -1,0 +1,40 @@
+{
+ "B": [
+  {
+   "L": 256,
+   "n": 512,
+   "dense_us_per_forecast": 13.190031253884626,
+   "kalman_us_per_forecast": 29.168785154354282,
+   "precompute_dense_s": 0.030257230002462165,
+   "precompute_kalman_s": 0.011178934000781737,
+   "dense_param_MB": 2.70336,
+   "kalman_param_MB": 0.024576,
+   "max_abs_diff": 1.3872854796815689e-43,
+   "load": 1.9453125
+  },
+  {
+   "L": 1024,
+   "n": 512,
+   "dense_us_per_forecast": 145.69795312269207,
+   "kalman_us_per_forecast": 131.84924218734295,
+   "precompute_dense_s": 0.627543329999753,
+   "precompute_kalman_s": 0.044254739997995785,
+   "dense_param_MB": 42.27072,
+   "kalman_param_MB": 0.098304,
+   "max_abs_diff": 6.693489347161018e-259,
+   "load": 1.9453125
+  },
+  {
+   "L": 4096,
+   "n": 512,
+   "dense_us_per_forecast": 2241.24019726446,
+   "kalman_us_per_forecast": 527.264123050486,
+   "precompute_dense_s": 31.96397247400091,
+   "precompute_kalman_s": 0.17326772900196374,
+   "dense_param_MB": 672.39936,
+   "kalman_param_MB": 0.393216,
+   "max_abs_diff": 0.0,
+   "load": 2.4130859375
+  }
+ ]
+}

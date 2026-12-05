@@ -1,0 +1,3 @@
+09:16:35 e2e_full init=em lam=0.0001 n=24000 s=1: test approx 0.00277 -> 0.02895 (excess 0.02859+-0.00039); train excess -0.00224, train approx 0.02486; nit=1000 105.7s fd=2.7e-08 STOP: TOTAL NO. OF ITERATIONS 
+09:18:25 e2e_full init=em lam=0.0001 n=24000 s=2: test approx 0.00278 -> 0.02547 (excess 0.02562+-0.00039); train excess -0.00901, train approx 0.02210; nit=1000 107.4s fd=2.4e-08 STOP: TOTAL NO. OF ITERATIONS 
+09:18:57 gate_mse init=truth lam=0.0001 n=24000 s=1: test approx 0.00000 -> 0.01513 (excess 0.01479+-0.00028); train excess +0.00173, train approx 0.01278; nit=1042 28.5s fd=2.6e-07 CONVERGENCE: RELATIVE REDUCTIO

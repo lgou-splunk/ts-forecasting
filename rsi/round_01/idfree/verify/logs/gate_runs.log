@@ -1,0 +1,4 @@
+08:41:34 gate_mse init=truth lam=1e-08 n=24000 s=0: test approx 0.00000 -> 0.02610 (excess 0.02634+-0.00042); train excess -0.02242, train approx 0.02077; nit=3000 99.9s fd=1.7e-09 STOP: TOTAL NO. OF ITERATIONS 
+08:43:31 gate_mse init=truth lam=1e-08 n=24000 s=1: test approx 0.00000 -> 0.02745 (excess 0.02650+-0.00044); train excess -0.02136, train approx 0.01986; nit=3000 114.1s fd=3.0e-07 STOP: TOTAL NO. OF ITERATIONS 
+08:46:42 gate_nll init=truth lam=1e-08 n=24000 s=0: test approx 0.00000 -> 0.00324 (excess 0.00336+-0.00015); train excess -0.00262, train approx 0.00269; nit=2133 188.2s fd=2.4e-09 CONVERGENCE: RELATIVE REDUCTIO
+08:50:18 gate_nll init=zero lam=1e-08 n=24000 s=0: test approx 0.28933 -> 0.00325 (excess 0.00337+-0.00015); train excess -0.00265, train approx 0.00271; nit=2389 212.2s fd=2.4e-09 CONVERGENCE: RELATIVE REDUCTIO

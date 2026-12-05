@@ -1,0 +1,62 @@
+{
+ "symbolic": {
+  "1": {
+   "Pbar_diag": true,
+   "det": true,
+   "BC": true,
+   "Sigma_nn_eq_q": true,
+   "upper_eq_A4": true,
+   "A3_logodds": true
+  },
+  "2": {
+   "Pbar_diag": true,
+   "det": true,
+   "BC": true,
+   "Sigma_nn_eq_q": true,
+   "upper_eq_A4": true,
+   "A3_logodds": true
+  },
+  "3": {
+   "Pbar_diag": true,
+   "det": true,
+   "BC": true,
+   "Sigma_nn_eq_q": true,
+   "upper_eq_A4": true,
+   "A3_logodds": true
+  },
+  "4": {
+   "Pbar_diag": true,
+   "det": true,
+   "BC": true,
+   "Sigma_nn_eq_q": true,
+   "upper_eq_A4": true,
+   "A3_logodds": true
+  },
+  "5": {
+   "Pbar_diag": true,
+   "det": true,
+   "BC": true,
+   "Sigma_nn_eq_q": true,
+   "upper_eq_A4": true,
+   "A3_logodds": true
+  },
+  "6": {
+   "Pbar_diag": true,
+   "det": true,
+   "BC": true,
+   "Sigma_nn_eq_q": true,
+   "upper_eq_A4": true,
+   "A3_logodds": true
+  }
+ },
+ "numeric_A4": {
+  "max_rel": 7.293400862737361e-15,
+  "max_abs_oracle_err": 2.220446049250313e-16
+ },
+ "closed_forms_quadrature": {
+  "BC": 2.23766423519113e-13,
+  "I": 2.2378490991168592e-13,
+  "G": 2.233062784299457e-13,
+  "n_pairs": 36
+ }
+}

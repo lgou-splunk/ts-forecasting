@@ -1,0 +1,194 @@
+{
+ "item": "realdata",
+ "claim_checks": [
+  {
+   "claim_id": "realdata-impl-checks",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own code in verify/ that does not import rd_*.py: own loader and windowing, own library constructors, and an anchored-difference Haar implementation. That implementation removes the level by conditioning on x_L, with no GLS/chat formulas. Checked against the seed P3 formula (seed 4242, n=200k) and against the implementer's per-time test losses. A brute-force 2-D quadrature over (c, log s) of the Haar marginals tests the t-predictive. The determinant and REML identities are checked numerically.",
+   "notes": "- The seed nMSE is reproduced exactly: 0.706761200817543. The verifier's per-window means match the seed formula to 7e-11.\n- Per-time test losses agree with the implementer's to at most 3e-14 for a, b, c, d, d3, e, e2, f and h0, and 6e-11 for i.\n- The verifier's 45 library matrices are identical to the implementer's (max diff 0).\n- Quadrature log p(y|x) matches the closed-form multivariate t to at most 4.5e-13 (3 mechanisms x 2 windows, plus 2 mixture windows).\n- Invariance to adding a11'+1v'+v1' is structural, because D1=0. The determinant and REML identities hold to 1e-14 and 7e-13.\n- The implementer's C4 'independent' check reuses the same P/Pt formula family, so it is not truly independent. The quadrature check is."
+  },
+  {
+   "claim_id": "realdata-exact-calibration",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own Monte Carlo with the verifier's Haar predictive, seed 31337, n=100k per case. Cases: prototype bank with a Dirichlet pi at FIXED extreme (c,s) and at heavy-tailed random (c,s); the 45-library with a sparse 8-mechanism pi. Plus the quadrature check of the t-predictive above.",
+   "notes": "- (c,s)=(1e3,1e-3): cov80 0.8003+-0.0007, cov50 0.5011, cov95 0.9502.\n- (-5,50): cov80 0.8009+-0.0007.\n- Random (c,s): cov80 0.7997.\n- Library, sparse pi: cov80 0.7990+-0.0007.\n- KS p-values 0.30-0.85; PIT deciles flat.\n- RevIN Gaussian plug-in: 0.7077+-0.0008, against the implementer's 0.709.\n- The K=1 pivot proof is correct. For mixtures the implementer gives only a sketch, but the result is the known exact predictive-matching property of right-invariant priors when the group acts transitively."
+  },
+  {
+   "claim_id": "realdata-white-floor",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived: the ACG density of a white mechanism relative to the normalized uniform measure is identically 1. In-prior reference distribution recomputed with a new seed (100k windows per bank) and compared with real test windows.",
+   "notes": "- Real windows: min l = -1.528 to -1.562, above the floor of -1.946.\n- For the uniform prototype prior, the in-prior q01 is -1.497, only 0.45 nats above the floor. The screen therefore cannot go far below q01, as claimed.\n- Scope caveat: EB can drive pi_white to 0 (pi_g on ETTh1 is exactly 0), which removes the floor.\n- 'Cannot flag any window as far below' is a qualitative statement, not a bound stated in nats."
+  },
+  {
+   "claim_id": "realdata-eb-certificate",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Proof re-derived (concavity plus sum_k pi_k g_k = 1, and the cone reformulation). The implementer's frozen EB weights are re-certified on the verifier's independently computed shape likelihoods, and compared with the verifier's SQUAREM solver. Plain EM was run for 20000 iterations on new synthetic data.",
+   "notes": "- Certificates of the frozen pi_g and pi_A on the verifier's likelihoods: at most 3.1e-10, with the same objective value.\n- The verifier's pi agree to TV at most 3e-5 (hourly data). The verifier's SQUAREM did not converge on ETTm1 (certificate 3.5e-4), but the hB forecasts from its weights give the same test MSE to 4 decimals.\n- Synthetic data: plain EM certificate after 20000 iterations is 2.1e-4 (claimed about 1e-3). This qualitatively confirms that plain EM is slow.\n- The implementer's 6.6e-8 L-BFGS-B certificate on their own sample was not re-run."
+  },
+  {
+   "claim_id": "realdata-learned-mechanisms-identity",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Identities verified numerically. Own ACG-mixture EM: anchored-difference basis instead of Helmert, Dirichlet initialization, new seeds, no ridge or ridge in {1e-6, 1e-4}. Used for synthetic recovery and for refits on real data.",
+   "notes": "- The identity and the MM M-step are correct.\n- Synthetic recovery: Matern2.5(l=8) gives test MSE +0.00014+-0.00009 against the true bank. A 2-mechanism mixture gives +0.00085+-0.00041 with pi_hat 0.399/0.601 (label-switched).\n- On ETT data the ACG-mixture MLE does not exist. Quantized windows lie on low-dimensional subspaces, and components collapse to the ridge floor:\n  - The verifier's refit without a ridge failed with a singular-matrix error.\n  - In the frozen iK4series, collapsed components (lambda_min = 1e-6) carry 0.39 and 0.38 of the mixture mass on ETTh2 columns 4 and 5, and 0.58, 0.48 and 0.45 on ETTm2 columns 4, 5 and 6.\n  - Train log-likelihood depends on the ridge: ETTh2 column 5 gives 23.09 at ridge 1e-6 and 17.96 at 1e-4; ETTm2 column 5 gives 28.99 and 22.31.\n- 3 of the 28 frozen iK4series fits stopped at the 400-iteration cap.\n- The fitted mechanisms are therefore ridge-regularized estimates, not MLEs."
+  },
+  {
+   "claim_id": "realdata-ranking",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Full independent re-implementation of forecasters a-h with own EB and OLS by normal equations. The student is run through the ORIGINAL predict_from_saved. Family i is evaluated from the frozen covariances with the verifier's Haar code. The MLP was re-trained with seeds 0-3. A per-series MLP with the same architecture and protocol, one model per column (like i and d3), was added. SEs: 6-day and 12-day batch means, Newey-West HAC with 7- and 14-day bandwidths, and a 12-day moving-block bootstrap.",
+   "notes": "- All 12 pooled test MSEs and SEs are reproduced to 4 decimals. The MAE claim i 0.2627 vs MLP 0.2706 (t=-7.8) is reproduced.\n- The MLP used one seed. Seeds 0-3 give 0.2098, 0.2100, 0.2075 and 0.2085.\n- A per-series MLP(32,32) gives test 0.1877-0.1890 and validation 0.1822-0.1833 over 3 seeds. On validation it is the best of all candidates; the best listed candidate was d3 at 0.1937.\n- Against the per-series MLP, i is worse by +0.023 to +0.025 MSE (t=9.0-9.5) and +0.006 to +0.007 MAE (t=4.9-5.9).\n- 'i ranks first by MAE' therefore holds only within the implementer's candidate set."
+  },
+  {
+   "claim_id": "realdata-hand-banks-falsified",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Analytic re-derivation of the minimum-risk equivariant (MRE) rule. Paired in-prior Monte Carlo on B-loc-scale (seed 4242 with n=200k; new seed 20261205 with n=400k). The MRE versions f*, g* and hB* were evaluated on the real test set as diagnostics only, not selected.",
+   "notes": "- Reproduced paired differences: OLS-f -0.0779 (t=-8.0, NW14 -9.4), OLS-g -0.0663, OLS-hB -0.0367, OLS-e -0.1061.\n- The premise is false. The posterior mean f is generalized Bayes for unnormalized loss.\n- The MRE is generalized Bayes for the invariant loss ||y-f||^2/s^2. Because E[s^-2|x,k] = (L-1)/Q_k, it is f* = sum_k w_k Q_k^-1 m_k / sum_k w_k Q_k^-1, i.e. the gate exponent is (L+1)/2.\n- In-prior: f* 0.6970 vs f 0.7068, paired -0.0097+-0.00024 (t=-40). The new seed gives -0.0093 (t=-53). A scan over the exponent has its minimum at r=1.\n- So 'an equivariant forecaster beating the Haar rule falsifies the prior' is invalid as stated: f* beats f in-prior.\n- The conclusion survives with the correct reference: OLS-noint minus f* is -0.0757 (t=-7.6), minus g* -0.0662 (t=-6.8), minus hB* -0.0339 (t=-6.4).\n- The rejection is of bank+pi with (c,s) independent of mechanism and shape. That assumption is not stated."
+  },
+  {
+   "claim_id": "realdata-eb-reweighting",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own EB (SQUAREM) and own Haar forecaster. Paired test with 6-day and 12-day batches, Newey-West and moving-block bootstrap.",
+   "notes": "- g-f: -0.0116 (t=-11.8; 12-day -9.1; NW7 -11.0; block-bootstrap 95% CI [-0.0143, -0.0100]).\n- ETTm1: +0.0005, not significant.\n- Log score: +0.0165 per step (t=42.8).\n- The EB weights of AR-, periodic and local-periodic are at most 6.6e-5.\n- Coverage 0.690 -> 0.732 is reproduced as computed, but it is affected by the constant-window tie bug. Consistent handling gives 0.732 -> 0.754; non-degenerate windows give 0.717 -> 0.740."
+  },
+  {
+   "claim_id": "realdata-bank-expansion",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own library constructors, own per-series EB, own Haar implementation. Also evaluated with the frozen pi. Alternative SEs.",
+   "notes": "- hB-g: -0.0296 (t=-5.9, NW7 -6.0).\n- hB-f: -0.0412 (t=-8.0).\n- ETTh1: +0.0446 (t=+8.3); ETTm1: -0.145.\n- h0-f: +0.0354 (t=+5.5).\n- hB built from the verifier's own EB weights gives the same test MSE to 4 decimals.\n- hC (0.3378) was not recomputed."
+  },
+  {
+   "claim_id": "realdata-learned-mechanisms",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Frozen family i evaluated with the verifier's Haar code. Independent ACG-mixture refits (different basis, initialization and stopping; ridge 1e-6 and 1e-4). MLP re-trained with seeds 1-3. Per-series MLP with seeds 0-2. Validation checked as well.",
+   "notes": "- Reproduced exactly: i 0.2125; i-hB -0.0622 (t=-6.3); i-d -0.0255; i-d3 -0.0105 (t=-6.5, NW14 -6.0, block-bootstrap CI [-0.0138, -0.0071]); i-MLP +0.0027 (t=1.6); log score 0.503.\n- Independent refit: 0.2091, which is 0.0034 better than the frozen i (t=-6.1). The direction against hB, d and d3 is robust; the frozen fit is a weaker local optimum.\n- The 'statistical tie' with the MLP depends on the seed: against MLP seeds 1, 2 and 3 the difference is +0.0024 (t=1.8), +0.0050 (t=2.9) and +0.0040 (t=2.5).\n- A per-series MLP beats i on test by 0.0248 (t=9.5), on validation by 0.0134 (t=5.8), and on MAE by 0.0071 (t=5.9).\n- The 'best log score' is among probabilistic forecasters only. The gain over hB is largest on the quantized datasets (ETTh2 +0.250 and ETTm2 +0.200 per step, against ETTh1 +0.109 and ETTm1 +0.074), which is where the collapsed components sit."
+  },
+  {
+   "claim_id": "realdata-learned-attribution",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Independent K=1 Tyler refit per series and pooled, plus paired tests.",
+   "notes": "- iK1series-d3 on test: -0.0011+-0.0011. The verifier's refit gives the identical value, as expected since the K=1 MLE is unique.\n- iK1-d: +0.0103 (t=9.9).\n- Caveat: on validation iK1series-d3 is +0.0025 (t=2.6), so 'indistinguishable' is slightly strong, although the effect is about 1% of MSE."
+  },
+  {
+   "claim_id": "realdata-equivariant-vs-revin",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Own RevIN plug-in Bayes and own Haar implementation, with paired tests.",
+   "notes": "- f-e: -0.0282 (t=-6.2, NW7 -6.8); ETTh2 +0.0015, not significant.\n- 80% coverage: e 0.652 (verifier's own RevIN) vs f 0.690 as computed. On non-degenerate windows: 0.631 vs 0.717.\n- The f log score of 0.232 matches; the e log score was not recomputed.\n- The 'P3 conclusion' this claim extends contains the false MRE statement, but the empirical dominance holds."
+  },
+  {
+   "claim_id": "realdata-calibration",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Recomputed per-step mixture CDFs with the verifier's code. Constant-history windows were then handled by exact comparison with the constant.",
+   "notes": "- As computed, the values are reproduced: e 0.652, f 0.690, g 0.732, hB 0.799, i 0.783.\n- Bug: for constant-history windows F is 0, 1 or 0.5 depending on whether y is below, above or equal to the floating-point mixture mean sum_k w_k x_L. Whether y equals that mean depends on round-off.\n- EB weights differing only at the 1e-15 level (0 versus 1e-15) move g's ETTh2 coverage from 0.725 to 0.786 and hB's pooled coverage from 0.799 to 0.755, while MSE and log score do not change.\n- Consistent handling gives f 0.732, g 0.754, hB 0.811, i 0.794. Non-degenerate windows only: f 0.717, g 0.740, hB 0.803, i 0.783.\n- The qualitative pattern survives: prototype banks undercover, library and learned banks are near nominal.\n- 'PIT nearly flat for i' is generous on ETTh2 and ETTm2: centre deciles about 0.13, edge deciles 0.11-0.125."
+  },
+  {
+   "claim_id": "realdata-posterior-mass",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "Posterior weights recomputed on test windows with the verifier's code. The frozen pi_A, pi_B and pi_C were inspected by mechanism family.",
+   "notes": "- Prototype masses are reproduced on non-degenerate windows: RBF 0.377-0.517, AR+ 0.286-0.309, trend 0.088-0.163, white 0.043-0.122, others at most 0.031.\n- The library sub-claim 'EB gives zero weight to every periodic kernel incl. the daily periods 24 and 96' holds for per-dataset (pi_A) and global (pi_C) EB.\n- It is false for the selected per-series EB (pi_B):\n  - ETTh1 OT: 0.176 in total (cos24+RW(.1) 0.141, expsinsq(p=24) 0.036).\n  - ETTh1 MUFL 0.064, HULL 0.035, MULL 0.018.\n  - ETTm2 HUFL 0.039 (cos p=96), MUFL 0.016."
+  },
+  {
+   "claim_id": "realdata-oof",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "New-seed in-prior reference distributions (100k windows per bank and dataset) and the verifier's absolute shape log-likelihood. That likelihood matches the implementer's shape_loglik to 1e-12.",
+   "notes": "- f: 0.07-0.62% of test windows below the in-prior q01.\n- g: 0.42-1.31% below q01 and 4.3-11.4% above q99 (implementer: 0.85-1.25% and 4.4-11.4%).\n- Constant-history fractions on test: 0.95%, 10.45%, 2.19% and 16.43%.\n- The learned-bank OOF fractions were not rechecked."
+  },
+  {
+   "claim_id": "realdata-student",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Student evaluated through the ORIGINAL closed_form_pipeline.predict_from_saved on the verifier's RevIN-normalized windows, with a paired test.",
+   "notes": "- Gap ||e2-e||^2 per step in RevIN units: 0.0093, 0.0076, 0.0083 and 0.0074.\n- e2-e: +0.0049 (t=9.6).\n- The ratio to e-MLP (0.134) is about 27.\n- The in-prior reference of 0.0041 (taken from P2) was not rechecked."
+  },
+  {
+   "claim_id": "realdata-two-sided",
+   "outcome": "partially_confirmed",
+   "reproduced": true,
+   "independent_method": "New synthetic B-loc-scale sample (seed 99, n=100k) with the verifier's code. OLS-noint was refit on train; family i used the frozen covariances.",
+   "notes": "- g: 0.980-1.232; OLS-noint: 1.18-1.80; i (mean over series): 1.58-2.03. The implementer reported 0.99-1.24, 1.19-1.81 and 1.59-2.05.\n- The premise 'f is the MRE' is false: f* 0.6915 vs f 0.7007 (-0.0092+-0.0003).\n- The MLP and h numbers were not rechecked."
+  },
+  {
+   "claim_id": "realdata-likelihood-vs-mse",
+   "outcome": "confirmed",
+   "reproduced": true,
+   "independent_method": "Held-out (validation and test) shape log-likelihoods computed with the verifier's code for g, hA and hB, plus the test predictive log score.",
+   "notes": "- The original evidence compares TRAIN likelihoods of nested banks (the library contains the prototype), which cannot favour the smaller bank.\n- Held-out data still favour the library on ETTh1: validation hA-g +0.33 and hB-g +0.48 nats per window; test +0.27 and +0.40. Test log score hB-g: +0.0155 per step (t=3.9).\n- At the same time, MSE is worse for the library: validation 0.6345 vs 0.6091, test 0.6645 vs 0.6200. The conclusion therefore stands on proper held-out evidence.\n- The validation-predicted signs for g-f, hB-g, h0-f and i-hB are reproduced."
+  }
+ ],
+ "issues": [
+  {
+   "severity": "high",
+   "description": "Theoretical error, inherited from seed P3 and propagated here. The right-Haar posterior-mean forecaster f is NOT the minimum-risk equivariant forecaster. The MRE is generalized Bayes for the invariant loss: f* = sum_k w_k Q_k^-1 m_k / sum_k w_k Q_k^-1, i.e. the gate exponent is (L+1)/2. This invalidates the stated premise of realdata-hand-banks-falsified, realdata-two-sided, theory item 6 and ledger P3, although the falsification conclusion survives when re-tested against f*.",
+   "evidence": "verify/v_mre.py and v_mre_results.json: in-prior nMSE 0.6970 vs 0.7068, paired -0.0097+-0.00024 (t=-40, n=200k). New seed: -0.0093 (t=-53, n=400k). Exponent scan minimum at r=1. Real test (v_stats_results.json): OLS-noint minus f*, g* and hB* is -0.0757, -0.0662 and -0.0339 (t <= -6.4), so the corrected falsification holds."
+  },
+  {
+   "severity": "high",
+   "description": "Unfair or too-weak learned baseline. The MLP is pooled across the 7 columns, while the winning closed-form family i and d3 are per series. A per-series MLP with the same architecture and protocol wins on validation and on test, in both MSE and MAE. 'i ties the MLP', 'best MAE', and the R01/R12 verdict 'learned closed form matches strong learned baselines' are overstated.",
+   "evidence": "verify/v_mlp_series.py and v_stats_extra_results.json: per-series MLP test MSE 0.1877-0.1890, validation 0.1822-0.1833 (best of all candidates), MAE 0.2557-0.2567. Against it, i is worse by +0.0248 (t=9.5) on test, +0.0134 (t=5.8) on validation and +0.0071 (t=5.9) in MAE."
+  },
+  {
+   "severity": "medium",
+   "description": "Coverage bug for constant-history windows. The PIT (0, 1 or 0.5) is decided by y compared with the floating-point mixture mean, so all-window coverage on quantized data depends on round-off. The reported e/f/g/hB/i coverages, and the f-vs-e and g-vs-f coverage deltas, are partly arbitrary.",
+   "evidence": "verify/v_coverage_fix.py and v_coverage_fix_results.json: pi changed only at the 1e-15 level moves g's ETTh2 coverage from 0.725 to 0.786 and hB's pooled coverage from 0.799 to 0.755, with MSE unchanged. Consistent handling gives f 0.732, g 0.754, hB 0.811, i 0.794; non-degenerate windows give 0.717, 0.740, 0.803, 0.783."
+  },
+  {
+   "severity": "medium",
+   "description": "Learned mechanisms (family i): the ACG-mixture MLE does not exist on quantized ETT windows. Components collapse onto subspaces held only by the ad hoc 1e-6 ridge, train log-likelihoods depend on the ridge, some fits are unconverged, and the frozen solution is a weaker local optimum.",
+   "evidence": "In frozen_learned.pkl, collapsed components (lambda_min = 1e-6) carry up to 0.58 of the mixture mass (ETTm2 column 4), and 3 of 28 iK4series fits hit the 400-iteration cap. Verifier refits (v_learned_results_r6/r4.json): ETTh2 column 5 log-likelihood 23.09 at ridge 1e-6 vs 17.96 at 1e-4; without a ridge the fit fails with a singular-matrix error. The refit's test MSE is 0.2091 vs the frozen 0.2125 (t=-6.1). The log-score gain of i is largest on ETTh2 and ETTm2."
+  },
+  {
+   "severity": "medium",
+   "description": "The MLP baseline used a single seed, and the 'statistical tie' between i and the MLP depends on that seed.",
+   "evidence": "verify/v_mlp_seeds.py: seed 0 reproduces 0.2098 exactly. Seeds 1-3 give 0.2100, 0.2075 and 0.2085. i minus MLP: +0.0027 (t=1.6), +0.0024 (t=1.8), +0.0050 (t=2.9), +0.0040 (t=2.5)."
+  },
+  {
+   "severity": "low",
+   "description": "'EB gives zero weight to every periodic kernel incl. daily periods 24/96' is false for the SELECTED per-series EB (hB). Daily-period kernels receive substantial weight on some series, which weakens the prior-design advice that daily cycles are unusable at L=16.",
+   "evidence": "frozen_params.pkl pi_B: ETTh1 OT 0.176 (cos24+RW(.1) 0.141, expsinsq(p=24) 0.036); ETTh1 MUFL 0.064; ETTm2 HUFL 0.039 (cos p=96). pi_A and pi_C are about 0."
+  },
+  {
+   "severity": "low",
+   "description": "The likelihood-vs-MSE evidence used TRAIN likelihoods of nested models (library contains the prototype), which is uninformative by construction. The conclusion holds only after the held-out check, which the implementer did not run.",
+   "evidence": "verify/v_diag2_results.json: ETTh1 validation hB-g +0.48 and test +0.40 nats per window, while MSE is worse."
+  },
+  {
+   "severity": "low",
+   "description": "The falsification argument additionally requires (c,s) to be independent of mechanism and shape. This assumption is unstated.",
+   "evidence": "Derivation: the MRE property holds pointwise in (c,s) only for a fixed mixture pi. If (c,s) depends on k, the effective weights change with (c,s)."
+  },
+  {
+   "severity": "low",
+   "description": "Window counts are misreported: 15-minute validation and test have 11513 windows per column (80591 rows), not 11497 (80479).",
+   "evidence": "split_windows output and test_losses.npz shapes: 11513 per column."
+  },
+  {
+   "severity": "low",
+   "description": "The C4 check in rd_checks, labelled independent, reuses the same P/Pt formula family, so it is not an independent check.",
+   "evidence": "rd_checks.py haar_lebesgue_logmarg. The verifier's quadrature check (v_theory.py T1, error 4.5e-13) closes this gap."
+  },
+  {
+   "severity": "info",
+   "description": "No test-data leakage was found.\n- Data SHA-256 hashes match the pinned values.\n- Splits, train-only z-scoring and window ownership are correct.\n- All fitting and selection is on train/val, and rd_test.py does not refit.\n- The preregistration hashes of the frozen pickles match, and their timestamps (05:40 and 06:05) precede the test run (06:16-06:45).\n- rd_banks.py and rd_common.py changed after the 05:30 git snapshot, but the fit-log certificates show the L-BFGS-B EB version was used.",
+   "evidence": "Hashes checked with sha256sum. Git history: only code was committed before the fit. verify/v_reproduce.py reproduces every validation and test MSE."
+  },
+  {
+   "severity": "info",
+   "description": "A verifier-side bug was found and fixed before the final runs. In the first v_diag2/v_theory run the absolute shape log-likelihood omitted the white-noise normalization (offset (L-1) log r). A copy of the verify/ directory may have been snapshotted by another process at that intermediate state.",
+   "evidence": "The corrected verifier shape log-likelihood equals the implementer's shape_loglik to 1.2e-12. The final v_diag2_results.json and v_theory_results.json in the working tree are the corrected versions."
+  }
+ ],
+ "report_path": "/home/user/ts-forecasting/rsi/round_01/realdata/verify/v_summary.json"
+}
