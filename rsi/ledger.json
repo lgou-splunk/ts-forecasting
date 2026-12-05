@@ -63,6 +63,22 @@
         "equivariance_err": 1.36e-11
       },
       "todo": "cite best-equivariant theorem precisely; proper-prior version; real-data evaluation; white-noise hallucination"
+    },
+    {
+      "id": "P4",
+      "source": "rsi/seed/spectral_bhattacharyya_rate.py",
+      "statement": "For stationary Gaussian mechanisms k, j with spectral densities f_k, f_j, -log BC_n(k,j)/n -> B_kj = (1/4pi) int log[(f_k+f_j)/(2 sqrt(f_k f_j))] dl, so the pairwise term of the P1 upper bound (hence the identification cost) decays like exp(-n B_kj) up to polynomial factors; the context needed to resolve pair (k,j) is n ~ log(1/eps)/B_kj. For the Appendix A sign-flip AR, B = 0.5 log(1+r^2), exactly the per-step rate of the document's A.4 bound.",
+      "status": "numerically_supported",
+      "evidence": [
+        "rsi/seed/spectral_bhattacharyya_rate_output.json"
+      ],
+      "numbers": {
+        "AppA_r0.6_rate": 0.15374,
+        "AR+-0.85_noise_rate": 0.18086,
+        "white_vs_AR+_rate": 0.11862,
+        "AR+_vs_RBF3_rate": 0.03257
+      },
+      "todo": "state as theorem with conditions (spectral densities bounded away from 0 and infinity); handle line spectra (periodic kernels: rate infinite / polynomial regime); connect to Chernoff information and to the L-scan question R10"
     }
   ],
   "open_problems": [

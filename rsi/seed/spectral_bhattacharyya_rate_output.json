@@ -1,0 +1,203 @@
+{
+ "AppA_signflip_AR_r0.6_no_noise": {
+  "spectral_rate": 0.15374234987398028,
+  "finite_n": [
+   {
+    "n": 2,
+    "minus_logBC_over_n": 0.11157177565710485,
+    "increment_rate": null
+   },
+   {
+    "n": 4,
+    "minus_logBC_over_n": 0.13265706276554262,
+    "increment_rate": 0.1537423498739804
+   },
+   {
+    "n": 8,
+    "minus_logBC_over_n": 0.14319970631976142,
+    "increment_rate": 0.15374234987398022
+   },
+   {
+    "n": 16,
+    "minus_logBC_over_n": 0.14847102809687093,
+    "increment_rate": 0.15374234987398044
+   },
+   {
+    "n": 32,
+    "minus_logBC_over_n": 0.15110668898542556,
+    "increment_rate": 0.1537423498739802
+   },
+   {
+    "n": 64,
+    "minus_logBC_over_n": 0.1524245194297029,
+    "increment_rate": 0.15374234987398022
+   },
+   {
+    "n": 128,
+    "minus_logBC_over_n": 0.15308343465184107,
+    "increment_rate": 0.15374234987397925
+   },
+   {
+    "n": 256,
+    "minus_logBC_over_n": 0.1534128922629105,
+    "increment_rate": 0.15374234987397992
+   },
+   {
+    "n": 512,
+    "minus_logBC_over_n": 0.15357762106844514,
+    "increment_rate": 0.15374234987397978
+   }
+  ],
+  "closed_form_0.5log(1+r^2)": 0.15374234987398028
+ },
+ "AR+0.85_vs_AR-0.85_noise0.1": {
+  "spectral_rate": 0.18086284380284018,
+  "finite_n": [
+   {
+    "n": 2,
+    "minus_logBC_over_n": 0.2272713370382211,
+    "increment_rate": null
+   },
+   {
+    "n": 4,
+    "minus_logBC_over_n": 0.2054160579626677,
+    "increment_rate": 0.1835607788871143
+   },
+   {
+    "n": 8,
+    "minus_logBC_over_n": 0.19314934643368917,
+    "increment_rate": 0.18088263490471063
+   },
+   {
+    "n": 16,
+    "minus_logBC_over_n": 0.18700609602792934,
+    "increment_rate": 0.1808628456221695
+   },
+   {
+    "n": 32,
+    "minus_logBC_over_n": 0.18393446991538484,
+    "increment_rate": 0.18086284380284035
+   },
+   {
+    "n": 64,
+    "minus_logBC_over_n": 0.18239865685911258,
+    "increment_rate": 0.18086284380284032
+   },
+   {
+    "n": 128,
+    "minus_logBC_over_n": 0.18163075033097562,
+    "increment_rate": 0.18086284380283865
+   },
+   {
+    "n": 256,
+    "minus_logBC_over_n": 0.1812467970669114,
+    "increment_rate": 0.1808628438028472
+   },
+   {
+    "n": 512,
+    "minus_logBC_over_n": 0.18105482043487126,
+    "increment_rate": 0.1808628438028311
+   }
+  ]
+ },
+ "white_vs_AR+0.85_noise0.1": {
+  "spectral_rate": 0.1186164826893537,
+  "finite_n": [
+   {
+    "n": 2,
+    "minus_logBC_over_n": 0.07321853410439011,
+    "increment_rate": null
+   },
+   {
+    "n": 4,
+    "minus_logBC_over_n": 0.09950368601951062,
+    "increment_rate": 0.12578883793463114
+   },
+   {
+    "n": 8,
+    "minus_logBC_over_n": 0.10929074199870967,
+    "increment_rate": 0.11907779797790871
+   },
+   {
+    "n": 16,
+    "minus_logBC_over_n": 0.11395516649268184,
+    "increment_rate": 0.118619590986654
+   },
+   {
+    "n": 32,
+    "minus_logBC_over_n": 0.11628582472893179,
+    "increment_rate": 0.11861648296518174
+   },
+   {
+    "n": 64,
+    "minus_logBC_over_n": 0.11745115370914262,
+    "increment_rate": 0.11861648268935346
+   },
+   {
+    "n": 128,
+    "minus_logBC_over_n": 0.11803381819924826,
+    "increment_rate": 0.11861648268935389
+   },
+   {
+    "n": 256,
+    "minus_logBC_over_n": 0.11832515044430233,
+    "increment_rate": 0.11861648268935641
+   },
+   {
+    "n": 512,
+    "minus_logBC_over_n": 0.11847081656682634,
+    "increment_rate": 0.11861648268935035
+   }
+  ]
+ },
+ "AR+0.85_vs_RBF3_noise0.1": {
+  "spectral_rate": 0.03257293358283313,
+  "finite_n": [
+   {
+    "n": 2,
+    "minus_logBC_over_n": 0.007329525459580877,
+    "increment_rate": null
+   },
+   {
+    "n": 4,
+    "minus_logBC_over_n": 0.015463492923845468,
+    "increment_rate": 0.02359746038811006
+   },
+   {
+    "n": 8,
+    "minus_logBC_over_n": 0.02357358783085467,
+    "increment_rate": 0.03168368273786387
+   },
+   {
+    "n": 16,
+    "minus_logBC_over_n": 0.028046630000003403,
+    "increment_rate": 0.032519672169152136
+   },
+   {
+    "n": 32,
+    "minus_logBC_over_n": 0.030309754023721935,
+    "increment_rate": 0.03257287804744047
+   },
+   {
+    "n": 64,
+    "minus_logBC_over_n": 0.03144134380899266,
+    "increment_rate": 0.03257293359426339
+   },
+   {
+    "n": 128,
+    "minus_logBC_over_n": 0.032007138695914206,
+    "increment_rate": 0.03257293358283575
+   },
+   {
+    "n": 256,
+    "minus_logBC_over_n": 0.03229003613937387,
+    "increment_rate": 0.03257293358283353
+   },
+   {
+    "n": 512,
+    "minus_logBC_over_n": 0.03243148486109815,
+    "increment_rate": 0.03257293358282243
+   }
+  ]
+ }
+}
