@@ -69,3 +69,12 @@ A6  parameter counts: doc model vs what the exact Bayes predictor needs (this ze
      r=4: params saved 96, certificate 1.40e-05, actual 1.11e-05 +- 1.1e-07
    trained gate: max_row |sum_k W[row,k]| = 1.2e-12 (iterates stay in the zero-sum subspace, so 153 of 1071 gate parameters are pinned by the gauge; 918 effective)
    trained gate linear rows (exact value 0): max|W| = 0.295, RMS 0.105 (quadratic rows RMS 0.807); expert intercepts (exact 0): max|b| = 0.038
+   approximation error E||g-m||^2/M on 210000 histories, as trained              : 0.004145
+   approximation error E||g-m||^2/M on 210000 histories, gate linear rows -> 0   : 0.003983 (paired change -1.62e-04 +- 1.1e-05)
+   approximation error E||g-m||^2/M on 210000 histories, expert intercepts -> 0  : 0.003990 (paired change -1.55e-04 +- 2.1e-06)
+   approximation error E||g-m||^2/M on 210000 histories, both -> 0               : 0.003818 (paired change -3.28e-04 +- 1.1e-05)
+
+==========================================================================================
+B4  R_Bayes = E_x[tr V(x)]/M with fresh generative histories: stratified 600000 per mechanism (4200000 total) + plain mixture 1000000
+==========================================================================================
+   ... white done (31s)

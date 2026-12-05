@@ -18,3 +18,4 @@
 05:29:53 (c) K=7 n=24000 s=1 r=3: trainLL=-21.8789 (true -21.8549) it=458 approx=0.00608 ARIz=0.782
 05:29:59 (c) K=7 n=24000 s=1 r=4: trainLL=-22.3877 (true -21.8549) it=76 approx=0.01441 ARIz=0.729
 05:30:02 (c) oracle-init: trainLL=-21.8060 approx=0.00287 ARIz=0.858
+05:30:16 (c0) zero-mean kmpp_signinv 0: trainLL=-22.0108 it=111 approx=0.01032 ARIz=0.753
