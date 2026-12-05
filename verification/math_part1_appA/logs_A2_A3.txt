@@ -1,0 +1,3 @@
+[A2] exact identities (i)-(iv) hold on 300/300 random rational laws (seed 20261205); G = phi(H) nested coarsening
+[A2] non-nested counterexample Y=U+V, H=U, G=V: R*_G - R*_H = -3 but E[(E[Y|H]-E[Y|G])^2] = 5  -> nesting sigma(G) in sigma(H) is required
+[A3] finite example: fiber condition H(w1)=H(w2)=>Y(w1)=Y(w2) holds for all w? False; yet predictor g=0 has Bayes risk 0 (zero risk only needs the a.s. version)

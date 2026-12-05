@@ -7,8 +7,10 @@ the highest TRAINING log-likelihood (no test or validation data used for selecti
 Diagnostics (not legitimate ID-free methods, flagged as such):
   * log-likelihood of the TRUE parameters on the same training set (is EM stuck in a local optimum?)
   * EM started at the true parameters ("oracle-init"): the statistical floor of the generative route
-Variant (K=7 only): zero-mean EM (means fixed at 0, justified by the sign symmetry x -> -x of the prior),
-  5 restarts from random soft assignments; gives the reduced 1718-parameter architecture.
+Variant (K=7 only): zero-mean EM (means fixed at 0, justified by the sign symmetry z -> -z of the prior),
+  5 restarts from k-means++ seeding with sign-invariant assignment (selected by training LL); also recorded:
+  2 random-soft starts and a start from the selected free-mean solution. Gives the reduced 1718-parameter
+  architecture.
 Recovery vs true IDs on the test set: ARI of MAP assignments from the joint z and from x only, with the
 true-parameter MAP classifier as the ceiling; confusion matrix.
 
@@ -18,6 +20,7 @@ import sys
 import warnings
 from scipy.optimize import linear_sum_assignment
 from sklearn.mixture import GaussianMixture
+from sklearn.cluster import kmeans_plusplus
 from sklearn.metrics import adjusted_rand_score
 from sklearn.exceptions import ConvergenceWarning
 from common import *  # noqa: F401,F403
@@ -40,9 +43,9 @@ def mix_loglik(Z, weights, means, covs):
     return float(lse.mean()), np.exp(lp - lse[:, None])
 
 
-def em_zero_mean(Z, K, rng, max_iter=3000, tol=1e-7, reg=1e-6):
+def em_zero_mean(Z, K, R, max_iter=3000, tol=1e-7, reg=1e-6):
+    """EM for a zero-mean full-covariance Gaussian mixture, started from responsibilities R (n x K)."""
     n, d = Z.shape
-    R = rng.dirichlet(np.ones(K), size=n)
     prev = -np.inf
     for it in range(max_iter):
         Nk = R.sum(0) + 1e-12
@@ -53,6 +56,15 @@ def em_zero_mean(Z, K, rng, max_iter=3000, tol=1e-7, reg=1e-6):
             break
         prev = ll
     return w, covs, ll, it + 1
+
+
+def init_kmpp_signinv(Z, K, seed):
+    """k-means++ seeding, then sign-invariant nearest-seed hard assignment (model is symmetric in z -> -z)."""
+    centers, _ = kmeans_plusplus(Z, K, random_state=seed)
+    d2 = np.minimum(((Z[:, None, :] - centers[None]) ** 2).sum(-1), ((Z[:, None, :] + centers[None]) ** 2).sum(-1))
+    R = np.zeros((len(Z), K))
+    R[np.arange(len(Z)), d2.argmin(1)] = 1.0
+    return R
 
 
 def recovery(T, assign_z, assign_x, K):
@@ -115,19 +127,24 @@ def run(n, K, seed, T):
                             weights=gm.weights_, means=gm.means_, covs=gm.covariances_)
         log(f"(c) oracle-init: trainLL={info['train_loglik']:.4f} approx={info['test']['approx']:.5f} "
             f"ARIz={info['recovery']['ARI_joint_z']:.3f}")
-        # zero-mean EM variant
+        # zero-mean EM variant: 5 restarts from k-means++ seeding with sign-invariant assignment (selected by
+        # training LL); extra recorded starts: 2 random soft assignments and the selected free-mean solution
         zm = []
         bestz = None
-        for r in range(N_RESTART):
+        starts = [(f"kmpp_signinv {r}", lambda r=r: init_kmpp_signinv(Z, K, 5000 * seed + r)) for r in range(N_RESTART)]
+        starts += [(f"random_soft {r}", lambda r=r: np.random.default_rng([seed, r, 77]).dirichlet(np.ones(K), size=len(Z)))
+                   for r in range(2)]
+        starts += [("from_free_mean_selected", lambda: mix_loglik(Z, best[4].weights_, best[4].means_, best[4].covariances_)[1])]
+        for label, init_fn in starts:
             t0 = time.time()
-            w, covs, ll, it = em_zero_mean(Z, K, np.random.default_rng([seed, r, 77]))
-            info, (W, E) = describe(T, w, np.zeros((K, L + M)), covs, f"zero-mean restart {r}")
+            w, covs, ll, it = em_zero_mean(Z, K, init_fn())
+            info, (W, E) = describe(T, w, np.zeros((K, L + M)), covs, f"zero-mean {label}")
             info.update(train_loglik=ll, n_iter=it, seconds=round(time.time() - t0, 1))
             zm.append(info)
-            log(f"(c0) zero-mean r={r}: trainLL={ll:.4f} it={it} approx={info['test']['approx']:.5f} "
+            log(f"(c0) zero-mean {label}: trainLL={ll:.4f} it={it} approx={info['test']['approx']:.5f} "
                 f"ARIz={info['recovery']['ARI_joint_z']:.3f}")
-            if bestz is None or ll > bestz[0]:
-                bestz = (ll, r, w, covs)
+            if label.startswith("kmpp") and (bestz is None or ll > bestz[0]):
+                bestz = (ll, label, w, covs)
         out["zero_mean_restarts"] = zm
         out["zero_mean_selected_restart"] = bestz[1]
         Wr, Er = gmr_params(bestz[2], np.zeros((K, L + M)), bestz[3], linear=False, intercept=False)

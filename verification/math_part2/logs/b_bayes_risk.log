@@ -1,0 +1,71 @@
+
+==========================================================================================
+B3  closed-form risks: float64 (independent code) vs mpmath (50 digits) vs reported
+==========================================================================================
+   R_0       mpmath   1.049333333433333333333333   float64 1.0493333334333335   reported 1.0493333334333332   |f64-mp| 1.3e-16   |rep-mp| 9.6e-17
+   R_lin     mpmath  0.7739203192753173479075782   float64 0.7739203192753175   reported 0.7739203192753175   |f64-mp| 1.1e-16   |rep-mp| 1.1e-16
+   R_oracle  mpmath  0.5883205228602482972623162   float64 0.5883205228602485   reported 0.5883205228602485   |f64-mp| 2.0e-16   |rep-mp| 2.0e-16
+   R_0 exact rational check: 787/750 + 1e-10 = 1.049333333433333333333333
+   per-mechanism oracle risk tr(S_k)/M (mpmath): white=1.1, AR_positive_OU=0.8218861178, AR_negative=0.8218861178, periodic=0.1123456791, local_periodic=0.3002234366, RBF=0.8193690217, linear_trend=0.1425332869
+   trained linear (saved coefficients): formula 7.1 float64 0.7746082813085876; raw-moment route 0.7746082813085877; mpmath 0.77460828130858747855; reported 0.7746082813085876
+   finite-sample excess (mpmath) 0.000687962033270131 vs reported 0.000687962033270; of which intercept ||b||^2/M = 2.518e-05 and slope term = 6.628e-04
+   certified relative gain 1 - R(g_hat)/R_0 = 0.261809135 (reported 0.261809134782622)
+   identity R_0 - R_lin = tr(Bbar Cbar^-1 Bbar^T)/M: 0.275413014158016 vs 0.275413014158016
+
+==========================================================================================
+B5  positive-definiteness margins and the 1e-10 jitter
+==========================================================================================
+-- prototype setting: noise 0.1 + jitter 1e-10 (all 24x24 Sigma_k >= 0.1 I by construction)
+   mechanism          lmin(C)   lmax(C)    cond(C)   lmin(S)  lmax(S)   cond(S)  lmin(Sigma)   tr S/M
+   white            1.100e+00     1.100  1.000e+00    1.1000   1.1000      1.00    1.100e+00  1.10000
+   AR_positive_OU   1.819e-01     8.196  4.507e+01    0.1840   3.8637     21.00    1.814e-01  0.82189
+   AR_negative      1.819e-01     8.196  4.507e+01    0.1840   3.8637     21.00    1.814e-01  0.82189
+   periodic         1.000e-01     8.100  8.100e+01    0.1000   0.1494      1.49    1.000e-01  0.11235
+   local_periodic   1.000e-01     7.161  7.161e+01    0.1000   0.9027      9.03    1.000e-01  0.30022
+   RBF              1.000e-01     6.796  6.796e+01    0.1000   4.5009     45.01    1.000e-01  0.81937
+   linear_trend     1.000e-01    11.391  1.139e+02    0.1000   0.4388      4.39    1.000e-01  0.14253
+   mixture (bar)    2.908e-01     3.963  1.363e+01    0.2974   1.9607      6.59
+   jitter removed: dR_0 = 1.000e-10, dR_lin = 1.169e-10, dR_oracle = 1.292e-10
+   on 210000 histories: max|dm| = 6.97e-09, max|dV| = 7.33e-09, max|dw| = 3.29e-09, mean d(trV/M) = 7.174e-11
+-- counterfactual: measurement noise removed, jitter 1e-10 only (shows what guarantees PD)
+   mechanism          lmin(C)   lmax(C)    cond(C)   lmin(S)  lmax(S)   cond(S)  lmin(Sigma)   tr S/M
+   white            1.000e+00     1.000  1.000e+00    1.0000   1.0000      1.00    1.000e+00  1.00000
+   AR_positive_OU   8.185e-02     8.096  9.891e+01    0.0839   3.6456     43.47    8.142e-02  0.69871
+   AR_negative      8.185e-02     8.096  9.891e+01    0.0839   3.6456     43.47    8.142e-02  0.69871
+   periodic         1.000e-10     8.000  8.000e+10    0.0000   0.0000      1.50    1.000e-10  0.00000
+   local_periodic   1.000e-10     7.061  7.061e+10    0.0000   0.0071 71056754.20    1.000e-10  0.00100
+   RBF              1.226e-10     6.696  5.461e+10    0.0000   2.3807 11899267830.29    1.001e-10  0.32025
+   linear_trend     1.000e-10    11.291  1.129e+11    0.0000   0.0000      5.00    9.999e-11  0.00000
+   mixture (bar)    1.908e-01     3.863  2.025e+01    0.1971   1.8294      9.28
+
+==========================================================================================
+A6  parameter counts: doc model vs what the exact Bayes predictor needs (this zero-mean prototype)
+==========================================================================================
+   doc: features 153; gate 1071; experts 952; total 2023
+   exact gate linear terms P_k mu_k = 0 and expert intercepts b_k = 0 here: max|b_k| = 0.0e+00; white expert max|A_white| = 0.0e+00
+   reduced exact predictor (no linear gate terms, no intercepts, white = softmax reference, no white expert): 1590 parameters = 6 x 137 + 6 x 128; max|m_reduced - m_Bayes| = 4.77e-14
+   redundancy in 2023: 7x16 gate-linear = 112, 7x8 intercepts = 56, softmax shift (one 137-row column) = 137, white expert = 128; total 433 -> 1590
+-- exact ranks of the cross-covariances B_k (= rank of expert A_k = B_k C_k^-1):
+   white           singular values of B_k: [0. 0. 0. 0.] ... smallest 0.0e+00; numerical rank (tol 1e-10 rel) = 0
+   AR_positive_OU  singular values of B_k: [2.94e+00 4.83e-16 1.21e-16 9.93e-17] ... smallest 2.4e-17; numerical rank (tol 1e-10 rel) = 1
+   AR_negative     singular values of B_k: [2.94e+00 4.83e-16 1.21e-16 9.93e-17] ... smallest 2.4e-17; numerical rank (tol 1e-10 rel) = 1
+   periodic        singular values of B_k: [5.66e+00 5.66e+00 6.90e-16 4.03e-16] ... smallest 2.1e-17; numerical rank (tol 1e-10 rel) = 2
+   local_periodic  singular values of B_k: [3.64 3.64 0.22 0.18] ... smallest 2.5e-06; numerical rank (tol 1e-10 rel) = 8
+   RBF             singular values of B_k: [2.09e+00 2.28e-01 2.08e-02 1.65e-03] ... smallest 5.2e-09; numerical rank (tol 1e-10 rel) = 8
+   linear_trend    singular values of B_k: [6.13e+00 2.35e-01 3.30e-16 1.63e-16] ... smallest 5.0e-17; numerical rank (tol 1e-10 rel) = 2
+-- gate quadratic forms relative to white: P_k - P_white - alpha I, alpha = 1/s2 - 1/(1+s2) = 9.090909
+   AR_positive_OU  rank(P_k - P_white - alpha I) = 16 (|eig| sorted top/3rd/min: [9.877993 9.384815 4.501097])
+   AR_negative     rank(P_k - P_white - alpha I) = 16 (|eig| sorted top/3rd/min: [9.877993 9.384815 4.501097])
+   periodic        rank(P_k - P_white - alpha I) =  2 (|eig| sorted top/3rd/min: [9.876543e+00 3.554636e-14 2.353014e-15])
+   local_periodic  rank(P_k - P_white - alpha I) = 12 (|eig| sorted top/3rd/min: [9.860352e+00 9.025892e+00 8.204317e-15])
+   RBF             rank(P_k - P_white - alpha I) = 15 (|eig| sorted top/3rd/min: [9.852864e+00 9.640716e+00 2.262090e-09])
+   linear_trend    rank(P_k - P_white - alpha I) =  2 (|eig| sorted top/3rd/min: [9.912208e+00 3.292593e-14 5.372533e-16])
+   structured exact predictor (low-rank experts, alpha I + rank-2 gates where exact): experts 390, gates 614, total 1004; max|m_struct - m_Bayes| = 2.93e-13
+   kernel-family parametrization: pi (6 free) + noise var (1) + AR phis (2) + period (1) + RBF ell (1) + LP ell (1) + trend variances (2) = 14 scalars determine the exact predictor
+   rank-r truncation of the RBF and local_periodic experts (gate exact): certificate vs actual excess risk
+     r=1: params saved 210, certificate 6.27e-02, actual 5.17e-02 +- 5.1e-04
+     r=2: params saved 168, certificate 4.65e-03, actual 3.75e-03 +- 3.1e-05
+     r=3: params saved 130, certificate 1.87e-03, actual 1.50e-03 +- 1.6e-05
+     r=4: params saved 96, certificate 1.40e-05, actual 1.11e-05 +- 1.1e-07
+   trained gate: max_row |sum_k W[row,k]| = 1.2e-12 (iterates stay in the zero-sum subspace, so 153 of 1071 gate parameters are pinned by the gauge; 918 effective)
+   trained gate linear rows (exact value 0): max|W| = 0.295, RMS 0.105 (quadratic rows RMS 0.807); expert intercepts (exact 0): max|b| = 0.038

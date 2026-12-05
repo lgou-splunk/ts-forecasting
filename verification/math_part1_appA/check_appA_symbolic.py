@@ -188,4 +188,22 @@ for n in range(1, 10):
 report("S11: Q_n = sum_{j: n-j odd} x_j (x_{j-1} + x_{j+1}) (x_{-1}=x_{n+1}=0), n = 1..9; "
        "x_n is never a 'free' coordinate", True)
 
+# S12: E''[S_n^2] (tilted law re-weighted by x_n^2/q) by sympy.stats vs the closed-form sum used in check_appA_mc.py
+from sympy.stats import Normal, E as Ex
+rr_, qq_ = sp.Rational(9, 10), 1 - sp.Rational(81, 100)
+vv_ = qq_ / (1 + rr_ ** 2)
+for n in range(1, 9):
+    var = lambda j: qq_ if (j == 0 or j == n) else vv_
+    X = [Normal(f"y{j}", 0, sp.sqrt(var(j))) for j in range(n + 1)]
+    ext = lambda k: X[k] if 0 <= k <= n else 0
+    S2 = (rr_ / qq_) ** 2 * sum(var(j) * (ext(j - 1) + ext(j + 1)) ** 2 for j in range(n + 1) if (n - j) % 2 == 1)
+    exact = sp.nsimplify(Ex(sp.expand(X[n] ** 2 / qq_ * S2)))
+    E2 = lambda k: 0 if (k < 0 or k > n) else (3 * qq_ if k == n else var(k))
+    closed = (rr_ / qq_) ** 2 * sum(var(j) * (E2(j - 1) + E2(j + 1)) for j in range(n + 1) if (n - j) % 2 == 1)
+    if sp.simplify(exact - closed) != 0:
+        report(f"S12 n={n}: {exact} vs {closed}", False)
+    if n == 8:
+        print(f"      n=8, r=0.9: E''[S^2] = {exact} = {float(exact):.6f}")
+report("S12: closed-form E''[S_n^2] (x_n^2-weighted tilted law) equals sympy.stats expectation, r=0.9, n=1..8", True)
+
 print("\nALL APPENDIX-A SYMBOLIC CHECKS PASSED" if ok_all else "\nSOME CHECKS FAILED")

@@ -89,6 +89,11 @@ def psi(s):
 chk = [(s, psi(np.array([s]))[0], psi_quad(s)) for s in (3.3e-3, 0.77, 4.2, 123.4, 9.9e3)]
 print("psi table check (interp vs quad):", ", ".join(f"s={s:g}: {a:.10f}/{b:.10f}" for s, a, b in chk))
 print(f"psi(1e5)*1e5 = {PSI[-1] * 1e5:.6f} vs sqrt(pi/2) = {np.sqrt(np.pi / 2):.6f}")
+_s = np.exp(LOGS)
+_lbc = 2 * stats.norm.pdf(1.0) * 2 * np.arctan(np.tanh(0.5))
+print(f"psi bounds on the 3001-point grid s in [1e-4, 1e5]: min psi(s)*max(1,s)/{_lbc:.5f} = {np.min(PSI * np.maximum(1, _s) / _lbc):.4f} (>=1), "
+      f"max psi(s)/min(1, sqrt(pi/2)/s) = {np.max(PSI / np.minimum(1, np.sqrt(np.pi / 2) / _s)):.6f} (<=1), "
+      f"psi decreasing: {bool(np.all(np.diff(PSI) < 0))}")
 
 
 # ---------------- direct simulation (true mixture law)
@@ -132,7 +137,7 @@ def tilted(r, n, N, rng, chunk=CH):
     pe_IS = exp(-|rQ/q|), pe_RB = erfcx(S/sqrt2), upper_RB = (x_n^2/q) min(1, sqrt(pi/2)/S)."""
     q = 1 - r * r
     v = q / (1 + r * r)
-    out = {k: [] for k in ("ratio_IS", "ratio_RB", "pe_IS", "pe_RB", "upper_RB", "S2")}
+    out = {k: [] for k in ("ratio_IS", "ratio_RB", "pe_IS", "pe_RB", "upper_RB", "S2", "w")}
     for start in range(0, N, chunk):
         c = min(chunk, N - start)
         var = lambda j: q if (j == 0 or j == n) else v
@@ -158,6 +163,7 @@ def tilted(r, n, N, rng, chunk=CH):
         out["pe_RB"].append(special.erfcx(S / np.sqrt(2)))
         out["upper_RB"].append(w * np.minimum(1.0, np.sqrt(np.pi / 2) / np.maximum(S, 1e-300)))
         out["S2"].append(S2)
+        out["w"].append(w)
     return {k: np.concatenate(v) for k, v in out.items()}
 
 
@@ -169,6 +175,25 @@ def ES2_weighted(r, n):
     E2 = lambda k: 0.0 if (k < 0 or k > n) else (3 * q if k == n else var(k))
     tot = sum(var(j) * (E2(j - 1) + E2(j + 1)) for j in range(n + 1) if (n - j) % 2 == 1)
     return (r / q) ** 2 * tot
+
+
+def m_pairs(n):
+    """number m_n of free indices j in [1, n-2] (n-j odd), spaced by 4, so that the pairs (j-1, j+1)
+    are disjoint and avoid x_n."""
+    free = [j for j in range(1, n - 1) if (n - j) % 2 == 1]
+    chosen = free[::2]
+    used = [k for j in chosen for k in (j - 1, j + 1)]
+    assert len(used) == len(set(used)) and n not in used
+    return len(chosen)
+
+
+def ub_explicit(r, n):
+    """closed-form refined upper bound on ratio_n:  min{1, sqrt(pi/2) (1+r^2)/(2r) Gamma((m-1)/2)/Gamma(m/2)}."""
+    m = m_pairs(n)
+    if m < 2:
+        return 1.0
+    val = np.sqrt(np.pi / 2) * (1 + r * r) / (2 * r) * np.exp(special.gammaln((m - 1) / 2) - special.gammaln(m / 2))
+    return min(1.0, val)
 
 
 se = lambda a: a.std(ddof=1) / np.sqrt(a.size)
@@ -199,7 +224,8 @@ for ir, r in enumerate(R_LIST):
         results[(r, n)] = dict(B=Bn, D=D, Dse=Dse, Dess=Dess, IS=I, ISse=Ise, RB=Rb, RBse=Rbse,
                                ratio=Rb / Bn, ratio_se=Rbse / Bn, upper=tv["upper_RB"].mean(),
                                upper_se=se(tv["upper_RB"]), pe=0.5 * A_n(r, n) * tv["pe_RB"].mean(),
-                               pe_se=0.5 * A_n(r, n) * se(tv["pe_RB"]), S2=tv["S2"].mean())
+                               pe_se=0.5 * A_n(r, n) * se(tv["pe_RB"]), S2=tv["S2"].mean(),
+                               ES2w_mc=(tv["w"] * tv["S2"]).mean(), ES2w_se=se(tv["w"] * tv["S2"]))
         zz = (D - Rb) / np.sqrt(Dse ** 2 + Rbse ** 2) if Dse > 0 else np.nan
         flag = "" if Dess > 1000 else "  <- direct MC unreliable (rare event)"
         print(f"{r:.1f} {n:4d} | {Bn:.6e} | {D:.6e} +- {Dse:.1e} ({Dess:9.0f}) | {I:.6e} +- {Ise:.1e} | "
@@ -283,15 +309,25 @@ print(f"[elapsed {time.time() - t0:.1f}s]")
 
 ALL_N = N_LIST + N_EXT
 print("\n=== Table 4: ratio_n = Delta_n / B_n, sqrt(n)*ratio_n, rigorous refined bounds, Gaussian/asymptotic predictions")
-print(" r    n | ratio +- SE        | sqrt(n)*ratio | lower LB_n (rig.) | upper UB_n +- SE (rig.) | asympt sqrt(pi/2)(1+r^2)/(r sqrt n)")
+print(f"LB constant 2 phi(1) gd(1) = {LB_CONST:.5f}")
+print(" r    n | ratio +- SE        | sqrt(n)*ratio | LB_n (explicit) | UB_n MC-evaluated +- SE | UB_n explicit | asympt sqrt(pi/2)(1+r^2)/(r sqrt n)")
+viol = 0
 for r in R_LIST:
     cst = np.sqrt(np.pi / 2) * (1 + r * r) / r
     for n in ALL_N:
         d = results[(r, n)]
         lb = LB_CONST / (1 + np.sqrt(ES2_weighted(r, n)))
+        ubx = ub_explicit(r, n)
+        viol += (d['ratio'] < lb) + (d['ratio'] > ubx + 3 * d['ratio_se']) + (d['ratio'] > d['upper'] + 3 * d['upper_se'])
         print(f"{r:.1f} {n:4d} | {d['ratio']:.5f} +- {d['ratio_se']:.5f} | {np.sqrt(n) * d['ratio']:.4f} | "
-              f"{lb:.5f} | {min(1.0, d['upper']):.5f} +- {d['upper_se']:.5f} | {cst / np.sqrt(n):.5f}")
-    print(f"      limit of sqrt(n)*ratio predicted: sqrt(pi/2)(1+r^2)/r = {cst:.4f}")
+              f"{lb:.5f} | {min(1.0, d['upper']):.5f} +- {d['upper_se']:.5f} | {ubx:.5f} | {cst / np.sqrt(n):.5f}")
+    print(f"      limit of sqrt(n)*ratio predicted: sqrt(pi/2)(1+r^2)/r = {cst:.4f};  explicit-UB limit sqrt(pi)(1+r^2)/r = "
+          f"{np.sqrt(np.pi) * (1 + r * r) / r:.4f};  explicit-LB limit {LB_CONST:.4f}(1+r^2)/r = {LB_CONST * (1 + r * r) / r:.4f}")
+print(f"cells where LB_n <= ratio_n <= UB_n is violated (beyond 3 SE): {viol}")
+print("check of the exact E''[S_n^2] (x_n^2-weighted tilted law) used in LB_n against Monte Carlo:")
+for r in R_LIST:
+    print("   r=%.1f: " % r + ", ".join(f"n={n}: {ES2_weighted(r, n):.4f} vs {results[(r, n)]['ES2w_mc']:.4f}+-{results[(r, n)]['ES2w_se']:.4f}"
+                                  for n in (1, 2, 8, 64)))
 
 print("\n=== Table 5: local log-slopes of Delta_n per step vs the bound's rate -(1/2)log(1+r^2)")
 print(" r   n1->n2  | slope +- SE          | bound rate | bound rate - log(n2/n1)/(2(n2-n1)) [sqrt(n) correction]")
@@ -311,4 +347,8 @@ for r in R_LIST:
         d = results[(r, n)]
         print(f"{r:.1f} {n:4d} | {d['pe']:.6e} +- {d['pe_se']:.1e} | {0.5 * A_n(r, n):.6e} | {d['pe'] / (0.5 * A_n(r, n)):.5f}")
 
+import json
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_appA_mc.json"), "w") as fh:
+    json.dump({f"r={r},n={n}": {k: float(v) for k, v in d.items()} for (r, n), d in results.items()}, fh, indent=1)
+print("wrote results_appA_mc.json")
 print(f"\n[total elapsed {time.time() - t0:.1f}s]")

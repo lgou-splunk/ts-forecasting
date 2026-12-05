@@ -1,0 +1,106 @@
+{
+  "prototype_architecture": {
+    "n_params": 2023,
+    "max_abs_g_minus_m": 3.552713678800501e-14
+  },
+  "exact_zeros": {
+    "linear_gate_terms_max_abs": 0.0,
+    "expert_intercepts_max_abs": 0.0
+  },
+  "gauge_fixed_free_mean_class": {
+    "n_params": 1870,
+    "max_abs_g_minus_m": 7.460698725481052e-14
+  },
+  "zero_mean_class": {
+    "n_params": 1718,
+    "max_abs_g_minus_m": 7.460698725481052e-14
+  },
+  "bank_exact_structure_checks": {
+    "white_expert_max_abs": 0.0,
+    "AR_positive_OU_A_sv2_over_sv1": 1.2937342551668546e-15,
+    "AR_negative_A_sv2_over_sv1": 1.2863889528810983e-15,
+    "periodic_A_sv3_over_sv1": 3.7264038643366646e-14,
+    "periodic_alphaI_minus_Pdiff_eig3_over_eig1": 1.2636595227458405e-14,
+    "linear_trend_A_sv3_over_sv1": 1.3600616903927708e-15,
+    "linear_trend_alphaI_minus_Pdiff_eig3_over_eig1": 4.380763046469123e-15,
+    "AR_positive_OU_centrosymmetry_rel_err": 5.991367865359751e-16,
+    "AR_negative_centrosymmetry_rel_err": 5.991367865359751e-16,
+    "periodic_centrosymmetry_rel_err": 1.963218322265273e-15,
+    "local_periodic_centrosymmetry_rel_err": 1.546673035501363e-15,
+    "RBF_centrosymmetry_rel_err": 8.934688533097142e-16,
+    "AR_sign_flip_P_rel_err": 0.0,
+    "AR_sign_flip_A_rel_err": 1.1102230246251565e-16,
+    "AR_sign_flip_logdet_diff": 0.0
+  },
+  "count_ladder": [
+    {
+      "step": "prototype QMoE (gate 153x7 + experts 7x17x8)",
+      "n_params": 2023
+    },
+    {
+      "step": "- softmax gauge (one gate column fixed)",
+      "n_params": 1870
+    },
+    {
+      "step": "- linear gate terms and expert intercepts (zero means): generic zero-mean K=7 class",
+      "n_params": 1718
+    },
+    {
+      "step": "- white expert identically 0",
+      "n_params": 1590
+    },
+    {
+      "step": "- AR+/AR- experts rank 1 (23 each instead of 128)",
+      "n_params": 1380
+    },
+    {
+      "step": "- periodic/trend: rank-2 experts (44) and gate columns 1+1+31 (=33) instead of 128/137",
+      "n_params": 1004
+    },
+    {
+      "step": "- centrosymmetric gate quadratic forms for stationary AR/local_periodic/RBF (73 instead of 137) and AR- tied to AR+ by the sign flip x_t -> (-1)^t x_t",
+      "n_params": 652
+    }
+  ],
+  "bank_structured_detail": {
+    "gate": {
+      "white": 0,
+      "AR_positive_OU": 73,
+      "AR_negative": 0,
+      "periodic": 33,
+      "local_periodic": 73,
+      "RBF": 73,
+      "linear_trend": 33
+    },
+    "expert": {
+      "white": 0,
+      "AR_positive_OU": 23,
+      "AR_negative": 0,
+      "periodic": 44,
+      "local_periodic": 128,
+      "RBF": 128,
+      "linear_trend": 44
+    }
+  },
+  "low_rank_rebuild_max_abs_g_minus_m": 2.0472512574087887e-13,
+  "prior_induced_zero_mean_class": {
+    "n_params": 1718
+  },
+  "stationary_autocovariance_parameterisation": {
+    "note": "6 stationary mechanisms are fixed by gamma(0..23) (24 numbers each), trend by its 24x24 covariance (here 2 numbers: 0.6, 0.4); P_k, log|C_k| and A_k are functions of these",
+    "n_params": 152
+  },
+  "generating_hyperparameters": {
+    "list": [
+      "noise variance 0.1",
+      "AR coefficient 0.85 (sign gives 2 mechanisms)",
+      "period 8",
+      "local-periodic envelope length-scale 12",
+      "RBF length-scale 3",
+      "trend 0.6",
+      "trend 0.4",
+      "pi (6 free)"
+    ],
+    "n_params": 13
+  }
+}

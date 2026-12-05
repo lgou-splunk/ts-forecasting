@@ -3,3 +3,4 @@
 05:21:20 (a) full n=24000 seed=1: excess=0.00374+-0.00015 approx=0.00379  E1=0.00216 E2=0.00157  CEgate+true experts approx=0.00157
 05:21:31 (a) reduced n=24000 seed=1: excess=0.00354+-0.00015 approx=0.00355  E1=0.00207 E2=0.00142  CEgate+true experts approx=0.00142
 05:21:42 (a) full n=24000 seed=2: excess=0.00393+-0.00015 approx=0.00389  E1=0.00226 E2=0.00163  CEgate+true experts approx=0.00163
+05:21:53 (a) reduced n=24000 seed=2: excess=0.00368+-0.00014 approx=0.00363  E1=0.00215 E2=0.00148  CEgate+true experts approx=0.00148

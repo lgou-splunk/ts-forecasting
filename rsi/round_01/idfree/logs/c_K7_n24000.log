@@ -1,0 +1,20 @@
+05:24:57 (c) K=7 n=24000 s=0 r=0: trainLL=-21.7257 (true -21.7731) it=28 approx=0.00312 ARIz=0.858
+05:25:23 (c) K=7 n=24000 s=0 r=1: trainLL=-21.7969 (true -21.7731) it=482 approx=0.00653 ARIz=0.784
+05:25:27 (c) K=7 n=24000 s=0 r=2: trainLL=-21.7257 (true -21.7731) it=25 approx=0.00312 ARIz=0.858
+05:25:47 (c) K=7 n=24000 s=0 r=3: trainLL=-21.7993 (true -21.7731) it=407 approx=0.00681 ARIz=0.779
+05:26:00 (c) K=7 n=24000 s=0 r=4: trainLL=-21.9331 (true -21.7731) it=217 approx=0.01124 ARIz=0.750
+05:26:02 (c) oracle-init: trainLL=-21.7257 approx=0.00312 ARIz=0.858
+05:26:06 (c0) zero-mean kmpp_signinv 0: trainLL=-21.7288 it=25 approx=0.00286 ARIz=0.858
+05:26:42 (c0) zero-mean kmpp_signinv 1: trainLL=-21.8031 it=416 approx=0.00585 ARIz=0.779
+05:26:51 (c0) zero-mean kmpp_signinv 2: trainLL=-21.7288 it=76 approx=0.00286 ARIz=0.858
+05:26:55 (c0) zero-mean kmpp_signinv 3: trainLL=-21.7288 it=27 approx=0.00286 ARIz=0.858
+05:27:09 (c0) zero-mean kmpp_signinv 4: trainLL=-22.0104 it=139 approx=0.01405 ARIz=0.695
+05:27:31 (c0) zero-mean random_soft 0: trainLL=-21.9377 it=234 approx=0.01077 ARIz=0.752
+05:28:08 (c0) zero-mean random_soft 1: trainLL=-21.8023 it=413 approx=0.00569 ARIz=0.780
+05:28:11 (c0) zero-mean from_free_mean_selected: trainLL=-21.7288 it=6 approx=0.00286 ARIz=0.858
+05:28:43 (c) K=7 n=24000 s=1 r=0: trainLL=-21.8777 (true -21.8549) it=679 approx=0.00652 ARIz=0.783
+05:29:02 (c) K=7 n=24000 s=1 r=1: trainLL=-21.8790 (true -21.8549) it=371 approx=0.00604 ARIz=0.779
+05:29:26 (c) K=7 n=24000 s=1 r=2: trainLL=-22.3879 (true -21.8549) it=352 approx=0.01444 ARIz=0.726
+05:29:53 (c) K=7 n=24000 s=1 r=3: trainLL=-21.8789 (true -21.8549) it=458 approx=0.00608 ARIz=0.782
+05:29:59 (c) K=7 n=24000 s=1 r=4: trainLL=-22.3877 (true -21.8549) it=76 approx=0.01441 ARIz=0.729
+05:30:02 (c) oracle-init: trainLL=-21.8060 approx=0.00287 ARIz=0.858

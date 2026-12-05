@@ -1,1 +1,11 @@
 05:21:43 (c) K=7 n=24000 s=0 r=0: trainLL=-21.7257 (true -21.7731) it=28 approx=0.00312 ARIz=0.858
+05:22:06 (c) K=7 n=24000 s=0 r=1: trainLL=-21.7969 (true -21.7731) it=482 approx=0.00653 ARIz=0.784
+05:22:09 (c) K=7 n=24000 s=0 r=2: trainLL=-21.7257 (true -21.7731) it=25 approx=0.00312 ARIz=0.858
+05:22:29 (c) K=7 n=24000 s=0 r=3: trainLL=-21.7993 (true -21.7731) it=407 approx=0.00681 ARIz=0.779
+05:22:41 (c) K=7 n=24000 s=0 r=4: trainLL=-21.9331 (true -21.7731) it=217 approx=0.01124 ARIz=0.750
+05:22:43 (c) oracle-init: trainLL=-21.7257 approx=0.00312 ARIz=0.858
+05:23:04 (c0) zero-mean r=0: trainLL=-21.9377 it=234 approx=0.01077 ARIz=0.752
+05:23:39 (c0) zero-mean r=1: trainLL=-21.8023 it=413 approx=0.00569 ARIz=0.780
+05:24:02 (c0) zero-mean r=2: trainLL=-22.0122 it=267 approx=0.01517 ARIz=0.658
+05:24:09 (c0) zero-mean r=3: trainLL=-21.8040 it=58 approx=0.00574 ARIz=0.785
+05:24:21 (c0) zero-mean r=4: trainLL=-21.9381 it=121 approx=0.01063 ARIz=0.752

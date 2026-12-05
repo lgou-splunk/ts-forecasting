@@ -26,5 +26,7 @@ S9: Chernoff function c_n(s) = log int p+^s p-^(1-s); argmin over s-grid, and -c
 [PASS] S10: full-history best linear predictor = r^2 X_(n-1) (max coef err 2.6e-15), R_lin = 1 - r^4 (max err 4.4e-16) for all n >= 1
 [PASS] S10 (sympy, n=4): coefficients [0, 0, 0, r**2, 0]
 [PASS] S11: Q_n = sum_{j: n-j odd} x_j (x_{j-1} + x_{j+1}) (x_{-1}=x_{n+1}=0), n = 1..9; x_n is never a 'free' coordinate
+      n=8, r=0.9: E''[S^2] = 107244/32761 = 3.273526
+[PASS] S12: closed-form E''[S_n^2] (x_n^2-weighted tilted law) equals sympy.stats expectation, r=0.9, n=1..8
 
 ALL APPENDIX-A SYMBOLIC CHECKS PASSED
