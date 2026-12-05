@@ -1,0 +1,124 @@
+Part A numeric checks; N_MC=2000000; instance seeds (101, 202, 303)
+
+==============================================================================
+INSTANCE seed=101: K=4, L=5, M=3; pi=[0.087 0.265 0.134 0.515]; |mu_k| = [2.94 2.25 3.42 2.12]
+==============================================================================
+[A1] log N(x,y) = log N(x;mu_x,C) + log N(y;A x+b,S): max |diff| over 300 pts x 4 mech = 1.31e-13
+[A1] MC (n=2000000 per mechanism): residual e_k=y-A_k x-b_k: max|z| of E[e] (12 tests) = 1.67, Cov(e,x)=0 (60 tests) = 1.75, Cov(e)=S_k (24 tests) = 3.71
+[A1] R_oracle formula (1/M) sum_k pi_k tr S_k = 1.409474; MC 1.409941 +- 0.000874  z = +0.53; post-stratified 1.409984 +- 0.000866 z = +0.59
+[A2] Bayes-rule posterior (normalized pdfs) vs softmax formula: max|dw| = 3.22e-15
+[A2] adding the common -(L/2)log(2pi): max|dw| = 1.8e-15 (cancels);  dropping -1/2 log|C_k|: max|dw| = 0.283, mean|dw| = 0.043 (does NOT cancel; logdetC = [2.32 3.63 1.83 1.29])
+[A2] p(y|x)=p(x,y)/p(x) vs sum_k w_k N(y; m_k, S_k): max relative diff (2000 pts) = 2.76e-14
+[A2] E[(y-m(x)) h(x)] = 0 for h in ['1', 'x1', 'x5', 'x1^2', 'sin(x2)', 'w_1(x)', 'w_4(x)']: max|z| over 21 tests = 2.31
+[A2] E[((y-m)(y-m)^T - V(x)) h(x)] = 0 for h in [1, w_1, x1^2]: max|z| over 27 tests = 2.10
+[A2] R_Bayes: E[tr V(x)]/M = 1.816903 +- 0.000310;  E||y-m||^2/M = 1.817540 +- 0.001338; paired diff z = +0.49
+[A2] R_Bayes post-stratified E[tr V]/M = 1.816942 +- 0.000306
+[A2] E_x[w_k(x)] = [0.08659 0.2649  0.13369 0.51481] vs pi = [0.08661 0.26513 0.13374 0.51452]; z = [-0.09 -0.86 -0.28  1.08]
+[A2] per-x identity trV/M = within + ident: max|diff| = 2.66e-15
+[A2] E_x[sum_k w_k tr S_k]/M (post-strat) = 1.409402 +- 0.000057 vs R_oracle = 1.409474, z = -1.27
+[A2] pairwise identity sum_k w_k||m_k-m||^2 = sum_(k<j) w_k w_j||m_k-m_j||^2: max|diff| = 7.99e-15
+[A2] R_Bayes = R_oracle + E[ident] = 1.816993 (+- 0.000306) vs E[trV]/M = 1.816903
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=best_affine       : -1.55e-03 +- 8.68e-04 (z=-1.79)
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=m(x)+0.3 sin(x1)  : -2.15e-04 +- 2.50e-04 (z=-0.86)
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=expert_1_only     : -8.24e-04 +- 2.33e-03 (z=-0.35)
+[A3] general quadratic expansion (with q_k = P_k mu_k, c'_k = -1/2 mu_k^T P_k mu_k): max|dw| = 2.61e-15; feature count = 21 (=1+L+L(L+1)/2 = 21)
+[A3] prototype exact_gate_coefficients on this NONZERO-mean instance: max|dw| = 0.998, mean|dw| = 0.223; linear rows all zero: True
+[A3] same prototype function vs posterior of the SAME covariances with mu_k=0: max|dw| = 2.89e-15
+[A3] prototype bayes_prediction on nonzero-mean instance: max|m_proto - m_true| = 5.464; vs mu=0 model: 8.88e-16
+[A4] mixture moments vs formulas (law of total covariance): max|z| mean(8) 1.93, Cbar(25) 1.66, Bbar(15) 2.46, Dbar(9) 2.57
+[A4] R_lin formula 2.303882; MC 2.302604 +- 0.001574 (z=-0.81); post-strat 2.303210 +- 0.001489 (z=-0.45)
+[A4] R_0   formula 2.642034; MC 2.640830 +- 0.001711 (z=-0.70); post-strat 2.641296 +- 0.001651 (z=-0.45)
+[A4] R_0 - R_lin = 0.338151846132; (1/M) tr(Bbar Cbar^-1 Bbar^T) = 0.338151846132
+[A4] chain: R_oracle 1.40947 <= R_Bayes 1.81690 (+-0.00031) <= R_lin 2.30388 <= R_0 2.64203: True
+[A4] prototype-style R_lin from sum_k pi_k Sigma_k (no mean terms) = 1.939798 vs correct 2.303882 (prototype formula valid only when all mu_k are equal/zero)
+[A5] OLS(n=300) fitted affine predictor: doc 7.1 formula 2.3624360896; raw second-moment route 2.3624360896 (|diff| 4.4e-16); MC (post-strat) 2.361425 +- 0.001526 (z=-0.66)
+[A5] arbitrary (A,b): doc formula 10.8841632549 vs raw route 10.8841632549
+[A5] prototype-style formula (d = bhat only, no mean terms) on this nonzero-mean instance: 2.138080 vs true 2.362436  -> wrong by -0.2244
+[A5] zero-mean version: prototype-style 1.982531312465 vs general 1.982531312465 vs raw 1.982531312465
+[A6] per-x identity CE(x) - H(x) = KL(w||q): max|diff| = 1.78e-15
+[A6] MC: E[-log q(Z|x)] = 0.513024; E[H(Z|x)] + E[KL] = 0.512531; paired diff +4.93e-04 +- 6.20e-04 (z=+0.80); E[KL] = 0.07462 >= 0
+[A6] softmax shift invariance: W -> W + u 1^T (u in R^21) changes gate by max 7.1e-15
+
+==============================================================================
+INSTANCE seed=202: K=4, L=5, M=3; pi=[0.552 0.065 0.06  0.323]; |mu_k| = [2.73 2.16 1.46 4.68]
+==============================================================================
+[A1] log N(x,y) = log N(x;mu_x,C) + log N(y;A x+b,S): max |diff| over 300 pts x 4 mech = 4.26e-13
+[A1] MC (n=2000000 per mechanism): residual e_k=y-A_k x-b_k: max|z| of E[e] (12 tests) = 1.53, Cov(e,x)=0 (60 tests) = 2.50, Cov(e)=S_k (24 tests) = 1.89
+[A1] R_oracle formula (1/M) sum_k pi_k tr S_k = 0.776523; MC 0.775768 +- 0.000534  z = -1.41; post-stratified 0.775919 +- 0.000507 z = -1.19
+[A2] Bayes-rule posterior (normalized pdfs) vs softmax formula: max|dw| = 4.33e-15
+[A2] adding the common -(L/2)log(2pi): max|dw| = 1.8e-15 (cancels);  dropping -1/2 log|C_k|: max|dw| = 0.393, mean|dw| = 0.024 (does NOT cancel; logdetC = [-1.76  1.34 -1.98 -1.89])
+[A2] p(y|x)=p(x,y)/p(x) vs sum_k w_k N(y; m_k, S_k): max relative diff (2000 pts) = 2.53e-14
+[A2] E[(y-m(x)) h(x)] = 0 for h in ['1', 'x1', 'x5', 'x1^2', 'sin(x2)', 'w_1(x)', 'w_4(x)']: max|z| over 21 tests = 1.98
+[A2] E[((y-m)(y-m)^T - V(x)) h(x)] = 0 for h in [1, w_1, x1^2]: max|z| over 27 tests = 1.58
+[A2] R_Bayes: E[tr V(x)]/M = 1.189013 +- 0.000344;  E||y-m||^2/M = 1.187349 +- 0.000980; paired diff z = -1.81
+[A2] R_Bayes post-stratified E[tr V]/M = 1.189010 +- 0.000334
+[A2] E_x[w_k(x)] = [0.5519  0.06492 0.0602  0.32299] vs pi = [0.5519  0.06506 0.06048 0.32256]; z = [ 0.   -1.   -1.9   1.54]
+[A2] per-x identity trV/M = within + ident: max|diff| = 2.22e-15
+[A2] E_x[sum_k w_k tr S_k]/M (post-strat) = 0.776551 +- 0.000079 vs R_oracle = 0.776523, z = +0.36
+[A2] pairwise identity sum_k w_k||m_k-m||^2 = sum_(k<j) w_k w_j||m_k-m_j||^2: max|diff| = 3.55e-15
+[A2] R_Bayes = R_oracle + E[ident] = 1.189088 (+- 0.000337) vs E[trV]/M = 1.189013
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=best_affine       : +5.13e-04 +- 6.88e-04 (z=+0.75)
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=m(x)+0.3 sin(x1)  : +1.17e-04 +- 1.80e-04 (z=+0.65)
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=expert_1_only     : +1.80e-03 +- 1.43e-03 (z=+1.25)
+[A3] general quadratic expansion (with q_k = P_k mu_k, c'_k = -1/2 mu_k^T P_k mu_k): max|dw| = 4.11e-15; feature count = 21 (=1+L+L(L+1)/2 = 21)
+[A3] prototype exact_gate_coefficients on this NONZERO-mean instance: max|dw| = 1.000, mean|dw| = 0.313; linear rows all zero: True
+[A3] same prototype function vs posterior of the SAME covariances with mu_k=0: max|dw| = 3.77e-15
+[A3] prototype bayes_prediction on nonzero-mean instance: max|m_proto - m_true| = 4.766; vs mu=0 model: 4.44e-16
+[A4] mixture moments vs formulas (law of total covariance): max|z| mean(8) 3.61, Cbar(25) 2.72, Bbar(15) 2.04, Dbar(9) 2.48
+[A4] R_lin formula 1.649820; MC 1.648877 +- 0.001059 (z=-0.89); post-strat 1.649117 +- 0.001012 (z=-0.69)
+[A4] R_0   formula 2.072250; MC 2.070881 +- 0.001037 (z=-1.32); post-strat 2.070679 +- 0.001011 (z=-1.55)
+[A4] R_0 - R_lin = 0.422429957654; (1/M) tr(Bbar Cbar^-1 Bbar^T) = 0.422429957654
+[A4] chain: R_oracle 0.77652 <= R_Bayes 1.18901 (+-0.00034) <= R_lin 1.64982 <= R_0 2.07225: True
+[A4] prototype-style R_lin from sum_k pi_k Sigma_k (no mean terms) = 0.951146 vs correct 1.649820 (prototype formula valid only when all mu_k are equal/zero)
+[A5] OLS(n=300) fitted affine predictor: doc 7.1 formula 1.6823280531; raw second-moment route 1.6823280531 (|diff| 2.2e-16); MC (post-strat) 1.681851 +- 0.001078 (z=-0.44)
+[A5] arbitrary (A,b): doc formula 7.1953784080 vs raw route 7.1953784080
+[A5] prototype-style formula (d = bhat only, no mean terms) on this nonzero-mean instance: 1.569976 vs true 1.682328  -> wrong by -0.1124
+[A5] zero-mean version: prototype-style 0.969193476625 vs general 0.969193476625 vs raw 0.969193476625
+[A6] per-x identity CE(x) - H(x) = KL(w||q): max|diff| = 4.76e-16
+[A6] MC: E[-log q(Z|x)] = 0.302077; E[H(Z|x)] + E[KL] = 0.302613; paired diff -5.36e-04 +- 4.01e-04 (z=-1.34); E[KL] = 0.01216 >= 0
+[A6] softmax shift invariance: W -> W + u 1^T (u in R^21) changes gate by max 8.1e-15
+
+==============================================================================
+INSTANCE seed=303: K=4, L=5, M=3; pi=[0.267 0.241 0.291 0.201]; |mu_k| = [3.14 3.81 2.88 2.95]
+==============================================================================
+[A1] log N(x,y) = log N(x;mu_x,C) + log N(y;A x+b,S): max |diff| over 300 pts x 4 mech = 1.14e-13
+[A1] MC (n=2000000 per mechanism): residual e_k=y-A_k x-b_k: max|z| of E[e] (12 tests) = 1.60, Cov(e,x)=0 (60 tests) = 2.17, Cov(e)=S_k (24 tests) = 2.21
+[A1] R_oracle formula (1/M) sum_k pi_k tr S_k = 1.633976; MC 1.636092 +- 0.001164  z = +1.82; post-stratified 1.635548 +- 0.001089 z = +1.44
+[A2] Bayes-rule posterior (normalized pdfs) vs softmax formula: max|dw| = 3.22e-15
+[A2] adding the common -(L/2)log(2pi): max|dw| = 1.8e-15 (cancels);  dropping -1/2 log|C_k|: max|dw| = 0.260, mean|dw| = 0.036 (does NOT cancel; logdetC = [3.13 3.58 2.74 1.15])
+[A2] p(y|x)=p(x,y)/p(x) vs sum_k w_k N(y; m_k, S_k): max relative diff (2000 pts) = 2.03e-14
+[A2] E[(y-m(x)) h(x)] = 0 for h in ['1', 'x1', 'x5', 'x1^2', 'sin(x2)', 'w_1(x)', 'w_4(x)']: max|z| over 21 tests = 2.18
+[A2] E[((y-m)(y-m)^T - V(x)) h(x)] = 0 for h in [1, w_1, x1^2]: max|z| over 27 tests = 1.89
+[A2] R_Bayes: E[tr V(x)]/M = 2.283347 +- 0.000481;  E||y-m||^2/M = 2.286235 +- 0.001654; paired diff z = +1.83
+[A2] R_Bayes post-stratified E[tr V]/M = 2.283389 +- 0.000399
+[A2] E_x[w_k(x)] = [0.2667  0.24116 0.29142 0.20072] vs pi = [0.2671  0.24058 0.29126 0.20107]; z = [-1.54  2.21  0.62 -1.75]
+[A2] per-x identity trV/M = within + ident: max|diff| = 3.55e-15
+[A2] E_x[sum_k w_k tr S_k]/M (post-strat) = 1.634295 +- 0.000188 vs R_oracle = 1.633976, z = +1.70
+[A2] pairwise identity sum_k w_k||m_k-m||^2 = sum_(k<j) w_k w_j||m_k-m_j||^2: max|diff| = 7.11e-15
+[A2] R_Bayes = R_oracle + E[ident] = 2.282807 (+- 0.000422) vs E[trV]/M = 2.283347
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=best_affine       : -3.50e-04 +- 1.20e-03 (z=-0.29)
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=m(x)+0.3 sin(x1)  : -1.08e-04 +- 2.60e-04 (z=-0.42)
+[A2] R(g) - R_Bayes - E||g-m||^2/M for g=expert_1_only     : +3.62e-03 +- 2.70e-03 (z=+1.34)
+[A3] general quadratic expansion (with q_k = P_k mu_k, c'_k = -1/2 mu_k^T P_k mu_k): max|dw| = 2.53e-15; feature count = 21 (=1+L+L(L+1)/2 = 21)
+[A3] prototype exact_gate_coefficients on this NONZERO-mean instance: max|dw| = 0.999, mean|dw| = 0.257; linear rows all zero: True
+[A3] same prototype function vs posterior of the SAME covariances with mu_k=0: max|dw| = 4.44e-15
+[A3] prototype bayes_prediction on nonzero-mean instance: max|m_proto - m_true| = 5.764; vs mu=0 model: 8.88e-16
+[A4] mixture moments vs formulas (law of total covariance): max|z| mean(8) 1.53, Cbar(25) 2.24, Bbar(15) 2.83, Dbar(9) 1.50
+[A4] R_lin formula 3.117039; MC 3.119183 +- 0.001874 (z=+1.14); post-strat 3.118561 +- 0.001821 (z=+0.84)
+[A4] R_0   formula 3.598170; MC 3.602087 +- 0.002003 (z=+1.96); post-strat 3.601695 +- 0.001954 (z=+1.80)
+[A4] R_0 - R_lin = 0.481131462676; (1/M) tr(Bbar Cbar^-1 Bbar^T) = 0.481131462676
+[A4] chain: R_oracle 1.63398 <= R_Bayes 2.28335 (+-0.00048) <= R_lin 3.11704 <= R_0 3.59817: True
+[A4] prototype-style R_lin from sum_k pi_k Sigma_k (no mean terms) = 2.100895 vs correct 3.117039 (prototype formula valid only when all mu_k are equal/zero)
+[A5] OLS(n=300) fitted affine predictor: doc 7.1 formula 3.1650952446; raw second-moment route 3.1650952446 (|diff| 8.9e-16); MC (post-strat) 3.166923 +- 0.001856 (z=+0.98)
+[A5] arbitrary (A,b): doc formula 18.4781606382 vs raw route 18.4781606382
+[A5] prototype-style formula (d = bhat only, no mean terms) on this nonzero-mean instance: 2.466612 vs true 3.165095  -> wrong by -0.6985
+[A5] zero-mean version: prototype-style 2.189993540172 vs general 2.189993540172 vs raw 2.189993540172
+[A6] per-x identity CE(x) - H(x) = KL(w||q): max|diff| = 1.33e-15
+[A6] MC: E[-log q(Z|x)] = 0.454729; E[H(Z|x)] + E[KL] = 0.454703; paired diff +2.66e-05 +- 4.46e-04 (z=+0.06); E[KL] = 0.02643 >= 0
+[A6] softmax shift invariance: W -> W + u 1^T (u in R^21) changes gate by max 7.5e-15
+
+==============================================================================
+A4 K=1 equality and a K>1 equality case (predictively equivalent mechanisms)
+==============================================================================
+K=1: max|m(x) - g_lin(x)| = 4.44e-16; R_oracle = 1.519605714635, R_lin = 1.519605714635
+K=3, Sigma_k = c_k Sigma, common mean: max_k |A_k - A_1| = 2.8e-16; max|m(x)-g_lin(x)| = 4.4e-15; R_oracle = 1.2186332459, R_lin = 1.2186332459 (so R_oracle = R_Bayes = R_lin with K=3: K=1 is sufficient, not necessary)

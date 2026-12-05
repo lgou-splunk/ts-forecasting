@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 /data/raw/
+# third-party datasets are re-downloaded by the scripts that use them
+*.csv
+!original/**/*.csv
+*.npz.tmp

@@ -1,0 +1,21 @@
+[PASS] A4: q(i)=p(i) for i=0..n and q(n+1)-p(n+1)=c(n+1)! for n=0..10
+[PASS] A4: Vandermonde det = prod_{i<j}(t_j-t_i) != 0 for distinct nodes (d=1..5)
+[PASS] A4: (a+b t) satisfies X_{t+1} = 2X_t - X_{t-1}
+[PASS] A4: deg<=d polynomials satisfy sum_k (-1)^k C(d+1,k) X_{t+1-k} = 0 (d=0..6)
+[PASS] A4: A cos(wt)+B sin(wt) satisfies X_{t+1} = 2cos(w) X_t - X_{t-1}
+[PASS] A4: char. poly z^2-2cos(w)z+1 has roots exp(+-i w)
+[PASS] A5: Var(X)=1757/200 equals Var(f)+sigma^2=1757/200 (heteroscedastic, exact)
+[PASS] A5: skill = 1-R*/Var(X) = 216/251 equals Var(f)/(Var(f)+sigma^2) = 216/251
+[PASS] A5: (Skill-g)*(V+s2)/(1-g) == V - g/(1-g) s2  (so the two inequalities are equivalent for g<1)
+[PASS] A5: E[sin(alpha+eps)] = exp(-sigma**2/2)*sin(alpha)  (= sin(alpha) e^(-sigma^2/2), not sin(alpha))
+[PASS] A5: f(x)=x^2: E[f(f(z)+eps)] = alpha**4 + sigma**2 vs f(f(z)) = alpha**4
+      sympy sum: q*Piecewise((h, Eq(a**2, 1)), ((1 - a**(2*h))/(1 - a**2), True))
+[PASS] A6: q*sum_{j<h} a^{2j} = q(1-a^{2h})/(1-a^2)  (|a|<1 branch)
+[PASS] A6: induction: closed(1)=q and closed(h+1)-closed(h)=q a^{2h}
+[PASS] A6: Skill_h = 1 - R*_h / (q/(1-a^2)) = a**(2*h)
+[PASS] A6: Skill_h is even in a ((-a)^{2h}=a^{2h})
+[PASS] A6: Var(2^h X) = 4^h Var(X)
+      2^h delta = eps  <=>  h = [(-log(delta) + log(epsilon))/log(2)]
+[PASS] A6: horizon h* = log(eps/delta)/log 2
+
+ALL SYMBOLIC CHECKS PASSED

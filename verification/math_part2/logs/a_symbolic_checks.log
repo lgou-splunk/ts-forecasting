@@ -1,0 +1,22 @@
+[PASS] S1 generic block LDU factorization Sigma = L diag(C,S) L^T (C symmetric) 
+[PASS] S2a Cov(e_k, x | Z=k) = B - B C^-1 C = 0 (L=2,M=2) 
+[PASS] S2b Var(e_k | Z=k) = D - B C^-1 B^T = S_k (L=2,M=2) 
+[PASS] S2c quadratic form split  v^T Sigma^-1 v = x'C^-1x' + (y-m)^T S^-1 (y-m)  (L=2,M=2) 
+[PASS] S2d det(Sigma) = det(C) det(S)  (L=2,M=2) 
+[PASS] S2e m_k(x) = A_k x + b_k with b_k = mu_y - A_k mu_x 
+[PASS] S3 posterior = softmax(log pi_k - 1/2 log|C_k| - 1/2 Mahalanobis) (L=2,K=2) 
+[PASS] S4a -1/2 (x-mu)^T P (x-mu) = x^T Q x + q^T x + c'  with Q=-P/2, q=P mu, c'=-1/2 mu^T P mu 
+[PASS] S4b feature coefficients [1, x_i, x_i x_j (i<=j)] incl. linear term (P mu)_i 
+[PASS] S5 Cov_mix = sum_k pi_k [C_k + (mu_k - mubar)(mu_k - mubar)^T] (K=3) 
+[PASS] S6 sum_k w_k||m_k-m||^2 = sum_{k<j} w_k w_j||m_k-m_j||^2 (K=3, dim 2) 
+[PASS] S7 E||y-Ahat x-bhat||^2 = tr(Dbar - Bbar Cbar^-1 Bbar^T) + ||d||^2 + tr[(Ahat-A)Cbar(Ahat-A)^T] 
+[PASS] S7b prototype d = bhat coincides when mubar_x = mubar_y = 0 
+[PASS] S8 E_{Z|x}[-log q(Z|x)] - H(Z|x) = KL(w(x)||q(x)) (K=3) 
+[PASS] S9a AR(1) recursion with stationary init: Cov(s_i, s_j) = phi^|i-j| (unit variance) 
+[PASS] S9b a cos(wt)+b sin(wt), a,b~N(0,1): Cov = cos(w(t-s)) 
+[PASS] S9c process convolution: int g(t-u)g(s-u)du = exp(-(t-s)^2/(2 ell^2)), g=c exp(-u^2/ell^2), c^2=sqrt(2/pi)/ell 
+[PASS] S9d amplitude-modulated carrier a(t)cos(wt)+b(t)sin(wt), a,b iid GP(k): Cov = k(t-s) cos(w(t-s)) 
+     R_0 (no jitter) = 787/750 = 1.0493333333333333333;  + 1e-10 jitter -> 1.0493333334333333333
+[PASS] S10 R_0 = 787/750 (= 5509/5250) + 1e-10 exactly 
+
+19/19 symbolic checks passed
