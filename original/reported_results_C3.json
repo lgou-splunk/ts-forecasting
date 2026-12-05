@@ -1,0 +1,130 @@
+{
+  "configuration": {
+    "context": 16,
+    "horizon": 8,
+    "train": 24000,
+    "test": 20000,
+    "seed": 20261204,
+    "measurement_noise_variance": 0.1,
+    "patterns": [
+      "white",
+      "AR_positive_OU",
+      "AR_negative",
+      "periodic",
+      "local_periodic",
+      "RBF",
+      "linear_trend"
+    ],
+    "probabilities": [
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285
+    ],
+    "feature_count": 153,
+    "gate_parameters": 1071,
+    "expert_parameters": 952,
+    "mechanism_labels_used_only_during_training": true
+  },
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "exact_or_reference": {
+    "zero_mean_risk": 1.0493333334333332,
+    "best_linear_risk": 0.7739203192753175,
+    "known_component_oracle_risk": 0.5883205228602485,
+    "Bayes_risk_history_integral_estimate": 0.6099048003969645,
+    "Bayes_risk_history_integral_standard_error": 0.002451525101295453,
+    "trained_linear_risk_conditional_on_fitted_weights": 0.7746082813085876,
+    "trained_linear_finite_sample_excess_risk": 0.0006879620332701299,
+    "trained_linear_certified_relative_gain": 0.261809134782622
+  },
+  "test_metrics": {
+    "zero_mean_baseline": {
+      "mse": 1.051699972536698,
+      "standard_error": 0.0068628305475351885
+    },
+    "persistence_baseline": {
+      "mse": 1.6894785633064064,
+      "standard_error": 0.01413216491242313
+    },
+    "analytic_best_linear": {
+      "mse": 0.770754710639928,
+      "standard_error": 0.005371413601482212
+    },
+    "trained_linear": {
+      "mse": 0.771363863403707,
+      "standard_error": 0.005376173252535311
+    },
+    "analytic_Bayes_mixture": {
+      "mse": 0.6023532811101708,
+      "standard_error": 0.004722481997609036
+    },
+    "trained_quadratic_gate_linear_experts": {
+      "mse": 0.6061627454335415,
+      "standard_error": 0.004766555407863405
+    },
+    "oracle_with_component_ID": {
+      "mse": 0.582481638287965,
+      "standard_error": 0.004604934494428364
+    }
+  },
+  "gate_optimizer": {
+    "success": true,
+    "iterations": 624,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "loss": 0.33801830566346336,
+    "gradient_max_abs": 6.342931798023426e-05,
+    "gradient_direction_error": 1.0867091948529861e-11
+  },
+  "posterior_formula_max_error": 5.551115123125783e-15,
+  "risk_gap_checks": {
+    "trained_linear": {
+      "approximation_MSE": 0.1687680258056387,
+      "identity_residual": 0.000242556487897512,
+      "tolerance": 0.014216002418430122
+    },
+    "trained_quadratic_gate_linear_experts": {
+      "approximation_MSE": 0.0040814775314293355,
+      "identity_residual": -0.00027201320805847826,
+      "tolerance": 0.0029436271660221495
+    }
+  },
+  "checks": [
+    {
+      "name": "zero_mean_baseline_risk",
+      "error": 0.002366639103364765,
+      "tolerance": 0.041176983385211134
+    },
+    {
+      "name": "analytic_best_linear_risk",
+      "error": 0.003165608635389505,
+      "tolerance": 0.032228481708893274
+    },
+    {
+      "name": "oracle_with_component_ID_risk",
+      "error": 0.0058388845722835425,
+      "tolerance": 0.027629607066570187
+    },
+    {
+      "name": "trained_linear_risk",
+      "error": 0.0032444179048806143,
+      "tolerance": 0.03225703961521187
+    },
+    {
+      "name": "Bayes_conditional_variance_identity",
+      "error": 0.0075515192867937645,
+      "tolerance": 0.024284017045685148
+    }
+  ],
+  "negative_control": {
+    "white_mean_max_abs": 0.0,
+    "white_theoretical_MSE": 1.1000000000999999
+  },
+  "caveat": "Bayes mixture average risk is a history-integral estimate, not an elementary closed form."
+}

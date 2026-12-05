@@ -1,0 +1,51 @@
+{
+  "theory": {
+    "zero_mean_risk": 1.0493333334333332,
+    "best_linear_risk": 0.7739203192753175,
+    "known_component_oracle_risk": 0.5883205228602485,
+    "Bayes_risk_history_integral_estimate": 0.6099048003969645,
+    "Bayes_risk_history_integral_standard_error": 0.002451525101295453,
+    "trained_linear_risk_conditional_on_fitted_weights": 0.7746082813085876,
+    "trained_linear_finite_sample_excess_risk": 0.0006879620332701299,
+    "trained_linear_certified_relative_gain": 0.261809134782622
+  },
+  "metrics": {
+    "zero_mean_baseline": {
+      "mse": 1.051699972536698,
+      "standard_error": 0.0068628305475351885
+    },
+    "persistence_baseline": {
+      "mse": 1.6894785633064064,
+      "standard_error": 0.01413216491242313
+    },
+    "analytic_best_linear": {
+      "mse": 0.770754710639928,
+      "standard_error": 0.005371413601482212
+    },
+    "trained_linear": {
+      "mse": 0.771363863403707,
+      "standard_error": 0.005376173252535311
+    },
+    "analytic_Bayes_mixture": {
+      "mse": 0.6023532811101708,
+      "standard_error": 0.004722481997609036
+    },
+    "trained_quadratic_gate_linear_experts": {
+      "mse": 0.6061627454335415,
+      "standard_error": 0.004766555407863405
+    },
+    "oracle_with_component_ID": {
+      "mse": 0.582481638287965,
+      "standard_error": 0.004604934494428364
+    }
+  },
+  "optimizer": {
+    "success": true,
+    "iterations": 624,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "loss": 0.33801830566346336,
+    "gradient_max_abs": 6.342931798023426e-05,
+    "gradient_direction_error": 1.0867091948529861e-11
+  },
+  "checks_passed": true
+}
