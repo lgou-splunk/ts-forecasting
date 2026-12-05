@@ -1,0 +1,30 @@
+[PASS] S1: log p+/p- = 2 r Q_n / q  (n = 1..6, exact polynomial identity)
+[PASS] S2: P+ - P- = tanh(L/2)
+[PASS] S2: 1 - tanh^2(L/2) = sech^2(L/2) = 4 P+ P-
+[PASS] S3: (a+b)/2 * sech^2(log(a/b)/2) = 2ab/(a+b)
+[PASS] S3: 2ab/(a+b) = sqrt(ab) sech(log(a/b)/2)
+[PASS] S4: (log p+ + log p-)/2 = log C_n - (x0^2 + xn^2 + (1+r^2) sum_{1<=j<n} xj^2)/(2q), C_n = (2pi)^(-(n+1)/2) q^(-n/2)  (n = 1..8, uses q = 1 - r^2)
+      n=1: A_n (sympy) = sqrt(1 - r**2);  A_n/target = 1;  [int x_n^2 sqrt(p+p-)]/(q A_n) = 1
+[PASS] S5/S6 n=1: A_n = sqrt(q)(1+r^2)^(-(n-1)/2) and endpoint 2nd moment = q A_n
+      n=2: A_n (sympy) = sqrt(1 - r**2)/sqrt(r**2 + 1);  A_n/target = 1;  [int x_n^2 sqrt(p+p-)]/(q A_n) = 1
+[PASS] S5/S6 n=2: A_n = sqrt(q)(1+r^2)^(-(n-1)/2) and endpoint 2nd moment = q A_n
+      n=3: A_n (sympy) = sqrt(1 - r**2)/(r**2 + 1);  A_n/target = 1;  [int x_n^2 sqrt(p+p-)]/(q A_n) = 1
+[PASS] S5/S6 n=3: A_n = sqrt(q)(1+r^2)^(-(n-1)/2) and endpoint 2nd moment = q A_n
+[PASS] S7: sqrt(ab) - 2ab/(a+b) = sqrt(ab)(sqrt a - sqrt b)^2/(a+b) >= 0
+[PASS] S8: |log A_n(det) - log(sqrt q (1+r^2)^(-(n-1)/2))| <= 1.05e-12 and |Var_tilt(x_n)/q - 1| <= 2.22e-16 for r in {0.1,0.3,0.6,0.9,0.99}, n = 1..32,48,...,256; Pbar is diagonal
+S9: Chernoff function c_n(s) = log int p+^s p-^(1-s); argmin over s-grid, and -c_n(1/2)/n vs (1/2)log(1+r^2)
+      r=0.3, n= 16: argmin s = 0.500, max|c(s)-c(1-s)| = 2.2e-15, -c(1/2)/n = 0.04334, (1/2)log(1+r^2) = 0.04309, KL rate 2r^2/q = 0.198
+      r=0.3, n= 64: argmin s = 0.500, max|c(s)-c(1-s)| = 1.8e-14, -c(1/2)/n = 0.04315, (1/2)log(1+r^2) = 0.04309, KL rate 2r^2/q = 0.198
+      r=0.3, n=256: argmin s = 0.500, max|c(s)-c(1-s)| = 2.1e-13, -c(1/2)/n = 0.04310, (1/2)log(1+r^2) = 0.04309, KL rate 2r^2/q = 0.198
+      r=0.6, n= 16: argmin s = 0.500, max|c(s)-c(1-s)| = 3.6e-15, -c(1/2)/n = 0.15808, (1/2)log(1+r^2) = 0.15374, KL rate 2r^2/q = 1.125
+      r=0.6, n= 64: argmin s = 0.500, max|c(s)-c(1-s)| = 5.3e-15, -c(1/2)/n = 0.15483, (1/2)log(1+r^2) = 0.15374, KL rate 2r^2/q = 1.125
+      r=0.6, n=256: argmin s = 0.500, max|c(s)-c(1-s)| = 1.4e-14, -c(1/2)/n = 0.15401, (1/2)log(1+r^2) = 0.15374, KL rate 2r^2/q = 1.125
+      r=0.9, n= 16: argmin s = 0.500, max|c(s)-c(1-s)| = 1.2e-14, -c(1/2)/n = 0.33002, (1/2)log(1+r^2) = 0.29666, KL rate 2r^2/q = 8.526
+      r=0.9, n= 64: argmin s = 0.500, max|c(s)-c(1-s)| = 5.0e-14, -c(1/2)/n = 0.30500, (1/2)log(1+r^2) = 0.29666, KL rate 2r^2/q = 8.526
+      r=0.9, n=256: argmin s = 0.500, max|c(s)-c(1-s)| = 2.8e-14, -c(1/2)/n = 0.29875, (1/2)log(1+r^2) = 0.29666, KL rate 2r^2/q = 8.526
+[PASS] S9: Chernoff exponent attained at s* = 1/2 (symmetry x_j -> (-1)^j x_j maps p+ to p-), so Chernoff information = Bhattacharyya distance
+[PASS] S10: full-history best linear predictor = r^2 X_(n-1) (max coef err 2.6e-15), R_lin = 1 - r^4 (max err 4.4e-16) for all n >= 1
+[PASS] S10 (sympy, n=4): coefficients [0, 0, 0, r**2, 0]
+[PASS] S11: Q_n = sum_{j: n-j odd} x_j (x_{j-1} + x_{j+1}) (x_{-1}=x_{n+1}=0), n = 1..9; x_n is never a 'free' coordinate
+
+ALL APPENDIX-A SYMBOLIC CHECKS PASSED

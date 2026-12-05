@@ -1,0 +1,44 @@
+B1: N=250000 windows per mechanism, seed=20261205, p=24, LRT df=300 (null mean 300, sd 24.5)
+process-convolution discretization (exact covariance of the discretized simulator vs kernel):
+  RBF            : grid points 131 (x2 for local_periodic), max|K_h - K| = 4.44e-16
+  local_periodic : grid points 192 (x2 for local_periodic), max|K_h - K| = 3.33e-16
+white           max|S-Sigma| 0.0069  max|z| (300 entries) 3.12  mean z^2 0.991  LRT   297.0 (p=0.538)  max|z| mean 2.05
+AR_positive_OU  max|S-Sigma| 0.0092  max|z| (300 entries) 4.16  mean z^2 0.735  LRT   305.0 (p=0.409)  max|z| mean 2.27
+AR_negative     max|S-Sigma| 0.0062  max|z| (300 entries) 2.75  mean z^2 1.120  LRT   305.1 (p=0.407)  max|z| mean 2.58
+periodic        max|S-Sigma| 0.0037  max|z| (300 entries) 1.32  mean z^2 0.208  LRT   291.9 (p=0.620)  max|z| mean 1.56
+local_periodic  max|S-Sigma| 0.0070  max|z| (300 entries) 2.71  mean z^2 1.047  LRT   269.9 (p=0.893)  max|z| mean 1.34
+RBF             max|S-Sigma| 0.0061  max|z| (300 entries) 2.16  mean z^2 0.819  LRT   303.3 (p=0.437)  max|z| mean 1.21
+linear_trend    max|S-Sigma| 0.0052  max|z| (300 entries) 2.31  mean z^2 0.591  LRT   258.6 (p=0.960)  max|z| mean 1.13
+
+Power check (same N=250k samples tested against a slightly perturbed covariance):
+  white           noise var 0.1 -> 0.11      max|dSigma| 0.0100: LRT     532.8  p = 3.01e-15
+  AR_positive_OU  phi 0.85 -> 0.855          max|dSigma| 0.0135: LRT    1673.8  p = 3.28e-189
+  AR_negative     phi -0.85 -> -0.855        max|dSigma| 0.0135: LRT    1578.1  p = 3.15e-172
+  periodic        period 8 -> 8.05           max|dSigma| 0.1071: LRT   66493.1  p = 0.00e+00
+  local_periodic  envelope ell 12 -> 12.6    max|dSigma| 0.0354: LRT    6077.7  p = 0.00e+00
+  RBF             ell 3 -> 3.03              max|dSigma| 0.0073: LRT     877.9  p = 4.87e-58
+  linear_trend    slope var 0.4 -> 0.42      max|dSigma| 0.0200: LRT     554.8  p = 2.01e-17
+
+Second independent replicate, N2=2000000 windows per mechanism (seed stream [SEED, 2, k]):
+  white           max|S-Sigma| 0.0031  max|z| 4.01  mean z^2 0.984  LRT   295.4 (p=0.564);  power [noise var 0.1 -> 0.11]: LRT 2319
+  AR_positive_OU  max|S-Sigma| 0.0023  max|z| 2.26  mean z^2 0.776  LRT   295.1 (p=0.569);  power [phi 0.85 -> 0.855]: LRT 11346
+  AR_negative     max|S-Sigma| 0.0032  max|z| 3.45  mean z^2 1.374  LRT   324.5 (p=0.159);  power [phi -0.85 -> -0.855]: LRT 11212
+  periodic        max|S-Sigma| 0.0032  max|z| 3.04  mean z^2 2.071  LRT   282.5 (p=0.759);  power [period 8 -> 8.05]: LRT 539063
+  local_periodic  max|S-Sigma| 0.0033  max|z| 2.96  mean z^2 0.876  LRT   318.5 (p=0.222);  power [envelope ell 12 -> 12.6]: LRT 47255
+  RBF             max|S-Sigma| 0.0036  max|z| 3.44  mean z^2 1.105  LRT   282.4 (p=0.760);  power [ell 3 -> 3.03]: LRT 4923
+  linear_trend    max|S-Sigma| 0.0009  max|z| 1.28  mean z^2 0.235  LRT   290.9 (p=0.636);  power [slope var 0.4 -> 0.42]: LRT 2441
+
+AR(+0.85) empirical marginal variance minus noise (mean over 24 t): 0.9995; AR(-0.85): 1.0005
+
+Comparison with the PROTOTYPE pattern_bank covariances (imported only here):
+  white           max|Sigma_proto - Sigma_indep| = 0.0e+00;  empirical vs proto: max|S-Sigma| 0.0069, max|z| 3.12, LRT 297.0 (p=0.538)
+  AR_positive_OU  max|Sigma_proto - Sigma_indep| = 2.2e-16;  empirical vs proto: max|S-Sigma| 0.0092, max|z| 4.16, LRT 305.0 (p=0.409)
+  AR_negative     max|Sigma_proto - Sigma_indep| = 2.2e-16;  empirical vs proto: max|S-Sigma| 0.0062, max|z| 2.75, LRT 305.1 (p=0.407)
+  periodic        max|Sigma_proto - Sigma_indep| = 1.8e-15;  empirical vs proto: max|S-Sigma| 0.0037, max|z| 1.32, LRT 291.9 (p=0.620)
+  local_periodic  max|Sigma_proto - Sigma_indep| = 1.8e-15;  empirical vs proto: max|S-Sigma| 0.0070, max|z| 2.71, LRT 269.9 (p=0.893)
+  RBF             max|Sigma_proto - Sigma_indep| = 0.0e+00;  empirical vs proto: max|S-Sigma| 0.0061, max|z| 2.16, LRT 303.3 (p=0.437)
+  linear_trend    max|Sigma_proto - Sigma_indep| = 1.1e-16;  empirical vs proto: max|S-Sigma| 0.0052, max|z| 2.31, LRT 258.6 (p=0.960)
+Pooled LRT over 7 mechanisms (N=250000): 2030.8 on 2100 df, p = 0.857
+Pooled LRT over 7 mechanisms (N2=2000000): 2089.2 on 2100 df, p = 0.562
+max |Sigma_proto - Sigma_indep| over all mechanisms = 1.8e-15
+N2 replicate vs prototype covariances: white: LRT 295.4, AR_positive_OU: LRT 295.1, AR_negative: LRT 324.5, periodic: LRT 282.5, local_periodic: LRT 318.5, RBF: LRT 282.4, linear_trend: LRT 290.9
